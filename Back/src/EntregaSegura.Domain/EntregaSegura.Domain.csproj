@@ -1,14 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+
   <ItemGroup>
-    <Folder Include="Interfaces\" />
-    <Folder Include="Enums\" />
+    <PackageReference Include="FluentValidation" />
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="FluentValidation" Version="11.5.2" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.16" />
-  </ItemGroup>
+
 </Project>
