@@ -1,18 +1,22 @@
 <mat-toolbar class="mat-elevation-z8">
-  <button mat-icon-button *ngIf="telaPequena" (click)="sidenav.toggle()" aria-label="Abrir ou fechar o menu">
-    <mat-icon>menu</mat-icon>
-  </button>
+  @if (telaPequena) {
+    <button mat-icon-button (click)="sidenav.toggle()" aria-label="Abrir ou fechar o menu">
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
   <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo">
   EntregaSegura
 </mat-toolbar>
 
-<mat-progress-bar *ngIf="carregando$ | async" class="carregamento" mode="indeterminate" aria-label="Carregando"></mat-progress-bar>
+@if (carregando$ | async) {
+  <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando"></mat-progress-bar>
+}
 
 <mat-sidenav-container>
   <mat-sidenav #sidenav class="mat-elevation-z8" [mode]="telaPequena ? 'over' : 'side'" [opened]="!telaPequena">
     <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')">
     <button type="button" class="botao-foto" aria-label="Trocar foto" matTooltip="Trocar foto"
-            [disabled]="sessao?.deveTrocarSenha" (click)="campoFoto.click()">
+      [disabled]="sessao?.deveTrocarSenha" (click)="campoFoto.click()">
       <img class="avatar mat-elevation-z8" [src]="foto" (error)="foto = fotoPadrao" alt="">
     </button>
 
@@ -22,12 +26,16 @@
     <mat-divider></mat-divider>
 
     <nav (click)="telaPequena && sidenav.close()">
-      <a mat-button class="menu-button" *ngFor="let item of itensDoMenu" [routerLink]="item.rota" routerLinkActive="ativo">
-        <mat-icon>{{item.icone}}</mat-icon>
-        <span>{{item.texto}}</span>
-      </a>
+      @for (item of itensDoMenu; track item) {
+        <a mat-button class="menu-button" [routerLink]="item.rota" routerLinkActive="ativo">
+          <mat-icon>{{item.icone}}</mat-icon>
+          <span>{{item.texto}}</span>
+        </a>
+      }
 
-      <mat-divider *ngIf="itensDoMenu.length > 0"></mat-divider>
+      @if (itensDoMenu.length > 0) {
+        <mat-divider></mat-divider>
+      }
 
       <a mat-button class="menu-button" routerLink="/alterar-senha" routerLinkActive="ativo">
         <mat-icon>lock</mat-icon>

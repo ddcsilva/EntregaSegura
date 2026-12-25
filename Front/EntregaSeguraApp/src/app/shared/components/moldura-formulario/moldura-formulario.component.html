@@ -1,26 +1,28 @@
 <app-titulo [icone]="icone" [titulo]="titulo"></app-titulo>
 
 <div class="barra-de-acoes mt-1">
-    <div>
-        <ng-content select="[acoes]"></ng-content>
-        <a [routerLink]="rotaDeVolta" color="primary" mat-raised-button class="ml-1">
-            <mat-icon>chevron_left</mat-icon>
-            Voltar
-        </a>
-    </div>
+  <div>
+    <ng-content select="[acoes]"></ng-content>
+    <a [routerLink]="rotaDeVolta" color="primary" mat-raised-button class="ml-1">
+      <mat-icon>chevron_left</mat-icon>
+      Voltar
+    </a>
+  </div>
 </div>
 
 <mat-card appearance="outlined" class="cartao-formulario">
-    <mat-card-content>
-        <ng-content></ng-content>
+  <mat-card-content>
+    <ng-content></ng-content>
 
-        <div class="campos" *ngIf="!somenteLeitura">
-            <div>
-                <button mat-button color="accent" type="button" class="botao-largo" (click)="limpar.emit()">Limpar</button>
-            </div>
-            <div>
-                <button mat-raised-button color="primary" type="submit" class="botao-largo" [disabled]="salvando">Salvar</button>
-            </div>
+    @if (!somenteLeitura) {
+      <div class="campos">
+        <div>
+          <button mat-button color="accent" type="button" class="botao-largo" (click)="limpar.emit()">Limpar</button>
         </div>
-    </mat-card-content>
+        <div>
+          <button mat-raised-button color="primary" type="submit" class="botao-largo" [disabled]="salvando">Salvar</button>
+        </div>
+      </div>
+    }
+  </mat-card-content>
 </mat-card>

@@ -1,72 +1,74 @@
 <app-titulo icone="home" titulo="Lista de Unidades"></app-titulo>
 
 <div class="barra-de-acoes mt-1">
-    <div>
-        <mat-form-field class="filtro-condominio">
-            <mat-label>Condomínio</mat-label>
-            <mat-select [(value)]="condominioId" (selectionChange)="aplicarFiltro()">
-                <mat-option [value]="null">Todos</mat-option>
-                <mat-option *ngFor="let condominio of condominios" [value]="condominio.id">
-                    {{condominio.nome}}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
-        <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
-               [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
-        <a routerLink="/unidades/novo" mat-raised-button color="primary" class="ml-1">
-            <span>Nova Unidade</span>
-        </a>
-    </div>
+  <div>
+    <mat-form-field class="filtro-condominio">
+      <mat-label>Condomínio</mat-label>
+      <mat-select [(value)]="condominioId" (selectionChange)="aplicarFiltro()">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (condominio of condominios; track condominio) {
+          <mat-option [value]="condominio.id">
+            {{condominio.nome}}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
+      [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
+    <a routerLink="/unidades/novo" mat-raised-button color="primary" class="ml-1">
+      <span>Nova Unidade</span>
+    </a>
+  </div>
 </div>
 
 <div class="mt-1 mat-elevation-z8 tabela-container">
-    <table mat-table matSort [dataSource]="dataSource">
+  <table mat-table matSort [dataSource]="dataSource">
 
-        <!-- Coluna - Bloco -->
-        <ng-container matColumnDef="bloco">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Bloco </th>
-            <td mat-cell *matCellDef="let unidade"> {{unidade.bloco}} </td>
-        </ng-container>
+    <!-- Coluna - Bloco -->
+    <ng-container matColumnDef="bloco">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Bloco </th>
+      <td mat-cell *matCellDef="let unidade"> {{unidade.bloco}} </td>
+    </ng-container>
 
-        <!-- Coluna - Andar -->
-        <ng-container matColumnDef="andar">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Andar </th>
-            <td mat-cell *matCellDef="let unidade"> {{ unidade.andar }} </td>
-        </ng-container>
+    <!-- Coluna - Andar -->
+    <ng-container matColumnDef="andar">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Andar </th>
+      <td mat-cell *matCellDef="let unidade"> {{ unidade.andar }} </td>
+    </ng-container>
 
-        <!-- Coluna - Número -->
-        <ng-container matColumnDef="numero">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Número </th>
-            <td mat-cell *matCellDef="let unidade"> {{ unidade.numero }} </td>
-        </ng-container>
+    <!-- Coluna - Número -->
+    <ng-container matColumnDef="numero">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Número </th>
+      <td mat-cell *matCellDef="let unidade"> {{ unidade.numero }} </td>
+    </ng-container>
 
-        <!-- Coluna - Nome do Condomínio -->
-        <ng-container matColumnDef="nomeCondominio">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Nome do Condomínio </th>
-            <td mat-cell *matCellDef="let unidade"> {{unidade.nomeCondominio}} </td>
-        </ng-container>
+    <!-- Coluna - Nome do Condomínio -->
+    <ng-container matColumnDef="nomeCondominio">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Nome do Condomínio </th>
+      <td mat-cell *matCellDef="let unidade"> {{unidade.nomeCondominio}} </td>
+    </ng-container>
 
-        <!-- Coluna - Ações -->
-        <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
-            <td mat-cell *matCellDef="let unidade">
-                <div class="acoes-container">
-                    <a mat-icon-button color="primary" [routerLink]="['/unidades', unidade.id]" aria-label="Editar" matTooltip="Editar">
-                        <mat-icon>edit</mat-icon>
-                    </a>
-                    <button mat-icon-button color="warn" (click)="excluir(unidade)" aria-label="Excluir" matTooltip="Excluir">
-                        <mat-icon>delete</mat-icon>
-                    </button>
-                </div>
-            </td>
-        </ng-container>
+    <!-- Coluna - Ações -->
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
+      <td mat-cell *matCellDef="let unidade">
+        <div class="acoes-container">
+          <a mat-icon-button color="primary" [routerLink]="['/unidades', unidade.id]" aria-label="Editar" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button mat-icon-button color="warn" (click)="excluir(unidade)" aria-label="Excluir" matTooltip="Excluir">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-        <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
-        <tr *matNoDataRow>
-            <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
-        </tr>
-    </table>
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+    <tr *matNoDataRow>
+      <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+    </tr>
+  </table>
 
-    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
 </div>

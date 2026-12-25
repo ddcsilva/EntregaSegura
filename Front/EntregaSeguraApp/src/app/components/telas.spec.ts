@@ -62,8 +62,9 @@ describe('Telas', () => {
     expect(linhas(tela).length).toBe(2);
 
     for (const [filtro, nome] of [['angela', 'Ângela Lima'], ['(11) 99999-8888', 'Zélia Souza']]) {
-      tela.componentInstance.filtro = filtro;
-      tela.componentInstance.aplicarFiltro();
+      const campo: HTMLInputElement = tela.nativeElement.querySelector('input[type=search]');
+      campo.value = filtro;
+      campo.dispatchEvent(new Event('input'));
 
       expect(linhas(tela).length).withContext(filtro).toBe(1);
       expect(linhas(tela)[0]).toContain(nome);

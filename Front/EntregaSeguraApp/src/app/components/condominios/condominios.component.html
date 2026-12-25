@@ -1,69 +1,73 @@
 <app-titulo icone="apartment" titulo="Lista de Condomínios"></app-titulo>
 
 <div class="barra-de-acoes mt-1">
-    <div>
-        <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
-               [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
-        <a routerLink="/condominios/novo" mat-raised-button color="primary" class="ml-1" *ngIf="podeCriarEExcluir">
-            <span>Novo Condomínio</span>
-        </a>
-    </div>
+  <div>
+    <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
+      [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
+    @if (podeCriarEExcluir) {
+      <a routerLink="/condominios/novo" mat-raised-button color="primary" class="ml-1">
+        <span>Novo Condomínio</span>
+      </a>
+    }
+  </div>
 </div>
 
 <div class="mt-1 mat-elevation-z8 tabela-container">
-    <table mat-table matSort [dataSource]="dataSource">
+  <table mat-table matSort [dataSource]="dataSource">
 
-        <!-- Coluna - Nome -->
-        <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Nome </th>
-            <td mat-cell *matCellDef="let condominio"> {{condominio.nome}} </td>
-        </ng-container>
+    <!-- Coluna - Nome -->
+    <ng-container matColumnDef="nome">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Nome </th>
+      <td mat-cell *matCellDef="let condominio"> {{condominio.nome}} </td>
+    </ng-container>
 
-        <!-- Coluna - Telefone -->
-        <ng-container matColumnDef="telefone">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="telefone-coluna"> Telefone </th>
-            <td mat-cell *matCellDef="let condominio" class="telefone-coluna"> {{ condominio.telefone | formatarTelefone }} </td>
-        </ng-container>
+    <!-- Coluna - Telefone -->
+    <ng-container matColumnDef="telefone">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="telefone-coluna"> Telefone </th>
+      <td mat-cell *matCellDef="let condominio" class="telefone-coluna"> {{ condominio.telefone | formatarTelefone }} </td>
+    </ng-container>
 
-        <!-- Coluna - Bairro -->
-        <ng-container matColumnDef="bairro">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="bairro-coluna"> Bairro </th>
-            <td mat-cell *matCellDef="let condominio" class="bairro-coluna"> {{condominio.bairro}} </td>
-        </ng-container>
+    <!-- Coluna - Bairro -->
+    <ng-container matColumnDef="bairro">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="bairro-coluna"> Bairro </th>
+      <td mat-cell *matCellDef="let condominio" class="bairro-coluna"> {{condominio.bairro}} </td>
+    </ng-container>
 
-        <!-- Coluna - Cidade -->
-        <ng-container matColumnDef="cidade">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="cidade-coluna"> Cidade </th>
-            <td mat-cell *matCellDef="let condominio" class="cidade-coluna"> {{condominio.cidade}} </td>
-        </ng-container>
+    <!-- Coluna - Cidade -->
+    <ng-container matColumnDef="cidade">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="cidade-coluna"> Cidade </th>
+      <td mat-cell *matCellDef="let condominio" class="cidade-coluna"> {{condominio.cidade}} </td>
+    </ng-container>
 
-        <!-- Coluna - Estado -->
-        <ng-container matColumnDef="estado">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="estado-coluna"> Estado </th>
-            <td mat-cell *matCellDef="let condominio" class="estado-coluna"> {{condominio.estado}} </td>
-        </ng-container>
+    <!-- Coluna - Estado -->
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="estado-coluna"> Estado </th>
+      <td mat-cell *matCellDef="let condominio" class="estado-coluna"> {{condominio.estado}} </td>
+    </ng-container>
 
-        <!-- Coluna - Ações -->
-        <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
-            <td mat-cell *matCellDef="let condominio">
-                <div class="acoes-container">
-                    <a mat-icon-button color="primary" [routerLink]="['/condominios', condominio.id]" aria-label="Editar" matTooltip="Editar">
-                        <mat-icon>edit</mat-icon>
-                    </a>
-                    <button mat-icon-button color="warn" *ngIf="podeCriarEExcluir" (click)="excluir(condominio)" aria-label="Excluir" matTooltip="Excluir">
-                        <mat-icon>delete</mat-icon>
-                    </button>
-                </div>
-            </td>
-        </ng-container>
+    <!-- Coluna - Ações -->
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
+      <td mat-cell *matCellDef="let condominio">
+        <div class="acoes-container">
+          <a mat-icon-button color="primary" [routerLink]="['/condominios', condominio.id]" aria-label="Editar" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </a>
+          @if (podeCriarEExcluir) {
+            <button mat-icon-button color="warn" (click)="excluir(condominio)" aria-label="Excluir" matTooltip="Excluir">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </div>
+      </td>
+    </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-        <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
-        <tr *matNoDataRow>
-            <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
-        </tr>
-    </table>
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+    <tr *matNoDataRow>
+      <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+    </tr>
+  </table>
 
-    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
 </div>

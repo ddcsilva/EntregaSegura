@@ -18,7 +18,9 @@
 
       <button [disabled]="formulario.invalid || carregando" mat-raised-button color="primary" class="login-button" type="submit">
         <div class="button-content">
-          <mat-spinner *ngIf="carregando" color="accent" diameter="20"></mat-spinner>
+          @if (carregando) {
+            <mat-spinner color="accent" diameter="20"></mat-spinner>
+          }
           <span>Entrar</span>
         </div>
       </button>
