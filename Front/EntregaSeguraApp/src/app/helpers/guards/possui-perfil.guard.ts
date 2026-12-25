@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivateChild, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 import { MensagensService } from '@app/shared/services/mensagens.service';
 
 /** Rotas sem `data.perfis` ficam abertas a qualquer usuário autenticado. */
 @Injectable({ providedIn: 'root' })
-export class PossuiPerfilGuard implements CanActivateChild {
+export class PossuiPerfilGuard  {
   constructor(
     private readonly autenticacaoService: AutenticacaoService,
     private readonly mensagens: MensagensService,

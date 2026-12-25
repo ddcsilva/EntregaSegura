@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivateChild, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 
 export const ROTA_ALTERAR_SENHA = '/alterar-senha';
 
 @Injectable({ providedIn: 'root' })
-export class AutenticacaoGuard implements CanActivateChild {
+export class AutenticacaoGuard  {
   constructor(
     private readonly autenticacaoService: AutenticacaoService,
     private readonly router: Router

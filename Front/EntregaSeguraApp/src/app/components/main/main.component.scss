@@ -32,9 +32,12 @@ mat-divider {
 }
 
 .menu-button {
+  --mdc-text-button-label-text-color: white;
+
   width: 100%;
+  justify-content: flex-start;
   font-size: 1rem;
-  text-align: left;
+  letter-spacing: normal;
   transition: color 0.3s ease;
 
   mat-icon {
@@ -43,7 +46,7 @@ mat-divider {
 
   &:hover,
   &.ativo {
-    color: #00aaff;
+    --mdc-text-button-label-text-color: #00aaff;
   }
 }
 
