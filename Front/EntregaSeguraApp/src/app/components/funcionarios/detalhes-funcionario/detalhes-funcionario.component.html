@@ -54,7 +54,7 @@
         <div>
           <mat-form-field>
             <mat-label>Data de Demissão</mat-label>
-            <input formControlName="dataDemissao" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataDemissao" [min]="formulario.get('dataAdmissao')?.value" [max]="hoje">
+            <input formControlName="dataDemissao" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataDemissao" [min]="$safeNavigationMigration(formulario.get('dataAdmissao')?.value)" [max]="hoje">
             <mat-datepicker-toggle matSuffix [for]="seletorDataDemissao"></mat-datepicker-toggle>
             <mat-datepicker #seletorDataDemissao></mat-datepicker>
             <mat-error>{{erroDe('dataDemissao')}}</mat-error>

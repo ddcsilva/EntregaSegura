@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { Component, LOCALE_ID, inject } from '@angular/core';
+import { Component, LOCALE_ID, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Entrega } from '@app/models/entrega.model';
 import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
 import { StatusEntrega } from '@app/models/enums/status-entrega.enum';
@@ -11,6 +11,7 @@ import { normalizarTexto } from '@app/shared/helpers/texto';
 @Component({
     selector: 'app-entregas',
     templateUrl: './entregas.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EntregasComponent extends ListaBaseComponent<Entrega> {

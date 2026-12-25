@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Condominio } from '@app/models/condominio.model';
 import { Unidade } from '@app/models/unidade.model';
 import { CondominioService } from '@app/services/condominio.service';
@@ -9,6 +9,7 @@ import { normalizarTexto } from '@app/shared/helpers/texto';
 @Component({
     selector: 'app-unidades',
     templateUrl: './unidades.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class UnidadesComponent extends ListaBaseComponent<Unidade> implements OnInit {

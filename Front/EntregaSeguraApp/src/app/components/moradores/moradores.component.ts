@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Morador } from '@app/models/morador.model';
 import { MoradorService } from '@app/services/morador.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
@@ -6,6 +6,7 @@ import { ListaBaseComponent } from '@app/shared/components/lista-base.component'
 @Component({
     selector: 'app-moradores',
     templateUrl: './moradores.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MoradoresComponent extends ListaBaseComponent<Morador> {

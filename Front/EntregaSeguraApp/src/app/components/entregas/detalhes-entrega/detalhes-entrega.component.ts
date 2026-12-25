@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { Entrega } from '@app/models/entrega.model';
 import { StatusEntrega } from '@app/models/enums/status-entrega.enum';
@@ -13,6 +13,7 @@ import { paraDataIso } from '@app/shared/helpers/datas';
 @Component({
     selector: 'app-detalhes-entrega',
     templateUrl: './detalhes-entrega.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DetalhesEntregaComponent extends FormularioBaseComponent<Entrega> implements OnInit {

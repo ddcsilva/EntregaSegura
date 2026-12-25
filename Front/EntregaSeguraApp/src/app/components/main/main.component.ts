@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, debounceTime, takeUntil } from 'rxjs';
 import { obterUrlDoArquivo } from '@app/core/url-api';
 import { Sessao } from '@app/models/sessao.model';
@@ -16,6 +16,7 @@ const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
     selector: 'app-main',
     templateUrl: './main.component.html',
     styleUrls: ['./main.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MainComponent implements OnInit, OnDestroy {

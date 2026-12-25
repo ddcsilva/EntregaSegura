@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { Transportadora } from '@app/models/transportadora.model';
 import { TransportadoraService } from '@app/services/transportadora.service';
@@ -8,6 +8,7 @@ import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 @Component({
     selector: 'app-detalhes-transportadora',
     templateUrl: './detalhes-transportadora.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DetalhesTransportadoraComponent extends FormularioBaseComponent<Transportadora> {

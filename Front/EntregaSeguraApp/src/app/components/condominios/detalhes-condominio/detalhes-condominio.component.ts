@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs';
 import { Condominio } from '@app/models/condominio.model';
@@ -13,6 +13,7 @@ import { CepService, EnderecoDoCep } from '@app/shared/services/cep.service';
 @Component({
     selector: 'app-detalhes-condominio',
     templateUrl: './detalhes-condominio.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DetalhesCondominioComponent extends FormularioBaseComponent<Condominio> {

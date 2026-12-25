@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { EMPTY, Observable, catchError, switchMap } from 'rxjs';
 import { Condominio } from '@app/models/condominio.model';
@@ -13,6 +13,7 @@ import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 @Component({
     selector: 'app-detalhes-morador',
     templateUrl: './detalhes-morador.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DetalhesMoradorComponent extends FormularioDePessoaComponent<Morador> implements OnInit {

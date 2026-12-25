@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Condominio } from '@app/models/condominio.model';
 import { CondominioService } from '@app/services/condominio.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
@@ -8,6 +8,7 @@ import { AutenticacaoService } from '@app/services/autenticacao.service';
 @Component({
     selector: 'app-condominios',
     templateUrl: './condominios.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CondominiosComponent extends ListaBaseComponent<Condominio> {

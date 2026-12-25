@@ -12,7 +12,7 @@ import { EntregasComponent } from './entregas/entregas.component';
 import { DetalhesMoradorComponent } from './moradores/detalhes-morador/detalhes-morador.component';
 import { MoradoresComponent } from './moradores/moradores.component';
 import { TransportadorasComponent } from './transportadoras/transportadoras.component';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const MORADORES = [
   { id: 1, ramal: 101, unidadeId: 5, condominioId: 2, nomeCondominio: 'Boa Vista', descricaoUnidade: 'Unidade 1',
@@ -35,7 +35,7 @@ describe('Telas', () => {
 
     TestBed.configureTestingModule({
     imports: [AppModule, NoopAnimationsModule],
-    providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
 });
 
     api = TestBed.inject(HttpTestingController);

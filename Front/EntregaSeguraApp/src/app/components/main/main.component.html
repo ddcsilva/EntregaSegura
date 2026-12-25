@@ -16,7 +16,7 @@
   <mat-sidenav #sidenav class="mat-elevation-z8" [mode]="telaPequena ? 'over' : 'side'" [opened]="!telaPequena">
     <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')">
     <button type="button" class="botao-foto" aria-label="Trocar foto" matTooltip="Trocar foto"
-      [disabled]="sessao?.deveTrocarSenha" (click)="campoFoto.click()">
+      [disabled]="$safeNavigationMigration(sessao?.deveTrocarSenha)" (click)="campoFoto.click()">
       <img class="avatar mat-elevation-z8" [src]="foto" (error)="foto = fotoPadrao" alt="">
     </button>
 

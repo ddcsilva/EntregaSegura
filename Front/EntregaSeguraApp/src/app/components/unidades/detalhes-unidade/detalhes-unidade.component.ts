@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { Condominio } from '@app/models/condominio.model';
 import { Unidade } from '@app/models/unidade.model';
@@ -11,6 +11,7 @@ import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 @Component({
     selector: 'app-detalhes-unidade',
     templateUrl: './detalhes-unidade.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DetalhesUnidadeComponent extends FormularioBaseComponent<Unidade> implements OnInit {

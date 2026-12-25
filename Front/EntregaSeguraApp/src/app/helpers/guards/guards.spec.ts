@@ -7,7 +7,7 @@ import { MensagensService } from '@app/shared/services/mensagens.service';
 import { criarToken } from '../../../testes/token';
 import { AutenticacaoGuard } from './autenticacao.guard';
 import { PossuiPerfilGuard } from './possui-perfil.guard';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('Guards', () => {
   const mensagens = jasmine.createSpyObj<MensagensService>('MensagensService', ['aviso']);
@@ -19,7 +19,7 @@ describe('Guards', () => {
 
     TestBed.configureTestingModule({
     imports: [RouterTestingModule],
-    providers: [{ provide: MensagensService, useValue: mensagens }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    providers: [{ provide: MensagensService, useValue: mensagens }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
 });
   }
 

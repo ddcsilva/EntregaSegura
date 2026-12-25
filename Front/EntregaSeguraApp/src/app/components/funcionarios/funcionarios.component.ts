@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Funcionario } from '@app/models/funcionario.model';
 import { FuncionarioService } from '@app/services/funcionario.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
@@ -6,6 +6,7 @@ import { ListaBaseComponent } from '@app/shared/components/lista-base.component'
 @Component({
     selector: 'app-funcionarios',
     templateUrl: './funcionarios.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FuncionariosComponent extends ListaBaseComponent<Funcionario> {

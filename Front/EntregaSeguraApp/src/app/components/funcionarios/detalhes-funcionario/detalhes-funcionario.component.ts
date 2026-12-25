@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { Condominio } from '@app/models/condominio.model';
 import { CargoFuncionario } from '@app/models/enums/cargo-funcionario.enum';
@@ -11,6 +11,7 @@ import { paraDataIso } from '@app/shared/helpers/datas';
 @Component({
     selector: 'app-detalhes-funcionario',
     templateUrl: './detalhes-funcionario.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DetalhesFuncionarioComponent extends FormularioDePessoaComponent<Funcionario> implements OnInit {
