@@ -1,0 +1,69 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { Router } from '@angular/router';
+import { BehaviorSubject, Observable, map, tap } from 'rxjs';
+import { lerToken } from './ler-token';
+import { URL_API } from '@app/core/api/url-api';
+import { Perfil } from './perfil';
+import { Credenciais, DadosDaSessao } from './sessao.model';
+
+export const URL_AUTENTICACAO = `${URL_API}/usuario/autenticacao`;
+
+const CHAVE_DO_TOKEN = 'token';
+
+@Service()
+export class Sessao {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  private readonly sessaoAtual = new BehaviorSubject<DadosDaSessao | null>(this.lerSessao());
+
+  public readonly sessao$ = this.sessaoAtual.asObservable();
+
+  public get sessao(): DadosDaSessao | null {
+    return this.sessaoAtual.value;
+  }
+
+  public autenticar(credenciais: Credenciais): Observable<void> {
+    return this.http.post<{ token: string }>(URL_AUTENTICACAO, credenciais).pipe(
+      tap(resposta => this.armazenarToken(resposta.token)),
+      map(() => undefined)
+    );
+  }
+
+  public estaAutenticado(): boolean {
+    return this.lerSessao() !== null;
+  }
+
+  public possuiPerfil(...perfis: Perfil[]): boolean {
+    return this.sessao !== null && perfis.includes(this.sessao.perfil);
+  }
+
+  public obterToken(): string | null {
+    return localStorage.getItem(CHAVE_DO_TOKEN);
+  }
+
+  public armazenarToken(token: string): void {
+    localStorage.setItem(CHAVE_DO_TOKEN, token);
+    this.sessaoAtual.next(this.lerSessao());
+  }
+
+  public sair(): void {
+    localStorage.removeItem(CHAVE_DO_TOKEN);
+    this.sessaoAtual.next(null);
+    this.router.navigate(['/login']);
+  }
+
+  private lerSessao(): DadosDaSessao | null {
+    const claims = lerToken(this.obterToken() ?? '');
+
+    if (!claims || Number(claims['exp']) * 1000 <= Date.now()) return null;
+
+    return {
+      nome: String(claims['Nome']),
+      email: String(claims['Email']),
+      perfil: claims['Perfil'] as Perfil,
+      deveTrocarSenha: claims['DeveTrocarSenha'] === true
+    };
+  }
+}

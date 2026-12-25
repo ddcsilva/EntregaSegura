@@ -1,62 +1,62 @@
 import { Routes } from '@angular/router';
-import { AlterarSenhaComponent } from './components/alterar-senha/alterar-senha.component';
-import { CondominiosComponent } from './components/condominios/condominios.component';
-import { DetalhesCondominioComponent } from './components/condominios/detalhes-condominio/detalhes-condominio.component';
-import { DetalhesEntregaComponent } from './components/entregas/detalhes-entrega/detalhes-entrega.component';
-import { EntregasComponent } from './components/entregas/entregas.component';
-import { DetalhesFuncionarioComponent } from './components/funcionarios/detalhes-funcionario/detalhes-funcionario.component';
-import { FuncionariosComponent } from './components/funcionarios/funcionarios.component';
-import { LoginComponent } from './components/login/login.component';
-import { PERFIS_POR_AREA } from './components/main/itens-do-menu';
-import { MainComponent } from './components/main/main.component';
-import { DetalhesMoradorComponent } from './components/moradores/detalhes-morador/detalhes-morador.component';
-import { MoradoresComponent } from './components/moradores/moradores.component';
-import { DetalhesTransportadoraComponent } from './components/transportadoras/detalhes-transportadora/detalhes-transportadora.component';
-import { TransportadorasComponent } from './components/transportadoras/transportadoras.component';
-import { DetalhesUnidadeComponent } from './components/unidades/detalhes-unidade/detalhes-unidade.component';
-import { UnidadesComponent } from './components/unidades/unidades.component';
-import { autenticacaoGuard } from './helpers/guards/autenticacao.guard';
-import { possuiPerfilGuard } from './helpers/guards/possui-perfil.guard';
-import { PerfilUsuario } from './models/enums/perfil-usuario.enum';
+import { AlterarSenha } from '@app/features/acesso/alterar-senha';
+import { ListaDeCondominios } from '@app/features/condominios/lista-de-condominios';
+import { CadastroDeCondominio } from '@app/features/condominios/cadastro-de-condominio';
+import { CadastroDeEntrega } from '@app/features/entregas/cadastro-de-entrega';
+import { ListaDeEntregas } from '@app/features/entregas/lista-de-entregas';
+import { CadastroDeFuncionario } from '@app/features/funcionarios/cadastro-de-funcionario';
+import { ListaDeFuncionarios } from '@app/features/funcionarios/lista-de-funcionarios';
+import { Login } from '@app/features/acesso/login';
+import { PERFIS_POR_AREA } from '@app/core/layout/itens-do-menu';
+import { Layout } from '@app/core/layout/layout';
+import { CadastroDeMorador } from '@app/features/moradores/cadastro-de-morador';
+import { ListaDeMoradores } from '@app/features/moradores/lista-de-moradores';
+import { CadastroDeTransportadora } from '@app/features/transportadoras/cadastro-de-transportadora';
+import { ListaDeTransportadoras } from '@app/features/transportadoras/lista-de-transportadoras';
+import { CadastroDeUnidade } from '@app/features/unidades/cadastro-de-unidade';
+import { ListaDeUnidades } from '@app/features/unidades/lista-de-unidades';
+import { autenticacaoGuard } from '@app/core/sessao/autenticacao.guard';
+import { perfilGuard } from '@app/core/sessao/perfil.guard';
+import { Perfil } from '@app/core/sessao/perfil';
 
 // Quando a criação ou o detalhe é mais restrito que a lista, a rota vem antes de `:id` e declara os próprios perfis
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  { path: 'login', component: Login },
   {
     path: '',
-    component: MainComponent,
-    canActivateChild: [autenticacaoGuard, possuiPerfilGuard],
+    component: Layout,
+    canActivateChild: [autenticacaoGuard, perfilGuard],
     children: [
       { path: '', redirectTo: 'entregas', pathMatch: 'full' },
-      { path: 'alterar-senha', component: AlterarSenhaComponent },
+      { path: 'alterar-senha', component: AlterarSenha },
 
-      { path: 'condominios', component: CondominiosComponent, data: { perfis: PERFIS_POR_AREA.condominios } },
-      { path: 'condominios/novo', component: DetalhesCondominioComponent, data: { perfis: [PerfilUsuario.Administrador] } },
-      { path: 'condominios/:id', component: DetalhesCondominioComponent, data: { perfis: PERFIS_POR_AREA.condominios } },
+      { path: 'condominios', component: ListaDeCondominios, data: { perfis: PERFIS_POR_AREA.condominios } },
+      { path: 'condominios/novo', component: CadastroDeCondominio, data: { perfis: [Perfil.Administrador] } },
+      { path: 'condominios/:id', component: CadastroDeCondominio, data: { perfis: PERFIS_POR_AREA.condominios } },
 
-      { path: 'unidades', component: UnidadesComponent, data: { perfis: PERFIS_POR_AREA.unidades } },
-      { path: 'unidades/:id', component: DetalhesUnidadeComponent, data: { perfis: PERFIS_POR_AREA.unidades } },
+      { path: 'unidades', component: ListaDeUnidades, data: { perfis: PERFIS_POR_AREA.unidades } },
+      { path: 'unidades/:id', component: CadastroDeUnidade, data: { perfis: PERFIS_POR_AREA.unidades } },
 
-      { path: 'moradores', component: MoradoresComponent, data: { perfis: PERFIS_POR_AREA.moradores } },
-      { path: 'moradores/:id', component: DetalhesMoradorComponent, data: { perfis: PERFIS_POR_AREA.moradores } },
+      { path: 'moradores', component: ListaDeMoradores, data: { perfis: PERFIS_POR_AREA.moradores } },
+      { path: 'moradores/:id', component: CadastroDeMorador, data: { perfis: PERFIS_POR_AREA.moradores } },
 
-      { path: 'entregas', component: EntregasComponent, data: { perfis: PERFIS_POR_AREA.entregas } },
+      { path: 'entregas', component: ListaDeEntregas, data: { perfis: PERFIS_POR_AREA.entregas } },
       {
         path: 'entregas/novo',
-        component: DetalhesEntregaComponent,
-        data: { perfis: [PerfilUsuario.Sindico, PerfilUsuario.Funcionario] }
+        component: CadastroDeEntrega,
+        data: { perfis: [Perfil.Sindico, Perfil.Funcionario] }
       },
       {
         path: 'entregas/:id',
-        component: DetalhesEntregaComponent,
-        data: { perfis: [PerfilUsuario.Administrador, PerfilUsuario.Sindico, PerfilUsuario.Funcionario] }
+        component: CadastroDeEntrega,
+        data: { perfis: [Perfil.Administrador, Perfil.Sindico, Perfil.Funcionario] }
       },
 
-      { path: 'funcionarios', component: FuncionariosComponent, data: { perfis: PERFIS_POR_AREA.funcionarios } },
-      { path: 'funcionarios/:id', component: DetalhesFuncionarioComponent, data: { perfis: PERFIS_POR_AREA.funcionarios } },
+      { path: 'funcionarios', component: ListaDeFuncionarios, data: { perfis: PERFIS_POR_AREA.funcionarios } },
+      { path: 'funcionarios/:id', component: CadastroDeFuncionario, data: { perfis: PERFIS_POR_AREA.funcionarios } },
 
-      { path: 'transportadoras', component: TransportadorasComponent, data: { perfis: PERFIS_POR_AREA.transportadoras } },
-      { path: 'transportadoras/:id', component: DetalhesTransportadoraComponent, data: { perfis: PERFIS_POR_AREA.transportadoras } }
+      { path: 'transportadoras', component: ListaDeTransportadoras, data: { perfis: PERFIS_POR_AREA.transportadoras } },
+      { path: 'transportadoras/:id', component: CadastroDeTransportadora, data: { perfis: PERFIS_POR_AREA.transportadoras } }
     ]
   },
   { path: '**', redirectTo: 'entregas' }

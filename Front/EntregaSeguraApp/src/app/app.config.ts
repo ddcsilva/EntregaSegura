@@ -7,10 +7,10 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 import { provideRouter } from '@angular/router';
 import { provideEnvironmentNgxMask } from 'ngx-mask';
 import { routes } from './app.routes';
-import { carregamentoInterceptor } from './helpers/interceptors/carregamento.interceptor';
-import { tokenInterceptor } from './helpers/interceptors/token.interceptor';
-import { DataBrasileiraAdapter } from './shared/config/data-brasileira.adapter';
-import { obterPaginatorIntlPortugues } from './shared/config/obter-paginator-intl-portugues';
+import { carregamentoInterceptor } from '@app/core/carregamento/carregamento.interceptor';
+import { tokenInterceptor } from '@app/core/sessao/token.interceptor';
+import { DataBrasileiraAdapter } from '@app/shared/datas/data-brasileira-adapter';
+import { criarPaginadorEmPortugues } from '@app/shared/tabela/paginador-em-portugues';
 
 registerLocaleData(ptBr);
 
@@ -24,6 +24,6 @@ export const appConfig: ApplicationConfig = {
     provideNativeDateAdapter(),
     { provide: DateAdapter, useClass: DataBrasileiraAdapter },
     { provide: LOCALE_ID, useValue: 'pt-BR' },
-    { provide: MatPaginatorIntl, useFactory: obterPaginatorIntlPortugues }
+    { provide: MatPaginatorIntl, useFactory: criarPaginadorEmPortugues }
   ]
 };

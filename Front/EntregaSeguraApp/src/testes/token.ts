@@ -1,8 +1,8 @@
-import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
+import { Perfil } from '@app/core/sessao/perfil';
 
 /** Token sem assinatura válida: o front só lê o conteúdo. */
 export function criarToken(
-  perfil: PerfilUsuario,
+  perfil: Perfil,
   opcoes: { expiraEmSegundos?: number; deveTrocarSenha?: boolean } = {}
 ): string {
   const codificar = (valor: object) =>
