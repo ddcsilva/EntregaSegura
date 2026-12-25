@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface EnderecoDoCep {
@@ -11,11 +11,11 @@ export interface EnderecoDoCep {
   erro?: boolean | string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CepService {
-  private readonly urlBase = 'https://viacep.com.br/ws';
+  private readonly http = inject(HttpClient);
 
-  constructor(private readonly http: HttpClient) { }
+  private readonly urlBase = 'https://viacep.com.br/ws';
 
   public buscarPorCep(cep: string): Observable<EnderecoDoCep> {
     return this.http.get<EnderecoDoCep>(`${this.urlBase}/${cep}/json/`);

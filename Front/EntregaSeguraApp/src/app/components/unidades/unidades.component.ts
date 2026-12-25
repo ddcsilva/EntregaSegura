@@ -5,12 +5,23 @@ import { CondominioService } from '@app/services/condominio.service';
 import { UnidadeService } from '@app/services/unidade.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
 import { normalizarTexto } from '@app/shared/helpers/texto';
+import { TituloComponent } from '../../shared/components/titulo/titulo.component';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow } from '@angular/material/table';
+import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
     selector: 'app-unidades',
     templateUrl: './unidades.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [TituloComponent, MatFormField, MatLabel, MatSelect, MatOption, FormsModule, MatButton, RouterLink, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIconButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow, MatPaginator]
 })
 export class UnidadesComponent extends ListaBaseComponent<Unidade> implements OnInit {
   public readonly colunas = ['bloco', 'andar', 'numero', 'nomeCondominio', 'acoes'];

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Entrega } from '@app/models/entrega.model';
 import { StatusEntrega } from '@app/models/enums/status-entrega.enum';
 import { MoradorResumo } from '@app/models/morador.model';
@@ -9,12 +9,19 @@ import { MoradorService } from '@app/services/morador.service';
 import { TransportadoraService } from '@app/services/transportadora.service';
 import { FormularioBaseComponent } from '@app/shared/components/formulario-base.component';
 import { paraDataIso } from '@app/shared/helpers/datas';
+import { MolduraFormularioComponent } from '../../../shared/components/moldura-formulario/moldura-formulario.component';
+import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
+import { DatePipe } from '@angular/common';
 
 @Component({
     selector: 'app-detalhes-entrega',
     templateUrl: './detalhes-entrega.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule, MolduraFormularioComponent, MatFormField, MatLabel, MatSelect, MatOption, MatIcon, MatSuffix, MatError, MatInput, MatDatepickerInput, MatDatepickerToggle, MatDatepicker, DatePipe]
 })
 export class DetalhesEntregaComponent extends FormularioBaseComponent<Entrega> implements OnInit {
   public readonly rotaDaLista = '/entregas';

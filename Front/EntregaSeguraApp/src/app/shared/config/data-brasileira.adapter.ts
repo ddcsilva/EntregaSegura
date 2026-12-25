@@ -1,9 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { NativeDateAdapter } from '@angular/material/core';
 import { criarData, deDataIso } from '../helpers/datas';
 
 /** O adaptador nativo lê datas digitadas no formato americano: 10/08 viraria 8 de outubro. */
-@Injectable()
+@Service({ autoProvided: false })
 export class DataBrasileiraAdapter extends NativeDateAdapter {
   override parse(valor: unknown): Date | null {
     if (typeof valor !== 'string' || !valor.trim()) return null;

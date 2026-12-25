@@ -1,9 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Morador, MoradorResumo } from '@app/models/morador.model';
 import { CadastroDePessoaService } from './cadastro-de-pessoa.service';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class MoradorService extends CadastroDePessoaService<Morador> {
   constructor() {
     super('moradores');

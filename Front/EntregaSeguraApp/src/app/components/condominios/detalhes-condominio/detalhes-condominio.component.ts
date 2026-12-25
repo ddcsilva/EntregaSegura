@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { switchMap } from 'rxjs';
 import { Condominio } from '@app/models/condominio.model';
 import { CondominioService } from '@app/services/condominio.service';
@@ -9,12 +9,19 @@ import { ESTADOS } from '@app/shared/config/estados';
 import { LIMITES_DO_CONDOMINIO } from '@app/shared/config/limites-do-condominio';
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 import { CepService, EnderecoDoCep } from '@app/shared/services/cep.service';
+import { MolduraFormularioComponent } from '../../../shared/components/moldura-formulario/moldura-formulario.component';
+import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { NgxMaskDirective } from 'ngx-mask';
+import { MatMiniFabButton } from '@angular/material/button';
+import { MatSelect, MatOption } from '@angular/material/select';
 
 @Component({
     selector: 'app-detalhes-condominio',
     templateUrl: './detalhes-condominio.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule, MolduraFormularioComponent, MatFormField, MatLabel, MatInput, MatIcon, MatSuffix, MatError, NgxMaskDirective, MatMiniFabButton, MatSelect, MatOption]
 })
 export class DetalhesCondominioComponent extends FormularioBaseComponent<Condominio> {
   public readonly rotaDaLista = '/condominios';

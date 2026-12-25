@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { Condominio } from '@app/models/condominio.model';
 import { CrudService } from './crud.service';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CondominioService extends CrudService<Condominio> {
   constructor() {
     super('condominios');

@@ -1,5 +1,4 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { AlterarSenhaComponent } from './components/alterar-senha/alterar-senha.component';
 import { CondominiosComponent } from './components/condominios/condominios.component';
 import { DetalhesCondominioComponent } from './components/condominios/detalhes-condominio/detalhes-condominio.component';
@@ -16,17 +15,17 @@ import { DetalhesTransportadoraComponent } from './components/transportadoras/de
 import { TransportadorasComponent } from './components/transportadoras/transportadoras.component';
 import { DetalhesUnidadeComponent } from './components/unidades/detalhes-unidade/detalhes-unidade.component';
 import { UnidadesComponent } from './components/unidades/unidades.component';
-import { AutenticacaoGuard } from './helpers/guards/autenticacao.guard';
-import { PossuiPerfilGuard } from './helpers/guards/possui-perfil.guard';
+import { autenticacaoGuard } from './helpers/guards/autenticacao.guard';
+import { possuiPerfilGuard } from './helpers/guards/possui-perfil.guard';
 import { PerfilUsuario } from './models/enums/perfil-usuario.enum';
 
 // Quando a criação ou o detalhe é mais restrito que a lista, a rota vem antes de `:id` e declara os próprios perfis
-const routes: Routes = [
+export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
     path: '',
     component: MainComponent,
-    canActivateChild: [AutenticacaoGuard, PossuiPerfilGuard],
+    canActivateChild: [autenticacaoGuard, possuiPerfilGuard],
     children: [
       { path: '', redirectTo: 'entregas', pathMatch: 'full' },
       { path: 'alterar-senha', component: AlterarSenhaComponent },
@@ -62,9 +61,3 @@ const routes: Routes = [
   },
   { path: '**', redirectTo: 'entregas' }
 ];
-
-@NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
-})
-export class AppRoutingModule { }

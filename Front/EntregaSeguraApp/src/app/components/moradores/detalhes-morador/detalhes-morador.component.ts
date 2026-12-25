@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EMPTY, Observable, catchError, switchMap } from 'rxjs';
 import { Condominio } from '@app/models/condominio.model';
 import { Morador } from '@app/models/morador.model';
@@ -9,12 +9,19 @@ import { MoradorService } from '@app/services/morador.service';
 import { UnidadeService } from '@app/services/unidade.service';
 import { FormularioDePessoaComponent } from '@app/shared/components/formulario-de-pessoa.component';
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
+import { MolduraFormularioComponent } from '../../../shared/components/moldura-formulario/moldura-formulario.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { CamposPessoaComponent } from '../../../shared/components/campos-pessoa/campos-pessoa.component';
+import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatInput } from '@angular/material/input';
 
 @Component({
     selector: 'app-detalhes-morador',
     templateUrl: './detalhes-morador.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule, MolduraFormularioComponent, MatButton, MatIcon, CamposPessoaComponent, MatFormField, MatLabel, MatSelect, MatOption, MatSuffix, MatError, MatInput]
 })
 export class DetalhesMoradorComponent extends FormularioDePessoaComponent<Morador> implements OnInit {
   public readonly rotaDaLista = '/moradores';

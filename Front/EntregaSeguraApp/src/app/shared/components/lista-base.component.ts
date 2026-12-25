@@ -1,4 +1,4 @@
-import { Directive, OnInit, ViewChild, inject } from '@angular/core';
+import { Directive, OnInit, inject, viewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -15,16 +15,16 @@ export abstract class ListaBaseComponent<T extends { id: number }> implements On
   public readonly dataSource = new MatTableDataSource<T>();
   public filtro = '';
 
-  @ViewChild(MatPaginator, { static: true }) private readonly paginator!: MatPaginator;
-  @ViewChild(MatSort, { static: true }) private readonly sort!: MatSort;
+  private readonly paginator = viewChild.required(MatPaginator);
+  private readonly sort = viewChild.required(MatSort);
 
   protected abstract readonly service: CrudService<T>;
   protected readonly mensagens = inject(MensagensService);
   protected readonly dialogos = inject(DialogosService);
 
   ngOnInit(): void {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this.paginator();
+    this.dataSource.sort = this.sort();
     this.dataSource.sortingDataAccessor = (item, coluna) => {
       const valor = this.obterValor(item, coluna);
       return typeof valor === 'number' ? valor : normalizarTexto(valor);

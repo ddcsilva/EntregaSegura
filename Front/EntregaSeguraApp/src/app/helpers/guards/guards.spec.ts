@@ -1,35 +1,39 @@
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
 import { MensagensService } from '@app/shared/services/mensagens.service';
 import { criarToken } from '../../../testes/token';
-import { AutenticacaoGuard } from './autenticacao.guard';
-import { PossuiPerfilGuard } from './possui-perfil.guard';
-import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { autenticacaoGuard } from './autenticacao.guard';
+import { possuiPerfilGuard } from './possui-perfil.guard';
 
 describe('Guards', () => {
-  const mensagens = jasmine.createSpyObj<MensagensService>('MensagensService', ['aviso']);
+  const mensagens = {
+    aviso: vi.fn().mockName('MensagensService.aviso')
+  };
 
   /** O token precisa existir antes de o serviço de autenticação ser criado. */
   function preparar(token: string | null): void {
     localStorage.clear();
     if (token) localStorage.setItem('token', token);
 
-    TestBed.configureTestingModule({
-    imports: [RouterTestingModule],
-    providers: [{ provide: MensagensService, useValue: mensagens }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
-});
+    TestBed.configureTestingModule({ providers: [{ provide: MensagensService, useValue: mensagens }] });
   }
 
   const autenticar = (url: string) =>
-    String(TestBed.inject(AutenticacaoGuard).canActivateChild({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot));
+    String(
+      TestBed.runInInjectionContext(() =>
+        autenticacaoGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot)
+      )
+    );
 
   const verificarPerfil = (perfis?: PerfilUsuario[]) =>
-    String(TestBed.inject(PossuiPerfilGuard).canActivateChild({ data: { perfis } } as unknown as ActivatedRouteSnapshot));
+    String(
+      TestBed.runInInjectionContext(() =>
+        possuiPerfilGuard({ data: { perfis } } as unknown as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
+      )
+    );
 
-  beforeEach(() => mensagens.aviso.calls.reset());
+  beforeEach(() => mensagens.aviso.mockClear());
   afterEach(() => localStorage.clear());
 
   it('libera quem tem um token válido', () => {

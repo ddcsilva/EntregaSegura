@@ -64,7 +64,7 @@ describe('Datas', () => {
     });
 
     it('são inválidas quando não existem ou estão incompletas', () => {
-      ['31/02/2026', '10/08', 'abc'].forEach(texto => expect(adaptador.isValid(adaptador.parse(texto)!)).toBeFalse());
+      ['31/02/2026', '10/08', 'abc'].forEach(texto => expect(adaptador.isValid(adaptador.parse(texto)!)).toBe(false));
     });
 
     it('ficam nulas quando o campo está vazio', () => {
@@ -75,22 +75,36 @@ describe('Datas', () => {
 
 describe('ValidadorCampos', () => {
   it('CPF: confere os dígitos e recusa sequências repetidas', () => {
-    ['52998224725', '529.982.247-25', '', null].forEach(cpf => expect(ValidadorCampos.cpf(new FormControl(cpf))).toBeNull());
+    ['52998224725', '529.982.247-25', '', null].forEach(cpf =>
+      expect(ValidadorCampos.cpf(new FormControl(cpf))).toBeNull()
+    );
     ['52998224724', '11111111111', '5299822472'].forEach(cpf =>
-      expect(ValidadorCampos.cpf(new FormControl(cpf))).toEqual({ cpfInvalido: true }));
+      expect(ValidadorCampos.cpf(new FormControl(cpf))).toEqual({
+        cpfInvalido: true
+      })
+    );
   });
 
   it('CNPJ: aceita o numérico e o alfanumérico', () => {
     ['11222333000181', '12.ABC.345/01DE-35', '12abc34501de35', ''].forEach(cnpj =>
-      expect(ValidadorCampos.cnpj(new FormControl(cnpj))).toBeNull());
+      expect(ValidadorCampos.cnpj(new FormControl(cnpj))).toBeNull()
+    );
     ['11222333000180', '12ABC34501DE36', '00000000000000', '1122233300018'].forEach(cnpj =>
-      expect(ValidadorCampos.cnpj(new FormControl(cnpj))).toEqual({ cnpjInvalido: true }));
+      expect(ValidadorCampos.cnpj(new FormControl(cnpj))).toEqual({
+        cnpjInvalido: true
+      })
+    );
   });
 
   it('telefone: exige DDD e número completo', () => {
-    ['1133334444', '11999998888', ''].forEach(telefone => expect(ValidadorCampos.telefone(new FormControl(telefone))).toBeNull());
+    ['1133334444', '11999998888', ''].forEach(telefone =>
+      expect(ValidadorCampos.telefone(new FormControl(telefone))).toBeNull()
+    );
     ['33334444', '0133334444', '119999'].forEach(telefone =>
-      expect(ValidadorCampos.telefone(new FormControl(telefone))).toEqual({ telefoneInvalido: true }));
+      expect(ValidadorCampos.telefone(new FormControl(telefone))).toEqual({
+        telefoneInvalido: true
+      })
+    );
   });
 
   it('inteiroEntre: inclui os limites e recusa decimais', () => {
@@ -105,7 +119,10 @@ describe('ValidadorCampos', () => {
   it('senhaForte: exige todos os tipos de caractere', () => {
     expect(ValidadorCampos.senhaForte(new FormControl('Senha@123'))).toBeNull();
     ['Se@1', 'senha@123', 'SENHA@123', 'Senha@abc', 'Senha1234'].forEach(senha =>
-      expect(ValidadorCampos.senhaForte(new FormControl(senha))).toEqual({ senhaFraca: true }));
+      expect(ValidadorCampos.senhaForte(new FormControl(senha))).toEqual({
+        senhaFraca: true
+      })
+    );
   });
 
   it('igualA: compara com o outro campo', () => {

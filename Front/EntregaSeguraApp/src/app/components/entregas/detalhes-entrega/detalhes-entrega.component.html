@@ -42,8 +42,8 @@
         <mat-form-field>
           <mat-label>Data de Recebimento</mat-label>
           <input formControlName="dataRecebimento" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataRecebimento" [max]="hoje" required>
-          <mat-datepicker-toggle matSuffix [for]="seletorDataRecebimento"></mat-datepicker-toggle>
-          <mat-datepicker #seletorDataRecebimento></mat-datepicker>
+          <mat-datepicker-toggle matSuffix [for]="seletorDataRecebimento" />
+          <mat-datepicker #seletorDataRecebimento />
           <mat-error>{{erroDe('dataRecebimento')}}</mat-error>
         </mat-form-field>
       </div>

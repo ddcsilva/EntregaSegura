@@ -1,25 +1,16 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateChildFn, Router } from '@angular/router';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 
 export const ROTA_ALTERAR_SENHA = '/alterar-senha';
 
-@Injectable({ providedIn: 'root' })
-export class AutenticacaoGuard  {
-  constructor(
-    private readonly autenticacaoService: AutenticacaoService,
-    private readonly router: Router
-  ) { }
+export const autenticacaoGuard: CanActivateChildFn = (_, estado) => {
+  const autenticacao = inject(AutenticacaoService);
+  const router = inject(Router);
 
-  canActivateChild(_: ActivatedRouteSnapshot, estado: RouterStateSnapshot): boolean | UrlTree {
-    if (!this.autenticacaoService.estaAutenticado()) {
-      return this.router.parseUrl('/login');
-    }
+  if (!autenticacao.estaAutenticado()) return router.parseUrl('/login');
 
-    if (this.autenticacaoService.sessao?.deveTrocarSenha && estado.url !== ROTA_ALTERAR_SENHA) {
-      return this.router.parseUrl(ROTA_ALTERAR_SENHA);
-    }
-
-    return true;
-  }
-}
+  return autenticacao.sessao?.deveTrocarSenha && estado.url !== ROTA_ALTERAR_SENHA
+    ? router.parseUrl(ROTA_ALTERAR_SENHA)
+    : true;
+};

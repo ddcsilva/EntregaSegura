@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Condominio } from '@app/models/condominio.model';
 import { Unidade } from '@app/models/unidade.model';
 import { CondominioService } from '@app/services/condominio.service';
@@ -7,12 +7,17 @@ import { UnidadeService } from '@app/services/unidade.service';
 import { FormularioBaseComponent } from '@app/shared/components/formulario-base.component';
 import { LIMITES_DO_CONDOMINIO } from '@app/shared/config/limites-do-condominio';
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
+import { MolduraFormularioComponent } from '../../../shared/components/moldura-formulario/moldura-formulario.component';
+import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 
 @Component({
     selector: 'app-detalhes-unidade',
     templateUrl: './detalhes-unidade.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule, MolduraFormularioComponent, MatFormField, MatLabel, MatSelect, MatOption, MatIcon, MatSuffix, MatError, MatInput]
 })
 export class DetalhesUnidadeComponent extends FormularioBaseComponent<Unidade> implements OnInit {
   public readonly rotaDaLista = '/unidades';

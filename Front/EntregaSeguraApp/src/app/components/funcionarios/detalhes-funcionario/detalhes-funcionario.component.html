@@ -9,7 +9,7 @@
 
     <h2>Informações do Funcionário</h2>
 
-    <app-campos-pessoa [grupo]="pessoa"></app-campos-pessoa>
+    <app-campos-pessoa [grupo]="pessoa" />
 
     <h2>Contrato</h2>
 
@@ -44,8 +44,8 @@
         <mat-form-field>
           <mat-label>Data de Admissão</mat-label>
           <input formControlName="dataAdmissao" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataAdmissao" [max]="hoje" required>
-          <mat-datepicker-toggle matSuffix [for]="seletorDataAdmissao"></mat-datepicker-toggle>
-          <mat-datepicker #seletorDataAdmissao></mat-datepicker>
+          <mat-datepicker-toggle matSuffix [for]="seletorDataAdmissao" />
+          <mat-datepicker #seletorDataAdmissao />
           <mat-error>{{erroDe('dataAdmissao')}}</mat-error>
         </mat-form-field>
       </div>
@@ -55,8 +55,8 @@
           <mat-form-field>
             <mat-label>Data de Demissão</mat-label>
             <input formControlName="dataDemissao" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataDemissao" [min]="$safeNavigationMigration(formulario.get('dataAdmissao')?.value)" [max]="hoje">
-            <mat-datepicker-toggle matSuffix [for]="seletorDataDemissao"></mat-datepicker-toggle>
-            <mat-datepicker #seletorDataDemissao></mat-datepicker>
+            <mat-datepicker-toggle matSuffix [for]="seletorDataDemissao" />
+            <mat-datepicker #seletorDataDemissao />
             <mat-error>{{erroDe('dataDemissao')}}</mat-error>
           </mat-form-field>
         </div>

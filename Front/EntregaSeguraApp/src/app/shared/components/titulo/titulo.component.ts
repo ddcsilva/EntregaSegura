@@ -1,13 +1,15 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { MatToolbar, MatToolbarRow } from '@angular/material/toolbar';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
     selector: 'app-titulo',
     templateUrl: './titulo.component.html',
     styleUrls: ['./titulo.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatToolbar, MatToolbarRow, MatIcon]
 })
 export class TituloComponent {
-  @Input() titulo: string = '';
-  @Input() icone: string = '';
+  readonly titulo = input<string>('');
+  readonly icone = input<string>('');
 }

@@ -1,5 +1,7 @@
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
+import { MatIcon } from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
 
 export interface Aviso {
   tipo: 'sucesso' | 'atencao' | 'erro';
@@ -12,15 +14,13 @@ export interface Aviso {
     templateUrl: './aviso.component.html',
     styleUrls: ['./aviso.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatIcon, MatIconButton]
 })
 export class AvisoComponent {
-  public readonly icone = { sucesso: 'check_circle', atencao: 'warning', erro: 'error' }[this.aviso.tipo];
+  readonly aviso = inject<Aviso>(MAT_SNACK_BAR_DATA);
+  private readonly referencia = inject<MatSnackBarRef<AvisoComponent>>(MatSnackBarRef);
 
-  constructor(
-    @Inject(MAT_SNACK_BAR_DATA) public readonly aviso: Aviso,
-    private readonly referencia: MatSnackBarRef<AvisoComponent>
-  ) { }
+  public readonly icone = { sucesso: 'check_circle', atencao: 'warning', erro: 'error' }[this.aviso.tipo];
 
   public fechar(): void {
     this.referencia.dismiss();

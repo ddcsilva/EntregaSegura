@@ -1,21 +1,31 @@
+import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Aviso } from '../components/aviso/aviso.component';
 import { MensagensService } from './mensagens.service';
 
 describe('MensagensService', () => {
-  let snackBar: jasmine.SpyObj<MatSnackBar>;
+  const abrir = vi.fn();
   let mensagens: MensagensService;
 
   beforeEach(() => {
-    snackBar = jasmine.createSpyObj<MatSnackBar>('MatSnackBar', ['openFromComponent']);
-    mensagens = new MensagensService(snackBar);
+    abrir.mockReset();
+    TestBed.configureTestingModule({ providers: [{ provide: MatSnackBar, useValue: { openFromComponent: abrir } }] });
+    mensagens = TestBed.inject(MensagensService);
   });
 
-  const exibidas = () => (snackBar.openFromComponent.calls.mostRecent().args[1]?.data as Aviso).mensagens;
+  const exibidas = () => (abrir.mock.lastCall?.[1].data as Aviso).mensagens;
 
   it('mostra cada erro da API inteiro, mesmo que tenha vírgula', () => {
-    mensagens.erro(new HttpErrorResponse({ status: 400, error: { success: false, errors: ['Nome curto, tente outro.', 'CPF inválido.'] } }));
+    mensagens.erro(
+      new HttpErrorResponse({
+        status: 400,
+        error: {
+          success: false,
+          errors: ['Nome curto, tente outro.', 'CPF inválido.']
+        }
+      })
+    );
     expect(exibidas()).toEqual(['Nome curto, tente outro.', 'CPF inválido.']);
   });
 

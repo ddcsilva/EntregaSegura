@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
@@ -7,14 +7,23 @@ import { UsuarioService } from '@app/services/usuario.service';
 import { obterMensagemDeErro } from '@app/shared/helpers/mensagem-de-erro';
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 import { MensagensService } from '@app/shared/services/mensagens.service';
+import { MolduraFormularioComponent } from '../../shared/components/moldura-formulario/moldura-formulario.component';
+import { MatFormField, MatLabel, MatError, MatHint } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 
 @Component({
     selector: 'app-alterar-senha',
     templateUrl: './alterar-senha.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule, MolduraFormularioComponent, MatFormField, MatLabel, MatInput, MatError, MatHint]
 })
 export class AlterarSenhaComponent {
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly mensagens = inject(MensagensService);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly autenticacaoService = inject(AutenticacaoService);
+
   public readonly senhaProvisoria = this.autenticacaoService.sessao?.deveTrocarSenha ?? false;
   public salvando = false;
   public readonly formulario: FormGroup = this.formBuilder.group({
@@ -23,13 +32,7 @@ export class AlterarSenhaComponent {
     confirmacao: ['', [Validators.required, ValidadorCampos.igualA('novaSenha')]]
   });
 
-  constructor(
-    private readonly formBuilder: FormBuilder,
-    private readonly router: Router,
-    private readonly mensagens: MensagensService,
-    private readonly usuarioService: UsuarioService,
-    private readonly autenticacaoService: AutenticacaoService
-  ) {
+  constructor() {
     // A confirmação precisa ser conferida de novo quando a senha muda
     this.formulario.get('novaSenha')?.valueChanges.subscribe(() => this.formulario.get('confirmacao')?.updateValueAndValidity());
   }

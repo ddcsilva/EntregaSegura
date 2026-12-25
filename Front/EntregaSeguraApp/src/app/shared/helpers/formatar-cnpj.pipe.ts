@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-    name: 'formatarCnpj',
-    standalone: false
-})
+@Pipe({ name: 'formatarCnpj' })
 export class FormatarCnpjPipe implements PipeTransform {
   /** Aceita também o CNPJ com letras. Um valor fora do padrão é exibido como veio. */
   transform(cnpj: string | null | undefined): string {

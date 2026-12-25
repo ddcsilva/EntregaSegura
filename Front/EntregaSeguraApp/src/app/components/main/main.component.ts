@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subject, debounceTime, takeUntil } from 'rxjs';
 import { obterUrlDoArquivo } from '@app/core/url-api';
 import { Sessao } from '@app/models/sessao.model';
@@ -8,6 +8,15 @@ import { UsuarioService } from '@app/services/usuario.service';
 import { CarregamentoService } from '@app/shared/services/carregamento.service';
 import { MensagensService } from '@app/shared/services/mensagens.service';
 import { ITENS_DO_MENU } from './itens-do-menu';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatDivider } from '@angular/material/divider';
+import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
 
 const FOTO_PADRAO = '/assets/imagens/usuarios/sem-foto.png';
 const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
@@ -17,9 +26,15 @@ const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
     templateUrl: './main.component.html',
     styleUrls: ['./main.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatToolbar, MatIconButton, MatIcon, MatProgressBar, MatSidenavContainer, MatSidenav, MatTooltip, MatDivider, MatButton, RouterLinkActive, RouterLink, MatSidenavContent, RouterOutlet, AsyncPipe]
 })
 export class MainComponent implements OnInit, OnDestroy {
+  private readonly observador = inject(BreakpointObserver);
+  private readonly carregamento = inject(CarregamentoService);
+  private readonly mensagens = inject(MensagensService);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly autenticacaoService = inject(AutenticacaoService);
+
   public readonly tiposDeFoto = ['image/jpeg', 'image/png', 'image/webp'];
   public readonly fotoPadrao = FOTO_PADRAO;
   public sessao: Sessao | null = null;
@@ -31,14 +46,6 @@ export class MainComponent implements OnInit, OnDestroy {
   public readonly carregando$ = this.carregamento.ativo$.pipe(debounceTime(100));
 
   private readonly destruida = new Subject<void>();
-
-  constructor(
-    private readonly observador: BreakpointObserver,
-    private readonly carregamento: CarregamentoService,
-    private readonly mensagens: MensagensService,
-    private readonly usuarioService: UsuarioService,
-    private readonly autenticacaoService: AutenticacaoService
-  ) { }
 
   ngOnInit(): void {
     this.observador.observe('(max-width: 800px)').pipe(takeUntil(this.destruida))

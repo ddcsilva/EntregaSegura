@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { formatDate, DatePipe } from '@angular/common';
 import { Component, LOCALE_ID, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Entrega } from '@app/models/entrega.model';
 import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
@@ -7,12 +7,21 @@ import { AutenticacaoService } from '@app/services/autenticacao.service';
 import { EntregaService } from '@app/services/entrega.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
 import { normalizarTexto } from '@app/shared/helpers/texto';
+import { TituloComponent } from '../../shared/components/titulo/titulo.component';
+import { FormsModule } from '@angular/forms';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow } from '@angular/material/table';
+import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
     selector: 'app-entregas',
     templateUrl: './entregas.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [TituloComponent, FormsModule, MatButton, RouterLink, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIconButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow, MatPaginator, DatePipe]
 })
 export class EntregasComponent extends ListaBaseComponent<Entrega> {
   private readonly autenticacaoService = inject(AutenticacaoService);

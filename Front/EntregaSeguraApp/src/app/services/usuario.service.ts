@@ -1,18 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 import { URL_API } from '@app/core/url-api';
 import { UsuarioLogado } from '@app/models/sessao.model';
 import { AutenticacaoService } from './autenticacao.service';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class UsuarioService {
-  private readonly url = `${URL_API}/usuario`;
+  private readonly http = inject(HttpClient);
+  private readonly autenticacaoService = inject(AutenticacaoService);
 
-  constructor(
-    private readonly http: HttpClient,
-    private readonly autenticacaoService: AutenticacaoService
-  ) { }
+  private readonly url = `${URL_API}/usuario`;
 
   public obterUsuarioLogado(): Observable<UsuarioLogado> {
     return this.http.get<UsuarioLogado>(`${this.url}/me`);

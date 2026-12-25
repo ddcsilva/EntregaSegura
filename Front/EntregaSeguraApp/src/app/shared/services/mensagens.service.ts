@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Aviso, AvisoComponent } from '../components/aviso/aviso.component';
 
@@ -7,9 +7,10 @@ const DURACAO = 5_000;
 const DURACAO_DO_ERRO = 10_000;
 
 /** Único ponto de exibição de mensagens. As telas só repassam o erro recebido. Um aviso novo substitui o anterior. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class MensagensService {
-  constructor(private readonly snackBar: MatSnackBar) { }
+  private readonly snackBar = inject(MatSnackBar);
+
 
   public sucesso(mensagem: string): void {
     this.exibir({ tipo: 'sucesso', titulo: 'Sucesso!', mensagens: [mensagem] });

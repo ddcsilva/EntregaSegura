@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, map, tap } from 'rxjs';
 import { lerToken } from '@app/core/ler-token';
@@ -11,16 +11,14 @@ export const URL_AUTENTICACAO = `${URL_API}/usuario/autenticacao`;
 
 const CHAVE_DO_TOKEN = 'token';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AutenticacaoService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
   private readonly sessaoAtual = new BehaviorSubject<Sessao | null>(this.lerSessao());
 
   public readonly sessao$ = this.sessaoAtual.asObservable();
-
-  constructor(
-    private readonly http: HttpClient,
-    private readonly router: Router
-  ) { }
 
   public get sessao(): Sessao | null {
     return this.sessaoAtual.value;

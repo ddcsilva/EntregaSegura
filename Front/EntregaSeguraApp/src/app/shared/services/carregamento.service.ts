@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
 
 /** Conta as requisições em andamento, para que a primeira a terminar não esconda o aviso das outras. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CarregamentoService {
   private readonly emAndamento = new BehaviorSubject(0);
 

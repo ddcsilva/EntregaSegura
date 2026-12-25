@@ -1,9 +1,8 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { AppModule } from '@app/app.module';
+import { appConfig } from '@app/app.config';
 import { URL_API } from '@app/core/url-api';
 import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
 import { criarToken } from '../../testes/token';
@@ -12,19 +11,52 @@ import { EntregasComponent } from './entregas/entregas.component';
 import { DetalhesMoradorComponent } from './moradores/detalhes-morador/detalhes-morador.component';
 import { MoradoresComponent } from './moradores/moradores.component';
 import { TransportadorasComponent } from './transportadoras/transportadoras.component';
-import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const MORADORES = [
-  { id: 1, ramal: 101, unidadeId: 5, condominioId: 2, nomeCondominio: 'Boa Vista', descricaoUnidade: 'Unidade 1',
-    pessoa: { nome: 'Zélia Souza', cpf: '52998224725', telefone: '11999998888', email: 'zelia@exemplo.com.br' } },
-  { id: 2, ramal: 102, unidadeId: 6, condominioId: 2, nomeCondominio: 'Boa Vista', descricaoUnidade: 'Unidade 2',
-    pessoa: { nome: 'Ângela Lima', cpf: '11144477735', telefone: '1133334444', email: 'angela@exemplo.com.br' } }
+  {
+    id: 1,
+    ramal: 101,
+    unidadeId: 5,
+    condominioId: 2,
+    nomeCondominio: 'Boa Vista',
+    descricaoUnidade: 'Unidade 1',
+    pessoa: {
+      nome: 'Zélia Souza',
+      cpf: '52998224725',
+      telefone: '11999998888',
+      email: 'zelia@exemplo.com.br'
+    }
+  },
+  {
+    id: 2,
+    ramal: 102,
+    unidadeId: 6,
+    condominioId: 2,
+    nomeCondominio: 'Boa Vista',
+    descricaoUnidade: 'Unidade 2',
+    pessoa: {
+      nome: 'Ângela Lima',
+      cpf: '11144477735',
+      telefone: '1133334444',
+      email: 'angela@exemplo.com.br'
+    }
+  }
 ];
 
 const ENTREGA = {
-  id: 7, descricao: 'Caixa', dataRecebimento: '2026-08-05', dataRetirada: null, status: 'Recebida', transportadoraId: 1,
-  nomeTransportadora: 'Correios', moradorId: 1, nomeMorador: 'Zélia Souza', emailMorador: 'zelia@exemplo.com.br',
-  funcionarioId: 3, nomeFuncionario: 'Paulo', descricaoUnidade: 'Unidade 1'
+  id: 7,
+  descricao: 'Caixa',
+  dataRecebimento: '2026-08-05',
+  dataRetirada: null,
+  status: 'Recebida',
+  transportadoraId: 1,
+  nomeTransportadora: 'Correios',
+  moradorId: 1,
+  nomeMorador: 'Zélia Souza',
+  emailMorador: 'zelia@exemplo.com.br',
+  funcionarioId: 3,
+  nomeFuncionario: 'Paulo',
+  descricaoUnidade: 'Unidade 1'
 };
 
 describe('Telas', () => {
@@ -34,9 +66,12 @@ describe('Telas', () => {
     localStorage.setItem('token', criarToken(perfil));
 
     TestBed.configureTestingModule({
-    imports: [AppModule, NoopAnimationsModule],
-    providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
-});
+      providers: [
+        ...appConfig.providers,
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }
+      ]
+    });
 
     api = TestBed.inject(HttpTestingController);
 
@@ -51,7 +86,9 @@ describe('Telas', () => {
 
   const linhas = (tela: ComponentFixture<unknown>): string[] => {
     tela.detectChanges();
-    return Array.from(tela.nativeElement.querySelectorAll('tr.mat-mdc-row') as NodeListOf<HTMLElement>).map(linha => linha.innerText);
+    return Array.from(tela.nativeElement.querySelectorAll('tr.mat-mdc-row') as NodeListOf<HTMLElement>).map(
+      linha => linha.textContent
+    );
   };
 
   afterEach(() => localStorage.clear());
@@ -61,12 +98,15 @@ describe('Telas', () => {
     responder('moradores', MORADORES);
     expect(linhas(tela).length).toBe(2);
 
-    for (const [filtro, nome] of [['angela', 'Ângela Lima'], ['(11) 99999-8888', 'Zélia Souza']]) {
+    for (const [filtro, nome] of [
+      ['angela', 'Ângela Lima'],
+      ['(11) 99999-8888', 'Zélia Souza']
+    ]) {
       const campo: HTMLInputElement = tela.nativeElement.querySelector('input[type=search]');
       campo.value = filtro;
       campo.dispatchEvent(new Event('input'));
 
-      expect(linhas(tela).length).withContext(filtro).toBe(1);
+      expect(linhas(tela).length, filtro).toBe(1);
       expect(linhas(tela)[0]).toContain(nome);
     }
   });
@@ -95,7 +135,7 @@ describe('Telas', () => {
 
     expect(tela.componentInstance.colunas).not.toContain('acoes');
     expect(tela.nativeElement.querySelector('.acoes-container')).toBeNull();
-    expect(tela.nativeElement.innerText).not.toContain('Nova Entrega');
+    expect(tela.nativeElement.textContent).not.toContain('Nova Entrega');
   });
 
   it('entregas: a exclusão só aparece enquanto o morador não foi notificado', () => {
@@ -104,7 +144,7 @@ describe('Telas', () => {
     tela.detectChanges();
 
     expect(tela.nativeElement.querySelectorAll('[aria-label="Excluir"]').length).toBe(1);
-    expect(tela.nativeElement.innerText).toContain('Nova Entrega');
+    expect(tela.nativeElement.textContent).toContain('Nova Entrega');
   });
 
   it('entrega: grava a data como veio, sem deslocar o dia', () => {
@@ -116,17 +156,24 @@ describe('Telas', () => {
 
     tela.componentInstance.salvar();
 
-    const requisicao = api.expectOne({ method: 'PUT', url: `${URL_API}/entregas/7` });
+    const requisicao = api.expectOne({
+      method: 'PUT',
+      url: `${URL_API}/entregas/7`
+    });
     expect(requisicao.request.body.id).toBe(7);
     expect(requisicao.request.body.dataRecebimento).toBe('2026-08-05');
   });
 
   it('entrega retirada: fica somente para leitura', () => {
     const tela = abrir(DetalhesEntregaComponent, PerfilUsuario.Funcionario, '7');
-    responder('entregas/7', { ...ENTREGA, status: 'Retirada', dataRetirada: '2026-08-06T13:00:00Z' });
+    responder('entregas/7', {
+      ...ENTREGA,
+      status: 'Retirada',
+      dataRetirada: '2026-08-06T13:00:00Z'
+    });
     tela.detectChanges();
 
-    expect(tela.componentInstance.formulario.disabled).toBeTrue();
+    expect(tela.componentInstance.formulario.disabled).toBe(true);
     expect(tela.nativeElement.querySelector('button[type="submit"]')).toBeNull();
   });
 
@@ -147,13 +194,16 @@ describe('Telas', () => {
       formulario.patchValue({ condominioId: 3 });
 
       expect(formulario.value.unidadeId).toBe('');
-      expect(formulario.invalid).toBeTrue();
+      expect(formulario.invalid).toBe(true);
       responder('unidades/por-condominio/3', []);
     });
 
     it('limpar uma edição volta aos dados salvos', () => {
       const { componentInstance: componente } = abrirEdicao();
-      componente.formulario.patchValue({ ramal: 999, pessoa: { nome: 'Outro nome' } });
+      componente.formulario.patchValue({
+        ramal: 999,
+        pessoa: { nome: 'Outro nome' }
+      });
       componente.limpar();
 
       expect(componente.formulario.value.ramal).toBe(101);
@@ -166,8 +216,8 @@ describe('Telas', () => {
       const { componentInstance: componente } = abrir(DetalhesMoradorComponent, PerfilUsuario.Administrador, 'novo');
       componente.salvar();
 
-      expect(componente.formulario.get('pessoa.nome')?.touched).toBeTrue();
-      expect(componente.salvando).toBeFalse();
+      expect(componente.formulario.get('pessoa.nome')?.touched).toBe(true);
+      expect(componente.salvando).toBe(false);
       api.expectNone({ method: 'POST', url: `${URL_API}/moradores` });
     });
   });

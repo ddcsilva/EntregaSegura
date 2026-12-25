@@ -9,7 +9,7 @@
 </mat-toolbar>
 
 @if (carregando$ | async) {
-  <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando"></mat-progress-bar>
+  <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando" />
 }
 
 <mat-sidenav-container>
@@ -23,7 +23,7 @@
     <h4 class="name">{{sessao?.nome}}</h4>
     <p class="designation">{{sessao?.perfil}}</p>
 
-    <mat-divider></mat-divider>
+    <mat-divider />
 
     <nav (click)="telaPequena && sidenav.close()">
       @for (item of itensDoMenu; track item) {
@@ -34,7 +34,7 @@
       }
 
       @if (itensDoMenu.length > 0) {
-        <mat-divider></mat-divider>
+        <mat-divider />
       }
 
       <a mat-button class="menu-button" routerLink="/alterar-senha" routerLinkActive="ativo">
@@ -51,7 +51,7 @@
 
   <mat-sidenav-content>
     <div class="content mat-elevation-z8">
-      <router-outlet></router-outlet>
+      <router-outlet />
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>

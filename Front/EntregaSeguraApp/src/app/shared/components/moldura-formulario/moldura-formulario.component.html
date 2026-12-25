@@ -1,9 +1,9 @@
-<app-titulo [icone]="icone" [titulo]="titulo"></app-titulo>
+<app-titulo [icone]="icone()" [titulo]="titulo()" />
 
 <div class="barra-de-acoes mt-1">
   <div>
-    <ng-content select="[acoes]"></ng-content>
-    <a [routerLink]="rotaDeVolta" color="primary" mat-raised-button class="ml-1">
+    <ng-content select="[acoes]" />
+    <a [routerLink]="rotaDeVolta()" color="primary" mat-raised-button class="ml-1">
       <mat-icon>chevron_left</mat-icon>
       Voltar
     </a>
@@ -12,15 +12,15 @@
 
 <mat-card appearance="outlined" class="cartao-formulario">
   <mat-card-content>
-    <ng-content></ng-content>
+    <ng-content />
 
-    @if (!somenteLeitura) {
+    @if (!somenteLeitura()) {
       <div class="campos">
         <div>
           <button mat-button color="accent" type="button" class="botao-largo" (click)="limpar.emit()">Limpar</button>
         </div>
         <div>
-          <button mat-raised-button color="primary" type="submit" class="botao-largo" [disabled]="salvando">Salvar</button>
+          <button mat-raised-button color="primary" type="submit" class="botao-largo" [disabled]="salvando()">Salvar</button>
         </div>
       </div>
     }

@@ -1,12 +1,13 @@
-import { Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, filter, map } from 'rxjs';
 import { ConfirmacaoDialogComponent } from '../components/confirmacao-dialog/confirmacao-dialog.component';
 import { InformacoesConfirmacaoDialog } from '../models/InformacoesConfirmacaoDialog.model';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class DialogosService {
-  constructor(private readonly dialog: MatDialog) { }
+  private readonly dialog = inject(MatDialog);
+
 
   /** Emite somente se a pessoa confirmar. */
   public confirmar(dados: InformacoesConfirmacaoDialog): Observable<void> {

@@ -1,10 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Unidade } from '@app/models/unidade.model';
 import { UnidadesEmMassa } from '@app/models/unidades-em-massa.model';
 import { CrudService } from './crud.service';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class UnidadeService extends CrudService<Unidade> {
   constructor() {
     super('unidades');
