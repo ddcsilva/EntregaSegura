@@ -12,15 +12,16 @@ EntregaSegura é um sistema de gerenciamento de entregas para condomínios. Dese
   * FluentValidation: validação das regras de negócio.
   * Swashbuckle: documentação da API (Swagger), disponível em desenvolvimento.
 
-* Cliente: [Angular 14](https://v14.angular.io/)
-  * Angular Material, Bootstrap Grid e Flexboxgrid: interface.
-  * Ngx-mask, Ngx-spinner e Ngx-toastr: máscaras, carregamento e mensagens.
+* Cliente: [Angular 22](https://angular.dev/)
+  * Angular Material 3: interface.
+  * Signal Forms e ngx-mask: formulários e máscaras.
+  * Vitest, ESLint e Prettier: testes, regras de código e formatação.
 
 * Banco de dados: [SQL Server 2022](https://www.microsoft.com/sql-server)
 
 ## :rocket: Como executar
 
-Você precisa do [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0), do [Node.js](https://nodejs.org/) com npm e do Docker ou Podman. Se já tiver um SQL Server, pule o passo 1 e use a string de conexão dele no passo 2.
+Você precisa do [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0), do [Node.js](https://nodejs.org/) (22.22.3 ou mais recente da linha 22, 24.15 ou mais recente da linha 24, ou 26) com npm e do Docker ou Podman. Se já tiver um SQL Server, pule o passo 1 e use a string de conexão dele no passo 2.
 
 ### 1. Banco de dados
 
@@ -94,7 +95,8 @@ Moradores e funcionários recebem por e-mail uma senha provisória, que precisa 
 
 ```bash
 cd Back && dotnet test                                 # regras de domínio, serviços e API
-cd Front/EntregaSeguraApp && npm run test:ci           # cliente, em Chrome sem janela
+cd Front/EntregaSeguraApp && npm run test:ci           # cliente
+cd Front/EntregaSeguraApp && npm run lint              # regras de código e formatação do cliente
 ```
 
 Os testes da API usam SQLite em memória, então não precisam do SQL Server.
@@ -105,7 +107,7 @@ Os testes da API usam SQLite em memória, então não precisam do SQL Server.
 node E2E/verificar.mjs
 ```
 
-Sobe um SQL Server descartável, a API e a versão de produção do cliente, percorre o sistema no Chrome com os 4 perfis e apaga tudo no final, mesmo se for interrompida. Leva cerca de um minuto; na primeira vez, alguns, porque instala as dependências e baixa a imagem do SQL Server. Precisa do Google Chrome e do Docker ou Podman em execução; as portas são escolhidas na hora, então o ambiente de desenvolvimento pode continuar aberto.
+Sobe um SQL Server descartável, a API e a versão de produção do cliente, percorre o sistema no Chrome com os 4 perfis, confere a acessibilidade das telas (WCAG A e AA, com o axe) e apaga tudo no final, mesmo se for interrompida. Leva cerca de um minuto; na primeira vez, alguns, porque instala as dependências e baixa a imagem do SQL Server. Precisa do Google Chrome e do Docker ou Podman em execução; as portas são escolhidas na hora, então o ambiente de desenvolvimento pode continuar aberto.
 
 O resultado fica em `E2E/resultado`: os prints em `prints`, o relatório em `relatorio/index.html` e o log da API em `api.log`. O comando termina com erro se algo falhar.
 
