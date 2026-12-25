@@ -1,0 +1,25 @@
+# Banco de dados para desenvolvimento. Copie .env.example para .env antes de subir.
+# Ao usar esta imagem você aceita a licença do SQL Server: https://go.microsoft.com/fwlink/?LinkId=746388
+name: entregasegura
+
+services:
+  banco:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD no arquivo .env}
+    ports:
+      # Acessível somente a partir desta máquina
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - dados:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  dados:

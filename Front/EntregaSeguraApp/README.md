@@ -1,27 +1,19 @@
-# EntregaSeguraApp
+# EntregaSegura: cliente
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 14.2.11.
+Cliente em Angular 14. A preparação do banco e da API está no [README principal](../../README.md).
 
-## Development server
+| Comando | O que faz |
+|---|---|
+| `npm ci` | Instala as dependências |
+| `npm start` | Sobe em `http://localhost:4200`, usando a API em `https://localhost:5001` |
+| `npm run build` | Gera a versão de produção em `dist/` |
+| `npm test` | Executa os testes e continua observando mudanças |
+| `npm run test:ci` | Executa os testes uma vez, em Chrome sem janela |
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Estrutura de `src/app`
 
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+* `components`: telas. As listas herdam de `ListaBaseComponent` e os formulários, de `FormularioBaseComponent`.
+* `services`: acesso à API. Os cadastros herdam de `CrudService`.
+* `helpers`: guards de rota e o interceptor que envia o token.
+* `shared`: componentes, validações, pipes e mensagens usados por várias telas.
+* `models`: tipos trocados com a API.
