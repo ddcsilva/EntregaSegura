@@ -56,7 +56,7 @@ async function verificar() {
   const senhaProvisoria = 'Provisoria@123';
   const senhaDeDemonstracao = 'Demo@1234';
   const enderecoDaApi = await etapa('API no ar', () => subirApi(conexao, senhaProvisoria, senhaDeDemonstracao));
-  const { endereco } = await servirFront(pastaDoFront, enderecoDaApi);
+  const { endereco } = await servirFront(join(pastaDoFront, 'browser'), enderecoDaApi);
 
   console.log('\nPercorrendo o sistema no navegador');
   const codigo = await acompanhar(process.execPath, [join('node_modules', '@playwright', 'test', 'cli.js'), 'test', ...process.argv.slice(2)], {

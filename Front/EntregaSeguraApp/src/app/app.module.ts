@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import ptBr from '@angular/common/locales/pt';
 import { LOCALE_ID, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -56,68 +56,62 @@ import { FormatarTelefonePipe } from './shared/helpers/formatar-telefone.pipe';
 
 registerLocaleData(ptBr);
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    LoginComponent,
-    MainComponent,
-    AlterarSenhaComponent,
-    CondominiosComponent,
-    DetalhesCondominioComponent,
-    UnidadesComponent,
-    DetalhesUnidadeComponent,
-    MoradoresComponent,
-    DetalhesMoradorComponent,
-    FuncionariosComponent,
-    DetalhesFuncionarioComponent,
-    TransportadorasComponent,
-    DetalhesTransportadoraComponent,
-    EntregasComponent,
-    DetalhesEntregaComponent,
-    TituloComponent,
-    MolduraFormularioComponent,
-    CamposPessoaComponent,
-    ConfirmacaoDialogComponent,
-    AvisoComponent,
-    FormatarTelefonePipe,
-    FormatarCnpjPipe
-  ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    BrowserAnimationsModule,
-    HttpClientModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatDatepickerModule,
-    MatDialogModule,
-    MatDividerModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatNativeDateModule,
-    MatPaginatorModule,
-    MatProgressBarModule,
-    MatProgressSpinnerModule,
-    MatSelectModule,
-    MatSidenavModule,
-    MatSnackBarModule,
-    MatSortModule,
-    MatTableModule,
-    MatToolbarModule,
-    MatTooltipModule,
-    NgxMaskDirective
-  ],
-  providers: [
-    provideNgxMask(),
-    { provide: LOCALE_ID, useValue: 'pt-BR' },
-    { provide: DateAdapter, useClass: DataBrasileiraAdapter },
-    { provide: MatPaginatorIntl, useFactory: obterPaginatorIntlPortugues },
-    { provide: HTTP_INTERCEPTORS, useClass: CarregamentoInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true }
-  ],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        LoginComponent,
+        MainComponent,
+        AlterarSenhaComponent,
+        CondominiosComponent,
+        DetalhesCondominioComponent,
+        UnidadesComponent,
+        DetalhesUnidadeComponent,
+        MoradoresComponent,
+        DetalhesMoradorComponent,
+        FuncionariosComponent,
+        DetalhesFuncionarioComponent,
+        TransportadorasComponent,
+        DetalhesTransportadoraComponent,
+        EntregasComponent,
+        DetalhesEntregaComponent,
+        TituloComponent,
+        MolduraFormularioComponent,
+        CamposPessoaComponent,
+        ConfirmacaoDialogComponent,
+        AvisoComponent,
+        FormatarTelefonePipe,
+        FormatarCnpjPipe
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        AppRoutingModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MatButtonModule,
+        MatCardModule,
+        MatDatepickerModule,
+        MatDialogModule,
+        MatDividerModule,
+        MatFormFieldModule,
+        MatIconModule,
+        MatInputModule,
+        MatNativeDateModule,
+        MatPaginatorModule,
+        MatProgressBarModule,
+        MatProgressSpinnerModule,
+        MatSelectModule,
+        MatSidenavModule,
+        MatSnackBarModule,
+        MatSortModule,
+        MatTableModule,
+        MatToolbarModule,
+        MatTooltipModule,
+        NgxMaskDirective], providers: [
+        provideNgxMask(),
+        { provide: LOCALE_ID, useValue: 'pt-BR' },
+        { provide: DateAdapter, useClass: DataBrasileiraAdapter },
+        { provide: MatPaginatorIntl, useFactory: obterPaginatorIntlPortugues },
+        { provide: HTTP_INTERCEPTORS, useClass: CarregamentoInterceptor, multi: true },
+        { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
+        provideHttpClient(withInterceptorsFromDi())
+    ] })
 export class AppModule { }

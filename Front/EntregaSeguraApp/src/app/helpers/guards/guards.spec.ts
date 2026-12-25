@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -7,6 +7,7 @@ import { MensagensService } from '@app/shared/services/mensagens.service';
 import { criarToken } from '../../../testes/token';
 import { AutenticacaoGuard } from './autenticacao.guard';
 import { PossuiPerfilGuard } from './possui-perfil.guard';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('Guards', () => {
   const mensagens = jasmine.createSpyObj<MensagensService>('MensagensService', ['aviso']);
@@ -17,9 +18,9 @@ describe('Guards', () => {
     if (token) localStorage.setItem('token', token);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule],
-      providers: [{ provide: MensagensService, useValue: mensagens }]
-    });
+    imports: [RouterTestingModule],
+    providers: [{ provide: MensagensService, useValue: mensagens }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
   }
 
   const autenticar = (url: string) =>

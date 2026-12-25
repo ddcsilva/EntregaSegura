@@ -1,4 +1,4 @@
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -12,6 +12,7 @@ import { EntregasComponent } from './entregas/entregas.component';
 import { DetalhesMoradorComponent } from './moradores/detalhes-morador/detalhes-morador.component';
 import { MoradoresComponent } from './moradores/moradores.component';
 import { TransportadorasComponent } from './transportadoras/transportadoras.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 const MORADORES = [
   { id: 1, ramal: 101, unidadeId: 5, condominioId: 2, nomeCondominio: 'Boa Vista', descricaoUnidade: 'Unidade 1',
@@ -33,9 +34,9 @@ describe('Telas', () => {
     localStorage.setItem('token', criarToken(perfil));
 
     TestBed.configureTestingModule({
-      imports: [AppModule, HttpClientTestingModule, NoopAnimationsModule],
-      providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }]
-    });
+    imports: [AppModule, NoopAnimationsModule],
+    providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
 
     api = TestBed.inject(HttpTestingController);
 
