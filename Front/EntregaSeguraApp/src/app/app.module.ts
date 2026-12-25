@@ -13,9 +13,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -23,8 +25,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgxMaskModule } from 'ngx-mask';
-import { NgxSpinnerModule } from 'ngx-spinner';
-import { ToastrModule } from 'ngx-toastr';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AlterarSenhaComponent } from './components/alterar-senha/alterar-senha.component';
@@ -42,7 +42,9 @@ import { DetalhesTransportadoraComponent } from './components/transportadoras/de
 import { TransportadorasComponent } from './components/transportadoras/transportadoras.component';
 import { DetalhesUnidadeComponent } from './components/unidades/detalhes-unidade/detalhes-unidade.component';
 import { UnidadesComponent } from './components/unidades/unidades.component';
+import { CarregamentoInterceptor } from './helpers/interceptors/carregamento.interceptor';
 import { TokenInterceptor } from './helpers/interceptors/token.interceptor';
+import { AvisoComponent } from './shared/components/aviso/aviso.component';
 import { CamposPessoaComponent } from './shared/components/campos-pessoa/campos-pessoa.component';
 import { ConfirmacaoDialogComponent } from './shared/components/confirmacao-dialog/confirmacao-dialog.component';
 import { MolduraFormularioComponent } from './shared/components/moldura-formulario/moldura-formulario.component';
@@ -76,6 +78,7 @@ registerLocaleData(ptBr);
     MolduraFormularioComponent,
     CamposPessoaComponent,
     ConfirmacaoDialogComponent,
+    AvisoComponent,
     FormatarTelefonePipe,
     FormatarCnpjPipe
   ],
@@ -96,21 +99,22 @@ registerLocaleData(ptBr);
     MatInputModule,
     MatNativeDateModule,
     MatPaginatorModule,
+    MatProgressBarModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatSidenavModule,
+    MatSnackBarModule,
     MatSortModule,
     MatTableModule,
     MatToolbarModule,
     MatTooltipModule,
-    NgxMaskModule.forRoot(),
-    NgxSpinnerModule,
-    ToastrModule.forRoot({ preventDuplicates: true })
+    NgxMaskModule.forRoot()
   ],
   providers: [
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DateAdapter, useClass: DataBrasileiraAdapter },
     { provide: MatPaginatorIntl, useFactory: obterPaginatorIntlPortugues },
+    { provide: HTTP_INTERCEPTORS, useClass: CarregamentoInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true }
   ],
   bootstrap: [AppComponent]

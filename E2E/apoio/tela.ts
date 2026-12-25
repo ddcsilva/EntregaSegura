@@ -82,17 +82,29 @@ export class Tela {
     await this.aguardarCarregamento();
   }
 
+  /** Salva um condomínio novo. A pergunta sobre as unidades abre por cima do aviso, que por isso não é fechado. */
+  public async salvarCondominioNovo(resposta: 'Confirmar' | 'Cancelar'): Promise<void> {
+    await this.botao('Salvar').click();
+    await expect(this.aviso('Registro salvo com sucesso!')).toBeVisible();
+    await this.page.getByRole('dialog').getByRole('button', { name: resposta }).click();
+    await expect(this.page.getByRole('dialog')).toHaveCount(0);
+  }
+
   public async confirmar(): Promise<void> {
     await this.page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click();
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
   }
 
-  /** Confere a mensagem no canto da tela e a fecha, para não confundir com a próxima. */
+  /** Mensagem no canto da tela. */
+  public aviso(mensagem: string | RegExp): Locator {
+    return this.page.locator('snack-bar-container, mat-snack-bar-container').filter({ hasText: mensagem });
+  }
+
+  /** Confere a mensagem e a fecha, para não confundir com a próxima. */
   public async deveAvisar(mensagem: string): Promise<void> {
-    const aviso = this.page.getByRole('alert').filter({ hasText: mensagem });
-    await expect(aviso).toBeVisible();
-    await aviso.click();
-    await expect(aviso).toHaveCount(0);
+    await expect(this.aviso(mensagem)).toBeVisible();
+    await this.aviso(mensagem).getByLabel('Fechar aviso').click();
+    await expect(this.aviso(mensagem)).toHaveCount(0);
   }
 
   public async pesquisar(texto: string): Promise<void> {
@@ -147,6 +159,6 @@ export class Tela {
 
   private async aguardarCarregamento(): Promise<void> {
     await this.page.waitForLoadState('networkidle');
-    await expect(this.page.locator('.ngx-spinner-overlay')).toHaveCount(0);
+    await expect(this.page.getByRole('progressbar')).toHaveCount(0);
   }
 }

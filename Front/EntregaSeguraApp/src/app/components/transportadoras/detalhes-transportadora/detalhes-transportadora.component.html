@@ -2,8 +2,8 @@
     <app-moldura-formulario icone="local_shipping" [titulo]="titulo" [rotaDeVolta]="rotaDaLista" [salvando]="salvando" (limpar)="limpar()">
         <h2>Informações da Transportadora</h2>
 
-        <div class="row">
-            <div class="col-md-6">
+        <div class="campos">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Nome</mat-label>
                     <input formControlName="nome" matInput required>
@@ -12,7 +12,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>CNPJ</mat-label>
                     <input formControlName="cnpj" matInput mask="AA.AAA.AAA/AAAA-00" class="maiusculas">
@@ -21,7 +21,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>E-mail</mat-label>
                     <input formControlName="email" matInput type="email">
@@ -30,7 +30,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Telefone</mat-label>
                     <input formControlName="telefone" matInput mask="(00) 0000-0000||(00) 00000-0000">

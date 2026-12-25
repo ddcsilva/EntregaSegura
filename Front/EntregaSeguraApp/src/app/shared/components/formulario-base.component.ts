@@ -1,7 +1,6 @@
 import { Directive, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NgxSpinnerService } from 'ngx-spinner';
 import { Observable, finalize } from 'rxjs';
 import { CrudService } from '@app/services/crud.service';
 import { obterMensagemDeErro } from '../helpers/mensagem-de-erro';
@@ -26,7 +25,6 @@ export abstract class FormularioBaseComponent<T extends { id: number }> implemen
   protected readonly formBuilder = inject(FormBuilder);
   protected readonly mensagens = inject(MensagensService);
   protected readonly dialogos = inject(DialogosService);
-  protected readonly spinner = inject(NgxSpinnerService);
   protected readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -58,12 +56,8 @@ export abstract class FormularioBaseComponent<T extends { id: number }> implemen
     const operacao = this.novo ? this.service.criar(dados) : this.service.atualizar(this.id, dados);
 
     this.salvando = true;
-    this.spinner.show();
 
-    operacao.pipe(finalize(() => {
-      this.salvando = false;
-      this.spinner.hide();
-    })).subscribe({
+    operacao.pipe(finalize(() => this.salvando = false)).subscribe({
       next: salvo => {
         this.mensagens.sucesso('Registro salvo com sucesso!');
         this.aoSalvar(salvo);
@@ -109,9 +103,7 @@ export abstract class FormularioBaseComponent<T extends { id: number }> implemen
   }
 
   private carregar(): void {
-    this.spinner.show();
-
-    this.service.obterPorId(this.id).pipe(finalize(() => this.spinner.hide())).subscribe({
+    this.service.obterPorId(this.id).subscribe({
       next: registro => {
         this.registro = registro;
         this.titulo = `Edição: ${this.descrever(registro)}`;

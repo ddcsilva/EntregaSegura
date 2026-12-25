@@ -1,0 +1,8 @@
+<mat-icon>{{icone}}</mat-icon>
+<div class="texto">
+    <strong>{{aviso.titulo}}</strong>
+    <p *ngFor="let mensagem of aviso.mensagens">{{mensagem}}</p>
+</div>
+<button mat-icon-button type="button" aria-label="Fechar aviso" (click)="fechar()">
+    <mat-icon>close</mat-icon>
+</button>

@@ -1,7 +1,7 @@
 <app-titulo icone="work" titulo="Lista de Funcionários"></app-titulo>
 
-<div class="row end-xs mt-1">
-    <div class="col-xs-12">
+<div class="barra-de-acoes mt-1">
+    <div>
         <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
                [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
         <a routerLink="/funcionarios/novo" mat-raised-button color="primary" class="ml-1">

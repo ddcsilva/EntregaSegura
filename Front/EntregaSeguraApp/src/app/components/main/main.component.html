@@ -6,6 +6,8 @@
   EntregaSegura
 </mat-toolbar>
 
+<mat-progress-bar *ngIf="carregando$ | async" class="carregamento" mode="indeterminate" aria-label="Carregando"></mat-progress-bar>
+
 <mat-sidenav-container>
   <mat-sidenav #sidenav class="mat-elevation-z8" [mode]="telaPequena ? 'over' : 'side'" [opened]="!telaPequena">
     <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')">
@@ -45,7 +47,3 @@
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>
-
-<ngx-spinner bdColor="rgba(0, 0, 0, 0.8)" size="medium" color="#1b6ec2" type="square-jelly-box" [fullScreen]="true">
-  <p class="mensagem-carregamento">{{mensagemDeCarregamento}}</p>
-</ngx-spinner>

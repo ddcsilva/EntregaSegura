@@ -11,8 +11,8 @@
 
         <h2>Contrato</h2>
 
-        <div class="row">
-            <div class="col-md-6">
+        <div class="campos">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Condomínio</mat-label>
                     <mat-select formControlName="condominioId" required>
@@ -23,7 +23,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Cargo</mat-label>
                     <mat-select formControlName="cargo" required>
@@ -34,7 +34,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Data de Admissão</mat-label>
                     <input formControlName="dataAdmissao" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataAdmissao" [max]="hoje" required>
@@ -44,7 +44,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6" *ngIf="!novo">
+            <div *ngIf="!novo">
                 <mat-form-field appearance="standard">
                     <mat-label>Data de Demissão</mat-label>
                     <input formControlName="dataDemissao" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataDemissao" [min]="formulario.get('dataAdmissao')?.value" [max]="hoje">

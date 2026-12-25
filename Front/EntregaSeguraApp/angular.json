@@ -29,9 +29,6 @@
             ],
             "styles": [
               "./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
-              "./node_modules/bootstrap/dist/css/bootstrap-grid.min.css",
-              "./node_modules/flexboxgrid/dist/flexboxgrid.min.css",
-              "./node_modules/ngx-spinner/animations/square-jelly-box.css",
               "src/styles.scss"
             ],
             "scripts": []
@@ -110,6 +107,6 @@
     }
   },
   "cli": {
-    "analytics": "d0966178-f340-47a8-a5dd-9300e9e44c77"
+    "analytics": false
   }
 }

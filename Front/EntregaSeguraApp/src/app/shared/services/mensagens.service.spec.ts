@@ -1,17 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToastrService } from 'ngx-toastr';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Aviso } from '../components/aviso/aviso.component';
 import { MensagensService } from './mensagens.service';
 
 describe('MensagensService', () => {
-  let toastr: jasmine.SpyObj<ToastrService>;
+  let snackBar: jasmine.SpyObj<MatSnackBar>;
   let mensagens: MensagensService;
 
   beforeEach(() => {
-    toastr = jasmine.createSpyObj<ToastrService>('ToastrService', ['error']);
-    mensagens = new MensagensService(toastr);
+    snackBar = jasmine.createSpyObj<MatSnackBar>('MatSnackBar', ['openFromComponent']);
+    mensagens = new MensagensService(snackBar);
   });
 
-  const exibidas = () => toastr.error.calls.allArgs().map(([mensagem]) => mensagem);
+  const exibidas = () => (snackBar.openFromComponent.calls.mostRecent().args[1]?.data as Aviso).mensagens;
 
   it('mostra cada erro da API inteiro, mesmo que tenha vírgula', () => {
     mensagens.erro(new HttpErrorResponse({ status: 400, error: { success: false, errors: ['Nome curto, tente outro.', 'CPF inválido.'] } }));

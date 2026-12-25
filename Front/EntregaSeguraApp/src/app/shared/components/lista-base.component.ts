@@ -2,8 +2,7 @@ import { Directive, OnInit, ViewChild, inject } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { NgxSpinnerService } from 'ngx-spinner';
-import { Observable, finalize, switchMap } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { CrudService } from '@app/services/crud.service';
 import { normalizarTexto } from '../helpers/texto';
 import { DialogosService } from '../services/dialogos.service';
@@ -22,7 +21,6 @@ export abstract class ListaBaseComponent<T extends { id: number }> implements On
   protected abstract readonly service: CrudService<T>;
   protected readonly mensagens = inject(MensagensService);
   protected readonly dialogos = inject(DialogosService);
-  protected readonly spinner = inject(NgxSpinnerService);
 
   ngOnInit(): void {
     this.dataSource.paginator = this.paginator;
@@ -66,8 +64,7 @@ export abstract class ListaBaseComponent<T extends { id: number }> implements On
   }
 
   protected carregar(): void {
-    this.spinner.show();
-    this.service.obterTodos().pipe(finalize(() => this.spinner.hide())).subscribe({
+    this.service.obterTodos().subscribe({
       next: itens => this.dataSource.data = itens,
       error: erro => this.mensagens.erro(erro)
     });
@@ -75,12 +72,7 @@ export abstract class ListaBaseComponent<T extends { id: number }> implements On
 
   /** Executa a operação depois da confirmação e recarrega a lista. */
   protected executar(confirmacao: Observable<void>, operacao: () => Observable<void>, mensagemDeSucesso: string): void {
-    const operacaoComSpinner = () => {
-      this.spinner.show();
-      return operacao().pipe(finalize(() => this.spinner.hide()));
-    };
-
-    confirmacao.pipe(switchMap(operacaoComSpinner)).subscribe({
+    confirmacao.pipe(switchMap(operacao)).subscribe({
       next: () => {
         this.mensagens.sucesso(mensagemDeSucesso);
         this.carregar();

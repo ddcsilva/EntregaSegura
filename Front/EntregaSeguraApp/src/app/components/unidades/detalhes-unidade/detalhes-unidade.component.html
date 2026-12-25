@@ -2,8 +2,8 @@
     <app-moldura-formulario icone="home" [titulo]="titulo" [rotaDeVolta]="rotaDaLista" [salvando]="salvando" (limpar)="limpar()">
         <h2>Informações da Unidade</h2>
 
-        <div class="row">
-            <div class="col-md-6">
+        <div class="campos">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Condomínio</mat-label>
                     <mat-select formControlName="condominioId" required>
@@ -14,7 +14,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Bloco</mat-label>
                     <input formControlName="bloco" matInput type="number" required>
@@ -23,7 +23,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Andar</mat-label>
                     <input formControlName="andar" matInput type="number" required>
@@ -32,7 +32,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Número</mat-label>
                     <input formControlName="numero" matInput type="number" required>

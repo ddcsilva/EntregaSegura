@@ -32,8 +32,7 @@ test.describe('administrador', () => {
     await tela.preencher({ 'Unidades por Andar': 3 });
     await tela.fotografar('08-condominio-novo');
 
-    await tela.salvar();
-    await tela.confirmar();
+    await tela.salvarCondominioNovo('Confirmar');
     await tela.deveAvisar('Unidades criadas com sucesso!');
 
     await tela.ir('/unidades');
@@ -58,8 +57,7 @@ test.describe('administrador', () => {
     });
     await expect(tela.campo('Logradouro')).toHaveValue('Praça da Sé');
     await tela.preencher({ 'Número': 1, 'Quantidade de Blocos': 1, 'Andares por Bloco': 1, 'Unidades por Andar': 1 });
-    await tela.salvar();
-    await tela.page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+    await tela.salvarCondominioNovo('Cancelar');
 
     await tela.deveExcluir('/condominios', nome);
 
@@ -95,7 +93,7 @@ test.describe('administrador', () => {
     await tela.deveAvisar('Já existe uma unidade com este número');
     await tela.preencher({ 'Número': 9 });
     await tela.botao('Salvar').click();
-    await expect(tela.page.getByRole('alert').first()).toBeVisible();
+    await expect(tela.aviso('Houve um erro!')).toBeVisible();
     await tela.deveEstarEm('/unidades/novo');
 
     await tela.preencher({ 'Número': 3 });

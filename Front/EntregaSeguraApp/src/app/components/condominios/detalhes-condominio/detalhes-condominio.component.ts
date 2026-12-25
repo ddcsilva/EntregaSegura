@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
-import { finalize, switchMap } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { Condominio } from '@app/models/condominio.model';
 import { CondominioService } from '@app/services/condominio.service';
 import { UnidadeService } from '@app/services/unidade.service';
@@ -35,9 +35,8 @@ export class DetalhesCondominioComponent extends FormularioBaseComponent<Condomi
     if (!campo?.value || campo.invalid) return;
 
     this.ultimoCep = campo.value;
-    this.spinner.show();
 
-    this.cepService.buscarPorCep(campo.value).pipe(finalize(() => this.spinner.hide())).subscribe({
+    this.cepService.buscarPorCep(campo.value).subscribe({
       next: endereco => this.preencherEndereco(endereco),
       error: () => this.mensagens.erro('Não foi possível buscar o CEP. Preencha o endereço manualmente.')
     });
@@ -101,16 +100,12 @@ export class DetalhesCondominioComponent extends FormularioBaseComponent<Condomi
       titulo: 'Criação de Unidades',
       mensagem: `Deseja criar agora as ${total} unidades do condomínio "${condominio.nome}"?`,
       informacaoAdicional: `São ${quantidadeBlocos} bloco(s), com ${quantidadeAndares} andar(es) e ${quantidadeUnidades} unidade(s) por andar. Também é possível cadastrar as unidades depois, uma a uma.`
-    }).pipe(switchMap(() => {
-      this.spinner.show();
-
-      return this.unidadeService.adicionarEmMassa({
-        condominioId: condominio.id,
-        quantidadeBlocos,
-        quantidadeAndaresPorBloco: quantidadeAndares,
-        quantidadeUnidadesPorAndar: quantidadeUnidades
-      }).pipe(finalize(() => this.spinner.hide()));
-    })).subscribe({
+    }).pipe(switchMap(() => this.unidadeService.adicionarEmMassa({
+      condominioId: condominio.id,
+      quantidadeBlocos,
+      quantidadeAndaresPorBloco: quantidadeAndares,
+      quantidadeUnidadesPorAndar: quantidadeUnidades
+    }))).subscribe({
       next: () => this.mensagens.sucesso('Unidades criadas com sucesso!'),
       error: erro => this.mensagens.erro(erro)
     });

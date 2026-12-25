@@ -12,7 +12,7 @@ test('sem login, as telas levam à entrada', async ({ tela }) => {
 
 test('senha errada é recusada e o login digitado continua na tela', async ({ tela }) => {
   await tela.entrar(LOGINS.administrador, 'errada');
-  await expect(tela.page.getByRole('alert')).toContainText('Usuário ou senha inválidos.');
+  await expect(tela.aviso('Usuário ou senha inválidos.')).toBeVisible();
   await tela.fotografar('02-login-recusado');
 
   await tela.deveEstarEm('/login');

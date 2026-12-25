@@ -84,8 +84,9 @@ mat-divider {
   margin-right: 10px;
 }
 
-.mensagem-carregamento {
-  color: white;
+.carregamento {
+  position: fixed;
+  z-index: 1000;
 }
 
 @media (max-width: 800px) {

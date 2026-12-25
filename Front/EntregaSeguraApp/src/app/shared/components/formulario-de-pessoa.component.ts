@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
-import { finalize, switchMap } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { CadastroDePessoa } from '@app/models/pessoa.model';
 import { CadastroDePessoaService } from '@app/services/cadastro-de-pessoa.service';
 import { ValidadorCampos } from '../helpers/validador-campos';
@@ -20,10 +20,7 @@ export abstract class FormularioDePessoaComponent<T extends CadastroDePessoa> ex
       titulo: 'Reenviar acesso',
       mensagem: 'Deseja gerar uma nova senha provisória e enviá-la por e-mail?',
       informacaoAdicional: 'A senha atual deixará de funcionar e as sessões abertas serão encerradas.'
-    }).pipe(switchMap(() => {
-      this.spinner.show();
-      return this.service.reenviarAcesso(this.id).pipe(finalize(() => this.spinner.hide()));
-    })).subscribe({
+    }).pipe(switchMap(() => this.service.reenviarAcesso(this.id))).subscribe({
       next: () => this.mensagens.sucesso('Os dados de acesso foram enviados por e-mail.'),
       error: erro => this.mensagens.erro(erro)
     });
@@ -44,7 +41,7 @@ export abstract class FormularioDePessoaComponent<T extends CadastroDePessoa> ex
 
   protected override aoSalvar(salvo: T): void {
     if (salvo.acessoEnviado === false) {
-      this.mensagens.aviso('Não foi possível enviar o e-mail com os dados de acesso. Abra o cadastro e use "Reenviar acesso".');
+      this.mensagens.aviso('O registro foi salvo, mas não foi possível enviar o e-mail com os dados de acesso. Abra o cadastro e use "Reenviar acesso".');
     }
   }
 }

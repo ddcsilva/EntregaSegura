@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgxSpinnerService } from 'ngx-spinner';
 import { finalize } from 'rxjs';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 import { UsuarioService } from '@app/services/usuario.service';
@@ -25,7 +24,6 @@ export class AlterarSenhaComponent {
   constructor(
     private readonly formBuilder: FormBuilder,
     private readonly router: Router,
-    private readonly spinner: NgxSpinnerService,
     private readonly mensagens: MensagensService,
     private readonly usuarioService: UsuarioService,
     private readonly autenticacaoService: AutenticacaoService
@@ -45,12 +43,8 @@ export class AlterarSenhaComponent {
     const { senhaAtual, novaSenha } = this.formulario.value;
 
     this.salvando = true;
-    this.spinner.show();
 
-    this.usuarioService.alterarSenha(senhaAtual, novaSenha).pipe(finalize(() => {
-      this.salvando = false;
-      this.spinner.hide();
-    })).subscribe({
+    this.usuarioService.alterarSenha(senhaAtual, novaSenha).pipe(finalize(() => this.salvando = false)).subscribe({
       next: () => {
         this.mensagens.sucesso('Senha alterada com sucesso!');
         this.router.navigate(['/entregas']);

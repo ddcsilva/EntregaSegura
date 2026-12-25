@@ -2,8 +2,8 @@
     <app-moldura-formulario icone="inventory" [titulo]="titulo" [rotaDeVolta]="rotaDaLista" [salvando]="salvando" [somenteLeitura]="formulario.disabled" (limpar)="limpar()">
         <h2>Informações da Entrega</h2>
 
-        <div class="row">
-            <div class="col-md-6">
+        <div class="campos">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Transportadora</mat-label>
                     <mat-select formControlName="transportadoraId" required>
@@ -14,7 +14,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Morador</mat-label>
                     <mat-select formControlName="moradorId" required>
@@ -25,7 +25,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Descrição</mat-label>
                     <input formControlName="descricao" matInput required>
@@ -34,7 +34,7 @@
                 </mat-form-field>
             </div>
 
-            <div class="col-md-6">
+            <div>
                 <mat-form-field appearance="standard">
                     <mat-label>Data de Recebimento</mat-label>
                     <input formControlName="dataRecebimento" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataRecebimento" [max]="hoje" required>
@@ -45,7 +45,7 @@
             </div>
 
             <ng-container *ngIf="registro">
-                <div class="col-md-6">
+                <div>
                     <mat-form-field appearance="standard">
                         <mat-label>Status</mat-label>
                         <input matInput [value]="registro.status" disabled>
@@ -53,7 +53,7 @@
                     </mat-form-field>
                 </div>
 
-                <div class="col-md-6">
+                <div>
                     <mat-form-field appearance="standard">
                         <mat-label>Recebida por</mat-label>
                         <input matInput [value]="registro.nomeFuncionario" disabled>
@@ -61,7 +61,7 @@
                     </mat-form-field>
                 </div>
 
-                <div class="col-md-6" *ngIf="registro.dataRetirada">
+                <div *ngIf="registro.dataRetirada">
                     <mat-form-field appearance="standard">
                         <mat-label>Data de Retirada</mat-label>
                         <input matInput [value]="registro.dataRetirada | date: 'dd/MM/yyyy HH:mm'" disabled>

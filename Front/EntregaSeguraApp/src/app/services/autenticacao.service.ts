@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { JwtHelperService } from '@auth0/angular-jwt';
 import { BehaviorSubject, Observable, map, tap } from 'rxjs';
+import { lerToken } from '@app/core/ler-token';
 import { URL_API } from '@app/core/url-api';
 import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
 import { Credenciais, Sessao } from '@app/models/sessao.model';
@@ -13,7 +13,6 @@ const CHAVE_DO_TOKEN = 'token';
 
 @Injectable({ providedIn: 'root' })
 export class AutenticacaoService {
-  private readonly jwt = new JwtHelperService();
   private readonly sessaoAtual = new BehaviorSubject<Sessao | null>(this.lerSessao());
 
   public readonly sessao$ = this.sessaoAtual.asObservable();
@@ -58,24 +57,15 @@ export class AutenticacaoService {
   }
 
   private lerSessao(): Sessao | null {
-    const token = this.obterToken();
+    const claims = lerToken(this.obterToken() ?? '');
 
-    if (!token) return null;
+    if (!claims || Number(claims['exp']) * 1000 <= Date.now()) return null;
 
-    try {
-      if (this.jwt.isTokenExpired(token)) return null;
-
-      const claims = this.jwt.decodeToken(token);
-
-      return {
-        nome: claims.Nome,
-        email: claims.Email,
-        perfil: claims.Perfil,
-        deveTrocarSenha: claims.DeveTrocarSenha === true
-      };
-    } catch {
-      // Conteúdo que não é um token: trata como não autenticado
-      return null;
-    }
+    return {
+      nome: String(claims['Nome']),
+      email: String(claims['Email']),
+      perfil: claims['Perfil'] as PerfilUsuario,
+      deveTrocarSenha: claims['DeveTrocarSenha'] === true
+    };
   }
 }
