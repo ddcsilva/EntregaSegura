@@ -1,7 +1,7 @@
+import { httpResource, HttpResourceRef } from '@angular/common/http';
 import { Service } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Unidade } from './unidade.model';
 import { ApiDeCadastro } from '@app/core/api/api-de-cadastro';
+import { Unidade } from './unidade.model';
 
 @Service()
 export class UnidadesApi extends ApiDeCadastro<Unidade> {
@@ -9,7 +9,10 @@ export class UnidadesApi extends ApiDeCadastro<Unidade> {
     super('unidades');
   }
 
-  public obterPorCondominio(condominioId: number): Observable<Unidade[]> {
-    return this.http.get<Unidade[]>(`${this.url}/por-condominio/${condominioId}`);
+  /** Consulta de novo a cada troca de condomínio. */
+  public obterPorCondominio(condominioId: () => number | null): HttpResourceRef<Unidade[] | undefined> {
+    return httpResource<Unidade[]>(() =>
+      condominioId() === null ? undefined : `${this.url}/por-condominio/${condominioId()}`
+    );
   }
 }

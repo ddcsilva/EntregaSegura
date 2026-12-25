@@ -1,76 +1,45 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
+import { COLUNAS_DE_PESSOA } from '@app/features/pessoas';
+import { AcoesDaLinha } from '@app/shared/tabela/acoes-da-linha';
+import { BotoesDaLinha } from '@app/shared/tabela/botoes-da-linha';
+import { Coluna } from '@app/shared/tabela/coluna';
+import { Tabela } from '@app/shared/tabela/tabela';
+import { Titulo } from '@app/shared/titulo/titulo';
 import { Morador } from './morador.model';
 import { MoradoresApi } from './moradores-api';
-import { ListaBase } from '@app/core/cadastro/lista-base';
-import { Titulo } from '@app/shared/titulo/titulo';
-import { FormsModule } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-  MatNoDataRow
-} from '@angular/material/table';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import { MatTooltip } from '@angular/material/tooltip';
-import { MatIcon } from '@angular/material/icon';
-import { MatPaginator } from '@angular/material/paginator';
-import { FormatarTelefone } from '@app/shared/formatacao/formatar-telefone';
 
 @Component({
-  selector: 'app-moradores',
-  templateUrl: './lista-de-moradores.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    Titulo,
-    FormsModule,
-    MatButton,
-    RouterLink,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatIconButton,
-    MatTooltip,
-    MatIcon,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatNoDataRow,
-    MatPaginator,
-    FormatarTelefone
-  ]
+  selector: 'app-lista-de-moradores',
+  template: `
+    <app-titulo icone="people" titulo="Lista de Moradores" />
+
+    <app-tabela [colunas]="colunas" [dados]="moradores">
+      <a matButton="filled" routerLink="/moradores/novo">Novo Morador</a>
+
+      <ng-template [appAcoesDaLinha]="colunas" let-morador>
+        <app-botoes-da-linha [rota]="['/moradores', morador.id]" (excluir)="excluir(morador)" />
+      </ng-template>
+    </app-tabela>
+  `,
+  imports: [AcoesDaLinha, BotoesDaLinha, MatButton, RouterLink, Tabela, Titulo]
 })
-export class ListaDeMoradores extends ListaBase<Morador> {
-  public readonly colunas = ['nome', 'telefone', 'ramal', 'nomeCondominio', 'descricaoUnidade', 'acoes'];
+export class ListaDeMoradores {
+  private readonly api = inject(MoradoresApi);
 
-  protected readonly service = inject(MoradoresApi);
+  protected readonly moradores = this.api.obterTodos();
+  protected readonly colunas: readonly Coluna<Morador>[] = [
+    ...COLUNAS_DE_PESSOA,
+    { id: 'ramal', titulo: 'Ramal', valor: ({ ramal }) => ramal },
+    { id: 'nomeCondominio', titulo: 'Condomínio', valor: ({ nomeCondominio }) => nomeCondominio },
+    { id: 'descricaoUnidade', titulo: 'Unidade', valor: ({ descricaoUnidade }) => descricaoUnidade }
+  ];
 
-  protected override obterValor(morador: Morador, coluna: string): string | number {
-    switch (coluna) {
-      case 'nome':
-        return morador.pessoa.nome;
-      case 'telefone':
-        return morador.pessoa.telefone;
-      default:
-        return super.obterValor(morador, coluna);
-    }
-  }
+  private readonly operacoes = criarOperacoesDaLista(this.moradores);
 
-  protected descrever(morador: Morador): string {
-    return `o morador ${morador.pessoa.nome}`;
+  protected excluir(morador: Morador): void {
+    this.operacoes.excluir(`o morador ${morador.pessoa.nome}`, () => this.api.excluir(morador.id));
   }
 }

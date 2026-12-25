@@ -1,0 +1,92 @@
+import { Perfil } from '@app/core/sessao/perfil';
+import { abrirTela, TelaDeTeste } from '@testes/abrir-tela';
+import rotas from './entregas.routes';
+
+const ENTREGA = {
+  id: 7,
+  descricao: 'Caixa',
+  dataRecebimento: '2026-08-05',
+  dataRetirada: null,
+  status: 'Recebida',
+  transportadoraId: 1,
+  nomeTransportadora: 'Correios',
+  moradorId: 1,
+  nomeMorador: 'Zélia Souza',
+  emailMorador: 'zelia@exemplo.com.br',
+  funcionarioId: 3,
+  nomeFuncionario: 'Paulo',
+  descricaoUnidade: 'Unidade 1'
+};
+
+describe('Entregas', () => {
+  async function abrirLista(perfil: Perfil, entregas: object[]): Promise<TelaDeTeste> {
+    const tela = await abrirTela('/entregas', [{ path: 'entregas', children: rotas }], perfil);
+    await tela.responder('entregas', entregas);
+    return tela;
+  }
+
+  async function abrirEntrega(entrega: object): Promise<TelaDeTeste> {
+    const tela = await abrirTela('/entregas/7', [{ path: 'entregas', children: rotas }], Perfil.Funcionario);
+    await tela.responder('entregas/7', entrega);
+    await tela.responder('moradores/resumo', [{ id: 1, nome: 'Zélia Souza', descricaoUnidade: 'Unidade 1' }]);
+    await tela.responder('transportadoras', [{ id: 1, nome: 'Correios' }]);
+    return tela;
+  }
+
+  it('o morador não vê ações nem o botão de criar', async () => {
+    const tela = await abrirLista(Perfil.Morador, [ENTREGA]);
+
+    expect(tela.linhas().length).toBe(1);
+    expect(tela.elemento.querySelectorAll('.mat-column-acoes').length).toBe(0);
+    expect(tela.texto).not.toContain('Nova Entrega');
+  });
+
+  it('a exclusão só aparece enquanto o morador não foi notificado', async () => {
+    const tela = await abrirLista(Perfil.Funcionario, [ENTREGA, { ...ENTREGA, id: 8, status: 'Notificada' }]);
+
+    expect(tela.elemento.querySelectorAll('[aria-label="Excluir"]').length).toBe(1);
+    expect(tela.texto).toContain('Nova Entrega');
+  });
+
+  it('a exclusão começa com o foco em "Cancelar" e recarrega a lista', async () => {
+    const tela = await abrirLista(Perfil.Funcionario, [ENTREGA]);
+    await tela.clicar('Excluir');
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancelar');
+
+    await tela.clicar('Confirmar', tela.sobreposicao);
+    await tela.responder('entregas/7', {}, 200, 'DELETE');
+    await tela.responder('entregas', []);
+    expect(tela.texto).toContain('Nenhum registro encontrado.');
+  });
+
+  it('grava a data como veio, sem deslocar o dia', async () => {
+    const tela = await abrirEntrega(ENTREGA);
+    expect(tela.campo('Data de Recebimento').value).toBe('05/08/2026');
+    await tela.clicar('Salvar');
+
+    expect(tela.api.expectOne({ method: 'PUT' }).request.body).toEqual({
+      id: 7,
+      transportadoraId: 1,
+      moradorId: 1,
+      descricao: 'Caixa',
+      dataRecebimento: '2026-08-05'
+    });
+  });
+
+  it('uma data digitada errada diz qual é o formato, e não que o campo é obrigatório', async () => {
+    const tela = await abrirEntrega(ENTREGA);
+    await tela.preencher({ 'Data de Recebimento': '31/02/2026' });
+
+    expect(tela.texto).toContain('Informe uma data válida, no formato dd/mm/aaaa.');
+    expect(tela.texto).not.toContain('Este campo é obrigatório.');
+  });
+
+  it('uma entrega retirada fica somente para leitura', async () => {
+    const tela = await abrirEntrega({ ...ENTREGA, status: 'Retirada', dataRetirada: '2026-08-06T13:00:00Z' });
+
+    expect(tela.texto).toContain('Detalhes: Caixa');
+    expect(tela.campo('Descrição').disabled).toBe(true);
+    expect(tela.campo('Data de Retirada').value).toContain('06/08/2026');
+    expect(tela.elemento.querySelector('button[type="submit"]')).toBeNull();
+  });
+});

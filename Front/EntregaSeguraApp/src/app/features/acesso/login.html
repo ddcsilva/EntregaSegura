@@ -1,35 +1,30 @@
-<mat-card appearance="outlined" class="login-card">
-  <mat-card-title class="login-title">Acesse sua conta</mat-card-title>
-  <mat-card-content>
-    <form [formGroup]="formulario" (ngSubmit)="entrar()">
-      <mat-form-field class="login-input" appearance="outline">
-        <mat-label>E-mail ou usuário</mat-label>
-        <input formControlName="login" matInput autocomplete="username" required />
-        <mat-icon matSuffix>mail_outline</mat-icon>
-        <mat-error>Por favor, insira seu e-mail ou usuário.</mat-error>
-      </mat-form-field>
+<main>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h1>Acesse sua conta</h1>
 
-      <mat-form-field class="login-input" appearance="outline">
-        <mat-label>Senha</mat-label>
-        <input type="password" formControlName="senha" matInput autocomplete="current-password" required />
-        <mat-icon matSuffix>lock</mat-icon>
-        <mat-error>Por favor, insira sua senha.</mat-error>
-      </mat-form-field>
+      <form [formRoot]="formulario">
+        <mat-form-field appearance="outline">
+          <mat-label>E-mail ou usuário</mat-label>
+          <input matInput autocomplete="username" [formField]="formulario.login" />
+          <mat-icon matSuffix>mail_outline</mat-icon>
+          <mat-error>{{ formulario.login().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
 
-      <button
-        [disabled]="formulario.invalid || carregando"
-        mat-raised-button
-        color="primary"
-        class="login-button"
-        type="submit"
-      >
-        <div class="button-content">
-          @if (carregando) {
-            <mat-spinner color="accent" diameter="20" />
+        <mat-form-field appearance="outline">
+          <mat-label>Senha</mat-label>
+          <input matInput type="password" autocomplete="current-password" [formField]="formulario.senha" />
+          <mat-icon matSuffix>lock</mat-icon>
+          <mat-error>{{ formulario.senha().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+
+        <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+          @if (formulario().submitting()) {
+            <mat-spinner matButtonIcon diameter="20" aria-label="Entrando" />
           }
-          <span>Entrar</span>
-        </div>
-      </button>
-    </form>
-  </mat-card-content>
-</mat-card>
+          Entrar
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</main>

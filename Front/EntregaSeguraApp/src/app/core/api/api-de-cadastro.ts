@@ -1,9 +1,12 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { URL_API } from './url-api';
 
-/** Operações comuns a todos os cadastros. */
+/**
+ * Operações comuns a todos os cadastros. As consultas devolvem recursos, que são cancelados quando a tela fecha;
+ * por isso devem ser chamadas em um contexto de injeção, como o campo de um componente.
+ */
 export abstract class ApiDeCadastro<T extends { id: number }> {
   protected readonly http = inject(HttpClient);
   protected readonly url: string;
@@ -12,12 +15,13 @@ export abstract class ApiDeCadastro<T extends { id: number }> {
     this.url = `${URL_API}/${recurso}`;
   }
 
-  public obterTodos(): Observable<T[]> {
-    return this.http.get<T[]>(this.url);
+  public obterTodos(): HttpResourceRef<T[] | undefined> {
+    return httpResource<T[]>(() => this.url);
   }
 
-  public obterPorId(id: number): Observable<T> {
-    return this.http.get<T>(`${this.url}/${id}`);
+  /** Não consulta nada enquanto o id for nulo, como em um novo registro. */
+  public obterPorId(id: () => number | null): HttpResourceRef<T | undefined> {
+    return httpResource<T>(() => (id() === null ? undefined : `${this.url}/${id()}`));
   }
 
   public criar(registro: Partial<T>): Observable<T> {
@@ -25,7 +29,7 @@ export abstract class ApiDeCadastro<T extends { id: number }> {
   }
 
   public atualizar(id: number, registro: Partial<T>): Observable<T> {
-    return this.http.put<T>(`${this.url}/${id}`, registro);
+    return this.http.put<T>(`${this.url}/${id}`, { ...registro, id });
   }
 
   public excluir(id: number): Observable<void> {

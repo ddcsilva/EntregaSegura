@@ -1,53 +1,63 @@
-mat-toolbar {
-  background: #004a9f;
-  color: white;
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
-mat-sidenav {
-  margin: 16px;
-  width: 220px;
-  border-right: none;
-  background: #002b5c;
-  color: white;
-  border-radius: 10px;
-  padding: 16px;
-  text-align: center;
+mat-toolbar {
+  flex-shrink: 0;
+}
+
+.logo {
+  height: 40px;
+  margin-right: 10px;
+}
+
+// Só aparece depois de um instante, para não piscar em respostas rápidas
+.carregamento {
+  position: fixed;
+  z-index: 1000;
+  animation: aparecer 100ms step-end;
+}
+
+@keyframes aparecer {
+  from {
+    visibility: hidden;
+  }
 }
 
 mat-sidenav-container {
-  height: calc(100vh - 65px);
+  flex: 1;
+}
+
+mat-sidenav {
+  --mat-sidenav-container-background-color: #002b5c;
+  --mat-sidenav-container-text-color: white;
+  --mat-sidenav-container-width: 220px;
+  --mat-divider-color: rgb(255 255 255 / 50%);
+  --mat-button-text-label-text-color: white;
+  --mat-button-text-state-layer-color: white;
+
+  margin: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  text-align: center;
+
+  a,
+  button[matButton] {
+    justify-content: flex-start;
+    width: 100%;
+    font-size: 1rem;
+
+    &:hover,
+    &.ativo {
+      --mat-button-text-label-text-color: #33bbff;
+    }
+  }
 }
 
 mat-divider {
   margin: 16px 0;
-  background-color: rgba(255, 255, 255, 0.5);
-}
-
-.content {
-  height: calc(100vh - 130px);
-  border-radius: 10px;
-  margin: 16px 16px 16px 32px;
-  padding: 16px;
-  overflow: auto;
-}
-
-.menu-button {
-  --mat-button-text-label-text-color: white;
-
-  width: 100%;
-  justify-content: flex-start;
-  font-size: 1rem;
-  letter-spacing: normal;
-  transition: color 0.3s ease;
-
-  mat-icon {
-    margin-right: 8px;
-  }
-
-  &:hover,
-  &.ativo {
-    --mat-button-text-label-text-color: #00aaff;
-  }
 }
 
 .botao-foto {
@@ -63,7 +73,7 @@ mat-divider {
   }
 }
 
-.avatar {
+.foto {
   display: block;
   width: 100px;
   height: 100px;
@@ -71,29 +81,26 @@ mat-divider {
   object-fit: cover;
 }
 
-.name {
+.nome {
   margin-top: 8px;
-  font-weight: normal;
 }
 
-.designation {
-  margin-top: 2px;
-  font-size: 0.7rem;
+.perfil {
   color: lightgrey;
+  font-size: 0.75rem;
 }
 
-.logo {
-  height: 40px;
-  margin-right: 10px;
-}
-
-.carregamento {
-  position: fixed;
-  z-index: 1000;
+.conteudo {
+  box-sizing: border-box;
+  height: calc(100% - 32px);
+  margin: 16px 16px 16px 32px;
+  padding: 16px;
+  border-radius: 10px;
+  overflow: auto;
 }
 
 @media (max-width: 800px) {
-  .content {
+  .conteudo {
     margin-left: 16px;
   }
 }

@@ -1,48 +1,70 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Transportadora } from './transportadora.model';
-import { TransportadorasApi } from './transportadoras-api';
-import { FormularioBase } from '@app/core/cadastro/formulario-base';
-import { ValidadorCampos } from '@app/shared/formulario/validador-campos';
+import { Component, inject, input } from '@angular/core';
+import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
+import { CampoDeTexto } from '@app/shared/formulario/campo-de-texto';
+import { MASCARA_DE_CNPJ, MASCARA_DE_TELEFONE } from '@app/shared/formulario/mascaras';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatIcon } from '@angular/material/icon';
-import { NgxMaskDirective } from 'ngx-mask';
+import { cnpj, email, telefone, textoObrigatorio } from '@app/shared/validacao/regras';
+import { TransportadorasApi } from './transportadoras-api';
 
 @Component({
-  selector: 'app-detalhes-transportadora',
-  templateUrl: './cadastro-de-transportadora.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MolduraDeFormulario,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatIcon,
-    MatSuffix,
-    MatError,
-    NgxMaskDirective
-  ]
+  selector: 'app-cadastro-de-transportadora',
+  template: `
+    <app-moldura-de-formulario icone="local_shipping" [tela]="cadastro">
+      <h2>Informações da Transportadora</h2>
+
+      <div class="campos">
+        <app-campo-de-texto rotulo="Nome" icone="business" [campo]="formulario.nome" />
+        <app-campo-de-texto
+          rotulo="CNPJ"
+          icone="business_center"
+          maiusculas
+          [mascara]="mascaraDeCnpj"
+          [campo]="formulario.cnpj"
+        />
+        <app-campo-de-texto rotulo="E-mail" icone="mail" tipo="email" [campo]="formulario.email" />
+        <app-campo-de-texto
+          rotulo="Telefone"
+          icone="phone"
+          [mascara]="mascaraDeTelefone"
+          [campo]="formulario.telefone"
+        />
+      </div>
+    </app-moldura-de-formulario>
+  `,
+  imports: [CampoDeTexto, MolduraDeFormulario]
 })
-export class CadastroDeTransportadora extends FormularioBase<Transportadora> {
-  public readonly rotaDaLista = '/transportadoras';
+export class CadastroDeTransportadora {
+  readonly id = input(null, { transform: lerId });
 
-  protected readonly tituloDeCriacao = 'Nova Transportadora';
-  protected readonly service = inject(TransportadorasApi);
+  readonly cadastro = criarCadastro({
+    api: inject(TransportadorasApi),
+    id: this.id,
+    rotaDaLista: '/transportadoras',
+    tituloDeCriacao: 'Nova Transportadora',
+    valoresIniciais: { nome: '', cnpj: '', email: '', telefone: '' },
+    regras: campos => {
+      textoObrigatorio(campos.nome, 100);
+      cnpj(campos.cnpj);
+      email(campos.email);
+      telefone(campos.telefone);
+    },
+    paraFormulario: transportadora => ({
+      nome: transportadora.nome,
+      cnpj: transportadora.cnpj ?? '',
+      email: transportadora.email ?? '',
+      telefone: transportadora.telefone ?? ''
+    }),
+    // A API guarda como nulo o que não foi informado
+    paraApi: valores => ({
+      nome: valores.nome,
+      cnpj: valores.cnpj || null,
+      email: valores.email || null,
+      telefone: valores.telefone || null
+    }),
+    descrever: transportadora => transportadora.nome
+  });
 
-  protected criarFormulario(): FormGroup {
-    return this.formBuilder.group({
-      nome: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      cnpj: ['', ValidadorCampos.cnpj],
-      email: ['', [Validators.email, Validators.maxLength(100)]],
-      telefone: ['', ValidadorCampos.telefone]
-    });
-  }
-
-  protected descrever(transportadora: Transportadora): string {
-    return transportadora.nome;
-  }
+  protected readonly formulario = this.cadastro.formulario;
+  protected readonly mascaraDeCnpj = MASCARA_DE_CNPJ;
+  protected readonly mascaraDeTelefone = MASCARA_DE_TELEFONE;
 }

@@ -1,0 +1,55 @@
+.barra-de-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.campo-pesquisa {
+  padding: 8px 10px;
+  border: 1px solid #767676;
+  border-radius: 3px;
+  font: inherit;
+
+  &:focus {
+    border-color: var(--mat-sys-primary);
+    outline: 1px solid var(--mat-sys-primary);
+  }
+}
+
+.moldura {
+  margin-top: 1em;
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+  padding-right: 16px;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sem-registros,
+.falha {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.falha p {
+  margin-bottom: 1em;
+}

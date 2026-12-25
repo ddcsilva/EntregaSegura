@@ -1,31 +1,24 @@
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { obterMensagemDeErro } from '@app/shared/formulario/mensagem-de-erro';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatIcon } from '@angular/material/icon';
-import { NgxMaskDirective } from 'ngx-mask';
+import { Component, input } from '@angular/core';
+import { FieldTree } from '@angular/forms/signals';
+import { CampoDeTexto } from '@app/shared/formulario/campo-de-texto';
+import { MASCARA_DE_CPF, MASCARA_DE_TELEFONE } from '@app/shared/formulario/mascaras';
+import { Pessoa } from './pessoa.model';
 
 @Component({
-  selector: 'app-campos-pessoa',
-  templateUrl: './campos-de-pessoa.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatIcon,
-    MatSuffix,
-    MatError,
-    NgxMaskDirective
-  ]
+  selector: 'app-campos-de-pessoa',
+  template: `
+    <div class="campos">
+      <app-campo-de-texto rotulo="Nome" icone="person" [campo]="campos().nome" />
+      <app-campo-de-texto rotulo="CPF" icone="credit_card" [mascara]="mascaraDeCpf" [campo]="campos().cpf" />
+      <app-campo-de-texto rotulo="Telefone" icone="phone" [mascara]="mascaraDeTelefone" [campo]="campos().telefone" />
+      <app-campo-de-texto rotulo="E-mail" icone="mail" tipo="email" [campo]="campos().email" />
+    </div>
+  `,
+  imports: [CampoDeTexto]
 })
 export class CamposDePessoa {
-  readonly grupo = input.required<FormGroup>();
+  readonly campos = input.required<FieldTree<Pessoa>>();
 
-  public erroDe(campo: string): string {
-    return obterMensagemDeErro(this.grupo().get(campo));
-  }
+  protected readonly mascaraDeCpf = MASCARA_DE_CPF;
+  protected readonly mascaraDeTelefone = MASCARA_DE_TELEFONE;
 }

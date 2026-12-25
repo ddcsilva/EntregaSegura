@@ -1,56 +1,40 @@
-:host {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
   background: linear-gradient(to top, #002b5c 50%, #004a9f 90%) no-repeat;
 }
 
-.login-card {
-  max-width: 350px;
-  width: 100%;
-  box-shadow: 20px 20px 80px rgb(218, 218, 218);
+mat-card {
+  width: min(100% - 32px, 350px);
   border-radius: 12px;
+  box-shadow: 20px 20px 80px rgb(218, 218, 218);
 }
 
-.login-title {
-  text-align: center;
-  font-size: 2em;
+h1 {
+  margin: 20px 0 30px;
   color: #004a9f;
+  font-size: 2em;
   font-weight: bold;
+  line-height: 1.2;
+  text-align: center;
   text-shadow: 2px 2px 4px #999;
-  margin-top: 20px;
-  margin-bottom: 30px;
 }
 
-.login-input {
+mat-form-field {
   width: 100%;
 
   mat-icon {
     color: #004a9f;
-    font-size: 1.5em;
   }
 }
 
-.login-button {
-  display: block;
+button {
   width: 100%;
   margin-top: 20px;
-  border-radius: 15px;
 
   &:hover {
     transform: scale(1.05);
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.2s ease-in-out;
   }
-}
-
-.button-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.button-content mat-spinner {
-  margin-right: 10px;
 }

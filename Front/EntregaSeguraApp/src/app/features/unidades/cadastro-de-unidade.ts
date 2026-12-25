@@ -1,61 +1,74 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Condominio } from '@app/features/condominios';
-import { Unidade } from './unidade.model';
-import { CondominiosApi } from '@app/features/condominios';
-import { UnidadesApi } from './unidades-api';
-import { FormularioBase } from '@app/core/cadastro/formulario-base';
-import { LIMITES_DO_CONDOMINIO } from '@app/features/condominios';
-import { ValidadorCampos } from '@app/shared/formulario/validador-campos';
+import { Component, computed, inject, input } from '@angular/core';
+import { avisarFalhas, itensDe } from '@app/core/api/recursos';
+import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
+import { CondominiosApi, LIMITES_DO_CONDOMINIO } from '@app/features/condominios';
+import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
+import { CampoNumerico } from '@app/shared/formulario/campo-numerico';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { MatIcon } from '@angular/material/icon';
-import { MatInput } from '@angular/material/input';
+import { inteiroEntre, obrigatorio } from '@app/shared/validacao/regras';
+import { UnidadesApi } from './unidades-api';
+
+interface FormularioDeUnidade {
+  condominioId: number | null;
+  bloco: number | null;
+  andar: number | null;
+  numero: number | null;
+}
 
 @Component({
-  selector: 'app-detalhes-unidade',
-  templateUrl: './cadastro-de-unidade.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MolduraDeFormulario,
-    MatFormField,
-    MatLabel,
-    MatSelect,
-    MatOption,
-    MatIcon,
-    MatSuffix,
-    MatError,
-    MatInput
-  ]
+  selector: 'app-cadastro-de-unidade',
+  template: `
+    <app-moldura-de-formulario icone="home" [tela]="cadastro">
+      <h2>Informações da Unidade</h2>
+
+      <div class="campos">
+        <app-campo-de-selecao
+          rotulo="Condomínio"
+          icone="business"
+          [opcoes]="condominios()"
+          [campo]="formulario.condominioId"
+        />
+        <app-campo-numerico rotulo="Bloco" icone="view_quilt" [campo]="formulario.bloco" />
+        <app-campo-numerico rotulo="Andar" icone="stairs" [campo]="formulario.andar" />
+        <app-campo-numerico rotulo="Número" icone="filter_1" [campo]="formulario.numero" />
+      </div>
+    </app-moldura-de-formulario>
+  `,
+  imports: [CampoDeSelecao, CampoNumerico, MolduraDeFormulario]
 })
-export class CadastroDeUnidade extends FormularioBase<Unidade> implements OnInit {
-  public readonly rotaDaLista = '/unidades';
-  public condominios: Condominio[] = [];
+export class CadastroDeUnidade {
+  readonly id = input(null, { transform: lerId });
 
-  protected readonly tituloDeCriacao = 'Nova Unidade';
-  protected readonly service = inject(UnidadesApi);
-  private readonly condominioService = inject(CondominiosApi);
+  readonly cadastro = criarCadastro({
+    api: inject(UnidadesApi),
+    id: this.id,
+    rotaDaLista: '/unidades',
+    tituloDeCriacao: 'Nova Unidade',
+    valoresIniciais: { condominioId: null, bloco: null, andar: null, numero: null } as FormularioDeUnidade,
+    regras: campos => {
+      obrigatorio(campos.condominioId);
+      inteiroEntre(campos.bloco, 1, LIMITES_DO_CONDOMINIO.blocos);
+      inteiroEntre(campos.andar, 1, LIMITES_DO_CONDOMINIO.andares);
+      inteiroEntre(campos.numero, 1, LIMITES_DO_CONDOMINIO.unidadesPorAndar);
+    },
+    paraFormulario: ({ condominioId, bloco, andar, numero }) => ({ condominioId, bloco, andar, numero }),
+    paraApi: ({ condominioId, bloco, andar, numero }) => ({
+      condominioId: condominioId!,
+      bloco: bloco!,
+      andar: andar!,
+      numero: numero!
+    }),
+    descrever: unidade => unidade.descricaoUnidade
+  });
 
-  override ngOnInit(): void {
-    super.ngOnInit();
-    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => (this.condominios = condominios));
-  }
+  private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
 
-  protected criarFormulario(): FormGroup {
-    const { blocos, andares, unidadesPorAndar } = LIMITES_DO_CONDOMINIO;
+  protected readonly formulario = this.cadastro.formulario;
+  protected readonly condominios = computed(() =>
+    itensDe(this.consultaDeCondominios).map(({ id, nome }) => ({ valor: id, texto: nome }))
+  );
 
-    return this.formBuilder.group({
-      condominioId: ['', Validators.required],
-      bloco: ['', [Validators.required, ValidadorCampos.inteiroEntre(1, blocos)]],
-      andar: ['', [Validators.required, ValidadorCampos.inteiroEntre(1, andares)]],
-      numero: ['', [Validators.required, ValidadorCampos.inteiroEntre(1, unidadesPorAndar)]]
-    });
-  }
-
-  protected descrever(unidade: Unidade): string {
-    return unidade.descricaoUnidade;
+  constructor() {
+    avisarFalhas(this.consultaDeCondominios);
   }
 }

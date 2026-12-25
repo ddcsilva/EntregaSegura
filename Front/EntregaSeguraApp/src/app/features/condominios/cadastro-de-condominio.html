@@ -1,144 +1,49 @@
-<form [formGroup]="formulario" (ngSubmit)="salvar()">
-  <app-moldura-formulario
-    icone="apartment"
-    [titulo]="titulo"
-    [rotaDeVolta]="rotaDaLista"
-    [salvando]="salvando"
-    (limpar)="limpar()"
-  >
-    <h2>Informações Gerais</h2>
+<app-moldura-de-formulario icone="apartment" [tela]="cadastro">
+  <h2>Informações Gerais</h2>
+  <div class="campos">
+    <app-campo-de-texto rotulo="Nome" icone="business" [campo]="formulario.nome" />
+    <app-campo-de-texto
+      rotulo="CNPJ"
+      icone="business_center"
+      maiusculas
+      [mascara]="mascaraDeCnpj"
+      [campo]="formulario.cnpj"
+    />
+    <app-campo-de-texto rotulo="E-mail" icone="mail" tipo="email" [campo]="formulario.email" />
+    <app-campo-de-texto rotulo="Telefone" icone="phone" [mascara]="mascaraDeTelefone" [campo]="formulario.telefone" />
+  </div>
 
-    <div class="campos">
-      <div>
-        <mat-form-field>
-          <mat-label>Nome</mat-label>
-          <input formControlName="nome" matInput required />
-          <mat-icon matSuffix>business</mat-icon>
-          <mat-error>{{ erroDe('nome') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>CNPJ</mat-label>
-          <input formControlName="cnpj" matInput mask="AA.AAA.AAA/AAAA-00" class="maiusculas" required />
-          <mat-icon matSuffix>business_center</mat-icon>
-          <mat-error>{{ erroDe('cnpj') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>E-mail</mat-label>
-          <input formControlName="email" matInput type="email" required />
-          <mat-icon matSuffix>mail</mat-icon>
-          <mat-error>{{ erroDe('email') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Telefone</mat-label>
-          <input formControlName="telefone" matInput mask="(00) 0000-0000||(00) 00000-0000" required />
-          <mat-icon matSuffix>phone</mat-icon>
-          <mat-error>{{ erroDe('telefone') }}</mat-error>
-        </mat-form-field>
-      </div>
+  <h2>Endereço</h2>
+  <div class="campos">
+    <div class="cep">
+      <app-campo-de-texto
+        rotulo="CEP"
+        [mascara]="mascaraDeCep"
+        [campo]="formulario.cep"
+        (focusout)="buscarCep('seMudou')"
+      />
+      <!-- Sem o mousedown, o clique também tiraria o foco do campo, o que já faz a busca -->
+      <button
+        matMiniFab
+        type="button"
+        aria-label="Buscar CEP"
+        (mousedown)="$event.preventDefault()"
+        (click)="buscarCep('sempre')"
+      >
+        <mat-icon>search</mat-icon>
+      </button>
     </div>
+    <app-campo-de-texto rotulo="Logradouro" icone="location_on" [campo]="formulario.logradouro" />
+    <app-campo-numerico rotulo="Número" icone="place" [campo]="formulario.numero" />
+    <app-campo-de-texto rotulo="Bairro" icone="place" [campo]="formulario.bairro" />
+    <app-campo-de-texto rotulo="Cidade" icone="place" [campo]="formulario.cidade" />
+    <app-campo-de-selecao rotulo="Estado" icone="place" [opcoes]="estados" [campo]="formulario.estado" />
+  </div>
 
-    <h2>Endereço</h2>
-
-    <div class="campos">
-      <div class="campo-com-botao">
-        <mat-form-field>
-          <mat-label>CEP</mat-label>
-          <input formControlName="cep" matInput mask="00000-000" (blur)="buscarCepAlterado()" required />
-          <mat-error>{{ erroDe('cep') }}</mat-error>
-        </mat-form-field>
-        <button mat-mini-fab color="primary" type="button" aria-label="Buscar CEP" (click)="buscarCep()">
-          <mat-icon>search</mat-icon>
-        </button>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Logradouro</mat-label>
-          <input formControlName="logradouro" matInput required />
-          <mat-icon matSuffix>location_on</mat-icon>
-          <mat-error>{{ erroDe('logradouro') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Número</mat-label>
-          <input formControlName="numero" matInput type="number" required />
-          <mat-icon matSuffix>place</mat-icon>
-          <mat-error>{{ erroDe('numero') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Bairro</mat-label>
-          <input formControlName="bairro" matInput required />
-          <mat-icon matSuffix>place</mat-icon>
-          <mat-error>{{ erroDe('bairro') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Cidade</mat-label>
-          <input formControlName="cidade" matInput required />
-          <mat-icon matSuffix>place</mat-icon>
-          <mat-error>{{ erroDe('cidade') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Estado</mat-label>
-          <mat-select formControlName="estado" required>
-            @for (estado of estados; track estado) {
-              <mat-option [value]="estado">{{ estado }}</mat-option>
-            }
-          </mat-select>
-          <mat-icon matSuffix>place</mat-icon>
-          <mat-error>{{ erroDe('estado') }}</mat-error>
-        </mat-form-field>
-      </div>
-    </div>
-
-    <h2>Detalhes do Condomínio</h2>
-
-    <div class="campos">
-      <div>
-        <mat-form-field>
-          <mat-label>Quantidade de Blocos</mat-label>
-          <input formControlName="quantidadeBlocos" matInput type="number" required />
-          <mat-icon matSuffix>apartment</mat-icon>
-          <mat-error>{{ erroDe('quantidadeBlocos') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Andares por Bloco</mat-label>
-          <input formControlName="quantidadeAndares" matInput type="number" required />
-          <mat-icon matSuffix>apartment</mat-icon>
-          <mat-error>{{ erroDe('quantidadeAndares') }}</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div>
-        <mat-form-field>
-          <mat-label>Unidades por Andar</mat-label>
-          <input formControlName="quantidadeUnidades" matInput type="number" required />
-          <mat-icon matSuffix>apartment</mat-icon>
-          <mat-error>{{ erroDe('quantidadeUnidades') }}</mat-error>
-        </mat-form-field>
-      </div>
-    </div>
-  </app-moldura-formulario>
-</form>
+  <h2>Detalhes do Condomínio</h2>
+  <div class="campos">
+    <app-campo-numerico rotulo="Quantidade de Blocos" icone="apartment" [campo]="formulario.quantidadeBlocos" />
+    <app-campo-numerico rotulo="Andares por Bloco" icone="apartment" [campo]="formulario.quantidadeAndares" />
+    <app-campo-numerico rotulo="Unidades por Andar" icone="apartment" [campo]="formulario.quantidadeUnidades" />
+  </div>
+</app-moldura-de-formulario>

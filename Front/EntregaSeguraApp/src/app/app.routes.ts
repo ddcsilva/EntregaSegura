@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
 import { PERFIS_POR_AREA } from '@app/core/layout/itens-do-menu';
-import { autenticacaoGuard } from '@app/core/sessao/autenticacao.guard';
+import { autenticacaoGuard, visitanteGuard } from '@app/core/sessao/autenticacao.guard';
 import { perfilGuard } from '@app/core/sessao/perfil.guard';
 
 /** Cada área é carregada só quando é aberta. Uma rota mais restrita que a área declara os próprios perfis. */
 export const routes: Routes = [
-  { path: 'login', loadComponent: () => import('@app/features/acesso/login').then(m => m.Login) },
+  {
+    path: 'login',
+    title: 'Entrar',
+    canActivate: [visitanteGuard],
+    loadComponent: () => import('@app/features/acesso/login').then(m => m.Login)
+  },
   {
     path: '',
     loadComponent: () => import('@app/core/layout/layout').then(m => m.Layout),
@@ -14,6 +19,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'entregas', pathMatch: 'full' },
       {
         path: 'alterar-senha',
+        title: 'Alterar senha',
         loadComponent: () => import('@app/features/acesso/alterar-senha').then(m => m.AlterarSenha)
       },
       {
@@ -45,8 +51,12 @@ export const routes: Routes = [
         path: 'transportadoras',
         data: { perfis: PERFIS_POR_AREA.transportadoras },
         loadChildren: () => import('@app/features/transportadoras/transportadoras.routes')
+      },
+      {
+        path: '**',
+        title: 'Página não encontrada',
+        loadComponent: () => import('@app/features/acesso/pagina-nao-encontrada').then(m => m.PaginaNaoEncontrada)
       }
     ]
-  },
-  { path: '**', redirectTo: 'entregas' }
+  }
 ];

@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, filter, map } from 'rxjs';
+import { filter, map, Observable } from 'rxjs';
 import { Confirmacao } from './confirmacao';
 import { DadosDaConfirmacao } from './dados-da-confirmacao';
 
@@ -8,22 +8,23 @@ import { DadosDaConfirmacao } from './dados-da-confirmacao';
 export class Dialogos {
   private readonly dialog = inject(MatDialog);
 
-  /** Emite somente se a pessoa confirmar. */
-  public confirmar(dados: DadosDaConfirmacao): Observable<void> {
+  /** Emite a resposta. Fechar sem escolher conta como não. */
+  public perguntar(dados: DadosDaConfirmacao): Observable<boolean> {
     return this.dialog
-      .open(Confirmacao, { data: dados, maxWidth: 600 })
+      .open(Confirmacao, {
+        data: dados,
+        maxWidth: 600,
+        autoFocus: dados.perigosa ? '.cancelar' : '.confirmar'
+      })
       .afterClosed()
-      .pipe(
-        filter(confirmou => confirmou === true),
-        map(() => undefined)
-      );
+      .pipe(map(resposta => resposta === true));
   }
 
-  public confirmarExclusao(item: string): Observable<void> {
-    return this.confirmar({
-      titulo: 'Exclusão',
-      mensagem: `Você tem certeza de que deseja excluir ${item}?`,
-      informacaoAdicional: 'Esta operação não pode ser desfeita.'
-    });
+  /** Emite somente se a pessoa confirmar. */
+  public confirmar(dados: DadosDaConfirmacao): Observable<void> {
+    return this.perguntar(dados).pipe(
+      filter(confirmou => confirmou),
+      map(() => undefined)
+    );
   }
 }

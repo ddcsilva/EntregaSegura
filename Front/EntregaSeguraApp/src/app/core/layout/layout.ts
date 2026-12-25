@@ -1,91 +1,92 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Subject, debounceTime, takeUntil } from 'rxjs';
-import { obterUrlDoArquivo } from '@app/core/api/url-api';
-import { DadosDaSessao } from '@app/core/sessao/sessao.model';
-import { Sessao } from '@app/core/sessao/sessao';
-import { UsuarioApi } from '@app/core/sessao/usuario-api';
-import { Carregamento } from '@app/core/carregamento/carregamento';
-import { Avisos } from '@app/core/avisos/avisos';
-import { ITENS_DO_MENU } from './itens-do-menu';
-import { MatToolbar } from '@angular/material/toolbar';
-import { MatIconButton, MatButton } from '@angular/material/button';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
-import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatDivider } from '@angular/material/divider';
-import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
+import { avisarFalhas } from '@app/core/api/recursos';
+import { obterUrlDoArquivo } from '@app/core/api/url-api';
+import { Avisos } from '@app/core/avisos/avisos';
+import { Carregamento } from '@app/core/carregamento/carregamento';
+import { NOME_DO_PERFIL } from '@app/core/sessao/perfil';
+import { Sessao } from '@app/core/sessao/sessao';
+import { UsuarioApi } from '@app/core/sessao/usuario-api';
+import { ITENS_DO_MENU } from './itens-do-menu';
 
 const FOTO_PADRAO = '/assets/imagens/usuarios/sem-foto.png';
+const TIPOS_DE_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
 
 @Component({
-  selector: 'app-main',
+  selector: 'app-layout',
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    MatToolbar,
-    MatIconButton,
-    MatIcon,
-    MatProgressBar,
-    MatSidenavContainer,
-    MatSidenav,
-    MatTooltip,
-    MatDivider,
     MatButton,
-    RouterLinkActive,
+    MatDivider,
+    MatIcon,
+    MatIconButton,
+    MatProgressBar,
+    MatSidenavModule,
+    MatToolbar,
+    MatTooltip,
     RouterLink,
-    MatSidenavContent,
-    RouterOutlet,
-    AsyncPipe
+    RouterLinkActive,
+    RouterOutlet
   ]
 })
-export class Layout implements OnInit, OnDestroy {
-  private readonly observador = inject(BreakpointObserver);
-  private readonly carregamento = inject(Carregamento);
-  private readonly mensagens = inject(Avisos);
-  private readonly usuarioService = inject(UsuarioApi);
-  private readonly autenticacaoService = inject(Sessao);
+export class Layout {
+  private readonly avisos = inject(Avisos);
+  private readonly usuarioApi = inject(UsuarioApi);
+  private readonly sessao = inject(Sessao);
 
-  public readonly tiposDeFoto = ['image/jpeg', 'image/png', 'image/webp'];
-  public readonly fotoPadrao = FOTO_PADRAO;
-  public sessao: DadosDaSessao | null = null;
-  public itensDoMenu: typeof ITENS_DO_MENU = [];
-  public telaPequena = false;
-  public foto = FOTO_PADRAO;
+  protected readonly tiposDeFoto = TIPOS_DE_FOTO.join(',');
+  protected readonly carregando = inject(Carregamento).ativo;
+  protected readonly usuario = this.sessao.usuario;
+  protected readonly nomeDoPerfil = NOME_DO_PERFIL;
 
-  /** A espera evita que a barra pisque em respostas rápidas. */
-  public readonly carregando$ = this.carregamento.ativo$.pipe(debounceTime(100));
-
-  private readonly destruida = new Subject<void>();
-
-  ngOnInit(): void {
-    this.observador
+  protected readonly telaPequena = toSignal(
+    inject(BreakpointObserver)
       .observe('(max-width: 800px)')
-      .pipe(takeUntil(this.destruida))
-      .subscribe(resultado => (this.telaPequena = resultado.matches));
+      .pipe(map(({ matches }) => matches)),
+    { requireSync: true }
+  );
 
-    this.autenticacaoService.sessao$.pipe(takeUntil(this.destruida)).subscribe(sessao => this.atualizarMenu(sessao));
+  protected readonly itensDoMenu = computed(() => {
+    const usuario = this.usuario();
 
-    this.usuarioService.obterUsuarioLogado().subscribe({
-      next: usuario => this.exibirFoto(usuario.foto),
-      error: erro => this.mensagens.erro(erro)
-    });
+    // Com a senha provisória, a API só permite trocar a senha
+    return usuario && !usuario.deveTrocarSenha
+      ? ITENS_DO_MENU.filter(({ perfis }) => perfis.includes(usuario.perfil))
+      : [];
+  });
+
+  private readonly consulta = this.usuarioApi.obterUsuarioLogado();
+
+  protected readonly foto = linkedSignal(() => {
+    const foto = this.consulta.hasValue() ? this.consulta.value().foto : null;
+    return foto ? obterUrlDoArquivo(foto) : FOTO_PADRAO;
+  });
+
+  constructor() {
+    avisarFalhas(this.consulta);
   }
 
-  ngOnDestroy(): void {
-    this.destruida.next();
+  protected sair(): void {
+    this.sessao.sair();
   }
 
-  public sair(): void {
-    this.autenticacaoService.sair();
+  protected usarFotoPadrao(): void {
+    this.foto.set(FOTO_PADRAO);
   }
 
-  public enviarFoto(evento: Event): void {
-    const campo = evento.target as HTMLInputElement;
+  protected enviarFoto(campo: HTMLInputElement): void {
     const arquivo = campo.files?.[0];
 
     // Permite escolher o mesmo arquivo outra vez
@@ -93,29 +94,17 @@ export class Layout implements OnInit, OnDestroy {
 
     if (!arquivo) return;
 
-    if (!this.tiposDeFoto.includes(arquivo.type) || arquivo.size > TAMANHO_MAXIMO_DA_FOTO) {
-      this.mensagens.erro('Escolha uma imagem JPEG, PNG ou WebP de até 2 MB.');
+    if (!TIPOS_DE_FOTO.includes(arquivo.type) || arquivo.size > TAMANHO_MAXIMO_DA_FOTO) {
+      this.avisos.erro('Escolha uma imagem JPEG, PNG ou WebP de até 2 MB.');
       return;
     }
 
-    this.usuarioService.atualizarFoto(arquivo).subscribe({
+    this.usuarioApi.atualizarFoto(arquivo).subscribe({
       next: foto => {
-        this.exibirFoto(foto);
-        this.mensagens.sucesso('Foto atualizada com sucesso!');
+        this.foto.set(obterUrlDoArquivo(foto));
+        this.avisos.sucesso('Foto atualizada com sucesso!');
       },
-      error: erro => this.mensagens.erro(erro)
+      error: erro => this.avisos.erro(erro)
     });
-  }
-
-  private atualizarMenu(sessao: DadosDaSessao | null): void {
-    this.sessao = sessao;
-
-    // Com a senha provisória, a API só permite trocar a senha
-    this.itensDoMenu =
-      sessao && !sessao.deveTrocarSenha ? ITENS_DO_MENU.filter(item => item.perfis.includes(sessao.perfil)) : [];
-  }
-
-  private exibirFoto(foto: string | null): void {
-    this.foto = foto ? obterUrlDoArquivo(foto) : FOTO_PADRAO;
   }
 }

@@ -1,13 +1,18 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, map, tap } from 'rxjs';
-import { lerToken } from './ler-token';
+import { map, Observable, tap } from 'rxjs';
 import { URL_API } from '@app/core/api/url-api';
+import { Avisos } from '@app/core/avisos/avisos';
+import { lerToken } from './ler-token';
 import { Perfil } from './perfil';
 import { Credenciais, DadosDaSessao } from './sessao.model';
 
 export const URL_AUTENTICACAO = `${URL_API}/usuario/autenticacao`;
+export const ROTA_DE_LOGIN = '/login';
+
+/** Parâmetro do endereço de login com a página que a pessoa tentou abrir. */
+export const VOLTAR_PARA = 'voltarPara';
 
 const CHAVE_DO_TOKEN = 'token';
 
@@ -15,13 +20,19 @@ const CHAVE_DO_TOKEN = 'token';
 export class Sessao {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly avisos = inject(Avisos);
+  private readonly janela = inject(DOCUMENT).defaultView;
 
-  private readonly sessaoAtual = new BehaviorSubject<DadosDaSessao | null>(this.lerSessao());
+  private readonly tokenAtual = signal(localStorage.getItem(CHAVE_DO_TOKEN));
 
-  public readonly sessao$ = this.sessaoAtual.asObservable();
+  public readonly token = this.tokenAtual.asReadonly();
+  public readonly usuario = computed(() => interpretar(this.tokenAtual()));
 
-  public get sessao(): DadosDaSessao | null {
-    return this.sessaoAtual.value;
+  constructor() {
+    // O navegador só avisa as outras abas, nunca a que fez a mudança
+    this.janela?.addEventListener('storage', evento => {
+      if (evento.key === CHAVE_DO_TOKEN || evento.key === null) this.acompanharOutraAba();
+    });
   }
 
   public autenticar(credenciais: Credenciais): Observable<void> {
@@ -32,38 +43,64 @@ export class Sessao {
   }
 
   public estaAutenticado(): boolean {
-    return this.lerSessao() !== null;
+    return (this.usuario()?.expiraEm ?? 0) > Date.now();
   }
 
   public possuiPerfil(...perfis: Perfil[]): boolean {
-    return this.sessao !== null && perfis.includes(this.sessao.perfil);
-  }
-
-  public obterToken(): string | null {
-    return localStorage.getItem(CHAVE_DO_TOKEN);
+    const usuario = this.usuario();
+    return usuario !== null && perfis.includes(usuario.perfil);
   }
 
   public armazenarToken(token: string): void {
     localStorage.setItem(CHAVE_DO_TOKEN, token);
-    this.sessaoAtual.next(this.lerSessao());
+    this.tokenAtual.set(token);
   }
 
   public sair(): void {
-    localStorage.removeItem(CHAVE_DO_TOKEN);
-    this.sessaoAtual.next(null);
-    this.router.navigate(['/login']);
+    this.esquecerToken();
+    this.router.navigateByUrl(ROTA_DE_LOGIN);
   }
 
-  private lerSessao(): DadosDaSessao | null {
-    const claims = lerToken(this.obterToken() ?? '');
+  /** Chamado quando a API recusa o token. Várias recusas seguidas geram um só aviso. */
+  public encerrar(): void {
+    if (this.tokenAtual() === null) return;
 
-    if (!claims || Number(claims['exp']) * 1000 <= Date.now()) return null;
+    this.esquecerToken();
+    this.avisos.aviso('Sua sessão terminou. Entre novamente para continuar.');
+    this.router.navigate([ROTA_DE_LOGIN], { queryParams: { [VOLTAR_PARA]: this.router.url } });
+  }
 
-    return {
+  private esquecerToken(): void {
+    localStorage.removeItem(CHAVE_DO_TOKEN);
+    this.tokenAtual.set(null);
+  }
+
+  private acompanharOutraAba(): void {
+    const anterior = this.usuario()?.email;
+    this.tokenAtual.set(localStorage.getItem(CHAVE_DO_TOKEN));
+    const atual = this.usuario()?.email;
+
+    if (atual === anterior) return;
+
+    if (atual) {
+      // Entrou outra pessoa: nada do que está na tela pertence a ela
+      this.janela?.location.reload();
+    } else {
+      this.router.navigateByUrl(ROTA_DE_LOGIN);
+    }
+  }
+}
+
+function interpretar(token: string | null): DadosDaSessao | null {
+  const claims = lerToken(token ?? '');
+
+  return (
+    claims && {
       nome: String(claims['Nome']),
       email: String(claims['Email']),
       perfil: claims['Perfil'] as Perfil,
-      deveTrocarSenha: claims['DeveTrocarSenha'] === true
-    };
-  }
+      deveTrocarSenha: claims['DeveTrocarSenha'] === true,
+      expiraEm: Number(claims['exp']) * 1000
+    }
+  );
 }

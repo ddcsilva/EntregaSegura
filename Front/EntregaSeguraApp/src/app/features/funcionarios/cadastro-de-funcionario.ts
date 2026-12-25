@@ -1,76 +1,114 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Condominio } from '@app/features/condominios';
-import { Cargo } from './cargo';
-import { Funcionario } from './funcionario.model';
+import { Component, computed, inject, input } from '@angular/core';
+import { minDate } from '@angular/forms/signals';
+import { avisarFalhas, itensDe } from '@app/core/api/recursos';
+import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
 import { CondominiosApi } from '@app/features/condominios';
-import { FuncionariosApi } from './funcionarios-api';
-import { FormularioDePessoa } from '@app/features/pessoas';
-import { paraDataIso } from '@app/shared/datas/datas';
+import {
+  avisarAcessoNaoEnviado,
+  CamposDePessoa,
+  Pessoa,
+  PESSOA_VAZIA,
+  ReenviarAcesso,
+  regrasDePessoa
+} from '@app/features/pessoas';
+import { deDataIso, paraDataIso } from '@app/shared/datas/datas';
+import { CampoDeData } from '@app/shared/formulario/campo-de-data';
+import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { CamposDePessoa } from '@app/features/pessoas';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { MatInput } from '@angular/material/input';
-import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
+import { naoFutura, obrigatorio } from '@app/shared/validacao/regras';
+import { Cargo, NOME_DO_CARGO } from './cargo';
+import { FuncionariosApi } from './funcionarios-api';
+
+interface FormularioDeFuncionario {
+  pessoa: Pessoa;
+  condominioId: number | null;
+  cargo: Cargo | null;
+  dataAdmissao: Date | null;
+  dataDemissao: Date | null;
+}
 
 @Component({
-  selector: 'app-detalhes-funcionario',
-  templateUrl: './cadastro-de-funcionario.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MolduraDeFormulario,
-    MatButton,
-    MatIcon,
-    CamposDePessoa,
-    MatFormField,
-    MatLabel,
-    MatSelect,
-    MatOption,
-    MatSuffix,
-    MatError,
-    MatInput,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDatepicker
-  ]
+  selector: 'app-cadastro-de-funcionario',
+  template: `
+    <app-moldura-de-formulario icone="work" [tela]="cadastro">
+      @if (id(); as id) {
+        <app-reenviar-acesso acoes cadastro="funcionarios" [id]="id" />
+      }
+
+      <h2>Informações do Funcionário</h2>
+      <app-campos-de-pessoa [campos]="formulario.pessoa" />
+
+      <h2>Contrato</h2>
+      <div class="campos">
+        <app-campo-de-selecao
+          rotulo="Condomínio"
+          icone="business"
+          [opcoes]="condominios()"
+          [campo]="formulario.condominioId"
+        />
+        <app-campo-de-selecao rotulo="Cargo" icone="badge" [opcoes]="cargos" [campo]="formulario.cargo" />
+        <app-campo-de-data rotulo="Data de Admissão" [campo]="formulario.dataAdmissao" />
+        @if (!cadastro.novo()) {
+          <app-campo-de-data rotulo="Data de Demissão" [campo]="formulario.dataDemissao" />
+        }
+      </div>
+    </app-moldura-de-formulario>
+  `,
+  imports: [CampoDeData, CampoDeSelecao, CamposDePessoa, MolduraDeFormulario, ReenviarAcesso]
 })
-export class CadastroDeFuncionario extends FormularioDePessoa<Funcionario> implements OnInit {
-  public readonly rotaDaLista = '/funcionarios';
-  public readonly cargos = Object.values(Cargo);
-  public readonly hoje = new Date();
-  public condominios: Condominio[] = [];
+export class CadastroDeFuncionario {
+  readonly id = input(null, { transform: lerId });
 
-  protected readonly tituloDeCriacao = 'Novo Funcionário';
-  protected readonly service = inject(FuncionariosApi);
-  private readonly condominioService = inject(CondominiosApi);
+  readonly cadastro = criarCadastro({
+    api: inject(FuncionariosApi),
+    id: this.id,
+    rotaDaLista: '/funcionarios',
+    tituloDeCriacao: 'Novo Funcionário',
+    valoresIniciais: {
+      pessoa: PESSOA_VAZIA,
+      condominioId: null,
+      cargo: null,
+      dataAdmissao: null,
+      dataDemissao: null
+    } as FormularioDeFuncionario,
+    regras: campos => {
+      regrasDePessoa(campos.pessoa);
+      obrigatorio(campos.condominioId);
+      obrigatorio(campos.cargo);
+      obrigatorio(campos.dataAdmissao);
+      naoFutura(campos.dataAdmissao);
+      naoFutura(campos.dataDemissao);
+      minDate(campos.dataDemissao, ({ valueOf }) => valueOf(campos.dataAdmissao) ?? undefined, {
+        message: 'A demissão não pode ser anterior à admissão.'
+      });
+    },
+    paraFormulario: ({ pessoa, condominioId, cargo, dataAdmissao, dataDemissao }) => ({
+      pessoa,
+      condominioId,
+      cargo,
+      dataAdmissao: deDataIso(dataAdmissao),
+      dataDemissao: dataDemissao === null ? null : deDataIso(dataDemissao)
+    }),
+    paraApi: ({ pessoa, condominioId, cargo, dataAdmissao, dataDemissao }) => ({
+      pessoa,
+      condominioId: condominioId!,
+      cargo: cargo!,
+      dataAdmissao: paraDataIso(dataAdmissao!),
+      dataDemissao: dataDemissao && paraDataIso(dataDemissao)
+    }),
+    descrever: ({ pessoa }) => pessoa.nome,
+    aoSalvar: avisarAcessoNaoEnviado()
+  });
 
-  override ngOnInit(): void {
-    super.ngOnInit();
-    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => (this.condominios = condominios));
-  }
+  private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
 
-  protected criarFormulario(): FormGroup {
-    return this.formBuilder.group({
-      condominioId: ['', Validators.required],
-      pessoa: this.criarGrupoPessoa(),
-      cargo: ['', Validators.required],
-      dataAdmissao: [null, Validators.required],
-      dataDemissao: [null]
-    });
-  }
+  protected readonly formulario = this.cadastro.formulario;
+  protected readonly cargos = Object.values(Cargo).map(cargo => ({ valor: cargo, texto: NOME_DO_CARGO[cargo] }));
+  protected readonly condominios = computed(() =>
+    itensDe(this.consultaDeCondominios).map(({ id, nome }) => ({ valor: id, texto: nome }))
+  );
 
-  protected override obterDados(): Partial<Funcionario> {
-    const dados = this.formulario.getRawValue();
-
-    return {
-      ...dados,
-      dataAdmissao: paraDataIso(dados.dataAdmissao),
-      dataDemissao: paraDataIso(dados.dataDemissao)
-    };
+  constructor() {
+    avisarFalhas(this.consultaDeCondominios);
   }
 }

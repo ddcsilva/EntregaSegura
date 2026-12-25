@@ -1,30 +1,24 @@
-<app-titulo [icone]="icone()" [titulo]="titulo()" />
+<app-titulo [icone]="icone()" [titulo]="tela().titulo()" />
 
-<div class="barra-de-acoes mt-1">
-  <div>
-    <ng-content select="[acoes]" />
-    <a [routerLink]="rotaDeVolta()" color="primary" mat-raised-button class="ml-1">
-      <mat-icon>chevron_left</mat-icon>
-      Voltar
-    </a>
-  </div>
+<div class="barra-de-acoes">
+  <ng-content select="[acoes]" />
+  <a matButton="filled" [routerLink]="tela().rotaDeVolta" [queryParams]="parametrosDeVolta()">
+    <mat-icon>chevron_left</mat-icon>
+    Voltar
+  </a>
 </div>
 
-<mat-card appearance="outlined" class="cartao-formulario">
+<mat-card appearance="outlined">
   <mat-card-content>
-    <ng-content />
+    <form [formRoot]="tela().formulario">
+      <ng-content />
 
-    @if (!somenteLeitura()) {
-      <div class="campos">
-        <div>
-          <button mat-button color="accent" type="button" class="botao-largo" (click)="limpar.emit()">Limpar</button>
+      @if (!tela().somenteLeitura()) {
+        <div class="botoes">
+          <button matButton type="button" (click)="tela().limpar()">Limpar</button>
+          <button matButton="filled" type="submit" [disabled]="tela().formulario().submitting()">Salvar</button>
         </div>
-        <div>
-          <button mat-raised-button color="primary" type="submit" class="botao-largo" [disabled]="salvando()">
-            Salvar
-          </button>
-        </div>
-      </div>
-    }
+      }
+    </form>
   </mat-card-content>
 </mat-card>

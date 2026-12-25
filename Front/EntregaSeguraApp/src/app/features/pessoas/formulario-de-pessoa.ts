@@ -1,52 +1,30 @@
-import { Directive } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
-import { switchMap } from 'rxjs';
-import { CadastroDePessoa } from './pessoa.model';
-import { ApiDePessoas } from './api-de-pessoas';
-import { ValidadorCampos } from '@app/shared/formulario/validador-campos';
-import { FormularioBase } from '@app/core/cadastro/formulario-base';
+import { inject } from '@angular/core';
+import { SchemaPathTree } from '@angular/forms/signals';
+import { Avisos } from '@app/core/avisos/avisos';
+import { cpf, email, obrigatorio, telefone, textoObrigatorio } from '@app/shared/validacao/regras';
+import { CadastroDePessoa, Pessoa } from './pessoa.model';
 
-/** Moradores e funcionários: pessoas que recebem por e-mail um acesso ao sistema. */
-@Directive()
-export abstract class FormularioDePessoa<T extends CadastroDePessoa> extends FormularioBase<T> {
-  protected abstract override readonly service: ApiDePessoas<T>;
+export const PESSOA_VAZIA: Pessoa = { nome: '', cpf: '', telefone: '', email: '' };
 
-  public get pessoa(): FormGroup {
-    return this.formulario.get('pessoa') as FormGroup;
-  }
+export function regrasDePessoa(campos: SchemaPathTree<Pessoa>): void {
+  textoObrigatorio(campos.nome, 100);
+  obrigatorio(campos.cpf);
+  cpf(campos.cpf);
+  obrigatorio(campos.telefone);
+  telefone(campos.telefone);
+  obrigatorio(campos.email);
+  email(campos.email);
+}
 
-  public reenviarAcesso(): void {
-    this.dialogos
-      .confirmar({
-        titulo: 'Reenviar acesso',
-        mensagem: 'Deseja gerar uma nova senha provisória e enviá-la por e-mail?',
-        informacaoAdicional: 'A senha atual deixará de funcionar e as sessões abertas serão encerradas.'
-      })
-      .pipe(switchMap(() => this.service.reenviarAcesso(this.id)))
-      .subscribe({
-        next: () => this.mensagens.sucesso('Os dados de acesso foram enviados por e-mail.'),
-        error: erro => this.mensagens.erro(erro)
-      });
-  }
+/** O cadastro é salvo mesmo que o e-mail com a senha provisória falhe. Chame em um contexto de injeção. */
+export function avisarAcessoNaoEnviado(): (salvo: CadastroDePessoa) => void {
+  const avisos = inject(Avisos);
 
-  protected criarGrupoPessoa(): FormGroup {
-    return this.formBuilder.group({
-      nome: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      cpf: ['', [Validators.required, ValidadorCampos.cpf]],
-      telefone: ['', [Validators.required, ValidadorCampos.telefone]],
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]]
-    });
-  }
+  return salvo => {
+    if (salvo.acessoEnviado !== false) return;
 
-  protected descrever(registro: T): string {
-    return registro.pessoa.nome;
-  }
-
-  protected override aoSalvar(salvo: T): void {
-    if (salvo.acessoEnviado === false) {
-      this.mensagens.aviso(
-        'O registro foi salvo, mas não foi possível enviar o e-mail com os dados de acesso. Abra o cadastro e use "Reenviar acesso".'
-      );
-    }
-  }
+    avisos.aviso(
+      'O registro foi salvo, mas não foi possível enviar o e-mail com os dados de acesso. Abra o cadastro e use "Reenviar acesso".'
+    );
+  };
 }

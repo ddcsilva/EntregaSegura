@@ -1,119 +1,129 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Component, effect, inject, input } from '@angular/core';
+import { MatMiniFabButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { switchMap } from 'rxjs';
+import { Avisos } from '@app/core/avisos/avisos';
+import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
+import { Dialogos } from '@app/shared/confirmacao/dialogos';
+import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
+import { CampoDeTexto } from '@app/shared/formulario/campo-de-texto';
+import { CampoNumerico } from '@app/shared/formulario/campo-numerico';
+import { MASCARA_DE_CEP, MASCARA_DE_CNPJ, MASCARA_DE_TELEFONE } from '@app/shared/formulario/mascaras';
+import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
+import { cep, cnpj, email, inteiroEntre, obrigatorio, telefone, textoObrigatorio } from '@app/shared/validacao/regras';
+import { criarBuscaDeCep } from './busca-de-cep';
+import { EnderecoDoCep } from './cep-api';
 import { Condominio } from './condominio.model';
 import { CondominiosApi } from './condominios-api';
-import { FormularioBase } from '@app/core/cadastro/formulario-base';
 import { ESTADOS } from './estados';
 import { LIMITES_DO_CONDOMINIO } from './limites-do-condominio';
-import { ValidadorCampos } from '@app/shared/formulario/validador-campos';
-import { CepApi, EnderecoDoCep } from './cep-api';
-import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatIcon } from '@angular/material/icon';
-import { NgxMaskDirective } from 'ngx-mask';
-import { MatMiniFabButton } from '@angular/material/button';
-import { MatSelect, MatOption } from '@angular/material/select';
+
+type FormularioDeCondominio = Omit<
+  Condominio,
+  'id' | 'estado' | 'numero' | 'quantidadeBlocos' | 'quantidadeAndares' | 'quantidadeUnidades'
+> & {
+  estado: string | null;
+  numero: number | null;
+  quantidadeBlocos: number | null;
+  quantidadeAndares: number | null;
+  quantidadeUnidades: number | null;
+};
+
+const CONDOMINIO_VAZIO: FormularioDeCondominio = {
+  nome: '',
+  cnpj: '',
+  email: '',
+  telefone: '',
+  cep: '',
+  logradouro: '',
+  numero: null,
+  bairro: '',
+  cidade: '',
+  estado: null,
+  quantidadeBlocos: null,
+  quantidadeAndares: null,
+  quantidadeUnidades: null
+};
 
 @Component({
-  selector: 'app-detalhes-condominio',
+  selector: 'app-cadastro-de-condominio',
   templateUrl: './cadastro-de-condominio.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MolduraDeFormulario,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatIcon,
-    MatSuffix,
-    MatError,
-    NgxMaskDirective,
-    MatMiniFabButton,
-    MatSelect,
-    MatOption
-  ]
+  styles: `
+    .cep {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+  `,
+  imports: [CampoDeSelecao, CampoDeTexto, CampoNumerico, MatIcon, MatMiniFabButton, MolduraDeFormulario]
 })
-export class CadastroDeCondominio extends FormularioBase<Condominio> {
-  public readonly rotaDaLista = '/condominios';
-  public readonly estados = ESTADOS;
+export class CadastroDeCondominio {
+  readonly id = input(null, { transform: lerId });
 
-  protected readonly tituloDeCriacao = 'Novo Condomínio';
-  protected readonly service = inject(CondominiosApi);
-  private readonly cepService = inject(CepApi);
-  private ultimoCep = '';
+  private readonly api = inject(CondominiosApi);
+  private readonly avisos = inject(Avisos);
+  private readonly dialogos = inject(Dialogos);
 
-  /** Ao sair do campo, só busca um CEP novo, para não desfazer ajustes feitos no endereço. */
-  public buscarCepAlterado(): void {
-    if (this.formulario.get('cep')?.value !== this.ultimoCep) this.buscarCep();
-  }
+  readonly cadastro = criarCadastro({
+    api: this.api,
+    id: this.id,
+    rotaDaLista: '/condominios',
+    tituloDeCriacao: 'Novo Condomínio',
+    valoresIniciais: CONDOMINIO_VAZIO,
+    regras: campos => {
+      textoObrigatorio(campos.nome, 100);
+      obrigatorio(campos.cnpj);
+      cnpj(campos.cnpj);
+      obrigatorio(campos.email);
+      email(campos.email);
+      obrigatorio(campos.telefone);
+      telefone(campos.telefone);
+      obrigatorio(campos.cep);
+      cep(campos.cep);
+      textoObrigatorio(campos.logradouro, 100);
+      inteiroEntre(campos.numero, 1, 9999);
+      textoObrigatorio(campos.bairro, 50);
+      textoObrigatorio(campos.cidade, 50);
+      obrigatorio(campos.estado);
+      inteiroEntre(campos.quantidadeBlocos, 1, LIMITES_DO_CONDOMINIO.blocos);
+      inteiroEntre(campos.quantidadeAndares, 1, LIMITES_DO_CONDOMINIO.andares);
+      inteiroEntre(campos.quantidadeUnidades, 1, LIMITES_DO_CONDOMINIO.unidadesPorAndar);
+    },
+    paraFormulario: ({ id: _, ...valores }) => valores as FormularioDeCondominio,
+    paraApi: valores => valores as Omit<Condominio, 'id'>,
+    descrever: condominio => condominio.nome,
+    aoSalvar: (condominio, novo) => novo && this.oferecerCriacaoDeUnidades(condominio)
+  });
 
-  public buscarCep(): void {
-    const campo = this.formulario.get('cep');
+  protected readonly formulario = this.cadastro.formulario;
+  protected readonly estados = ESTADOS.map(estado => ({ valor: estado, texto: estado }));
+  protected readonly mascaraDeCep = MASCARA_DE_CEP;
+  protected readonly mascaraDeCnpj = MASCARA_DE_CNPJ;
+  protected readonly mascaraDeTelefone = MASCARA_DE_TELEFONE;
 
-    if (!campo?.value || campo.invalid) return;
+  private readonly buscaDeCep = criarBuscaDeCep(endereco => this.preencherEndereco(endereco));
 
-    this.ultimoCep = campo.value;
-
-    this.cepService.buscarPorCep(campo.value).subscribe({
-      next: endereco => this.preencherEndereco(endereco),
-      error: () => this.mensagens.erro('Não foi possível buscar o CEP. Preencha o endereço manualmente.')
+  constructor() {
+    effect(() => {
+      const condominio = this.cadastro.registro();
+      if (condominio) this.buscaDeCep.considerarBuscado(condominio.cep);
     });
   }
 
-  protected criarFormulario(): FormGroup {
-    const { blocos, andares, unidadesPorAndar } = LIMITES_DO_CONDOMINIO;
-    const texto = (maximo: number) => [
-      '',
-      [Validators.required, Validators.minLength(2), Validators.maxLength(maximo)]
-    ];
-    const inteiro = (maximo: number) => ['', [Validators.required, ValidadorCampos.inteiroEntre(1, maximo)]];
+  protected buscarCep(modo: 'sempre' | 'seMudou'): void {
+    const campo = this.formulario.cep();
+    if (!campo.value() || campo.invalid()) return;
 
-    return this.formBuilder.group({
-      nome: texto(100),
-      cnpj: ['', [Validators.required, ValidadorCampos.cnpj]],
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
-      telefone: ['', [Validators.required, ValidadorCampos.telefone]],
-      cep: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
-      logradouro: texto(100),
-      numero: inteiro(9999),
-      bairro: texto(50),
-      cidade: texto(50),
-      estado: ['', Validators.required],
-      quantidadeBlocos: inteiro(blocos),
-      quantidadeAndares: inteiro(andares),
-      quantidadeUnidades: inteiro(unidadesPorAndar)
-    });
-  }
-
-  protected override preencher(condominio: Condominio): void {
-    super.preencher(condominio);
-    this.ultimoCep = condominio.cep;
-  }
-
-  protected descrever(condominio: Condominio): string {
-    return condominio.nome;
-  }
-
-  protected override aoSalvar(condominio: Condominio): void {
-    if (this.novo) this.oferecerCriacaoDeUnidades(condominio);
+    if (modo === 'sempre') this.buscaDeCep.buscar(campo.value());
+    else this.buscaDeCep.buscarSeMudou(campo.value());
   }
 
   private preencherEndereco(endereco: EnderecoDoCep): void {
-    if (endereco.erro) {
-      this.mensagens.erro('CEP não encontrado!');
-      return;
-    }
-
     // CEPs únicos de cidades pequenas vêm sem logradouro e bairro
-    this.formulario.patchValue({
-      logradouro: endereco.logradouro ?? '',
-      bairro: endereco.bairro ?? '',
-      cidade: endereco.localidade,
-      estado: endereco.uf
-    });
+    this.formulario.logradouro().value.set(endereco.logradouro ?? '');
+    this.formulario.bairro().value.set(endereco.bairro ?? '');
+    this.formulario.cidade().value.set(endereco.localidade);
+    this.formulario.estado().value.set(endereco.uf);
   }
 
   private oferecerCriacaoDeUnidades(condominio: Condominio): void {
@@ -126,10 +136,10 @@ export class CadastroDeCondominio extends FormularioBase<Condominio> {
         mensagem: `Deseja criar agora as ${total} unidades do condomínio "${condominio.nome}"?`,
         informacaoAdicional: `São ${quantidadeBlocos} bloco(s), com ${quantidadeAndares} andar(es) e ${quantidadeUnidades} unidade(s) por andar. Também é possível cadastrar as unidades depois, uma a uma.`
       })
-      .pipe(switchMap(() => this.service.criarUnidades(condominio)))
+      .pipe(switchMap(() => this.api.criarUnidades(condominio)))
       .subscribe({
-        next: () => this.mensagens.sucesso('Unidades criadas com sucesso!'),
-        error: erro => this.mensagens.erro(erro)
+        next: () => this.avisos.sucesso('Unidades criadas com sucesso!'),
+        error: erro => this.avisos.erro(erro)
       });
   }
 }

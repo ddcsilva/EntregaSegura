@@ -38,8 +38,9 @@ export class Tela {
     await this.aguardarCarregamento();
   }
 
+  /** Confere o caminho. Os parâmetros, como a pesquisa de uma lista, têm testes próprios. */
   public async deveEstarEm(caminho: string): Promise<void> {
-    await expect(this.page).toHaveURL(new RegExp(`${caminho}$`));
+    await expect(this.page).toHaveURL(url => url.pathname === caminho);
     await this.aguardarCarregamento();
   }
 
@@ -97,7 +98,7 @@ export class Tela {
 
   /** Mensagem no canto da tela. */
   public aviso(mensagem: string | RegExp): Locator {
-    return this.page.locator('snack-bar-container, mat-snack-bar-container').filter({ hasText: mensagem });
+    return this.page.locator('mat-snack-bar-container').filter({ hasText: mensagem });
   }
 
   /** Confere a mensagem e a fecha, para não confundir com a próxima. */
@@ -160,5 +161,6 @@ export class Tela {
   private async aguardarCarregamento(): Promise<void> {
     await this.page.waitForLoadState('networkidle');
     await expect(this.page.getByRole('progressbar')).toHaveCount(0);
+    await expect(this.page.getByText('Carregando…')).toHaveCount(0);
   }
 }

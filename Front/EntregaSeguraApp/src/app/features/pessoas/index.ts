@@ -1,4 +1,5 @@
-export * from './pessoa.model';
-export * from './api-de-pessoas';
 export * from './campos-de-pessoa';
+export * from './colunas-de-pessoa';
 export * from './formulario-de-pessoa';
+export * from './pessoa.model';
+export * from './reenviar-acesso';

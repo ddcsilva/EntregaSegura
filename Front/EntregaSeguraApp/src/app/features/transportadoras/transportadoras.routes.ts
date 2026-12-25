@@ -1,9 +1,11 @@
-import { Routes } from '@angular/router';
+import { rotasDoCadastro } from '@app/core/cadastro/rotas-do-cadastro';
 import { CadastroDeTransportadora } from './cadastro-de-transportadora';
 import { ListaDeTransportadoras } from './lista-de-transportadoras';
 
-export default [
-  { path: '', component: ListaDeTransportadoras },
-  { path: 'novo', component: CadastroDeTransportadora },
-  { path: ':id', component: CadastroDeTransportadora }
-] satisfies Routes;
+export default rotasDoCadastro({
+  lista: ListaDeTransportadoras,
+  tituloDaLista: 'Transportadoras',
+  cadastro: CadastroDeTransportadora,
+  item: 'transportadora',
+  tituloDeCriacao: 'Nova Transportadora'
+});

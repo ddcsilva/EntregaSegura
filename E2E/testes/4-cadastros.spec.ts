@@ -110,6 +110,8 @@ test.describe('administrador', () => {
     await tela.abrirEdicao('/transportadoras', 'Expressa Ltda');
     await tela.preencher({ 'Nome': 'Veloz Ltda', 'Telefone': '1132100001' });
     await tela.salvar();
+    // A lista volta com a pesquisa de antes, que é pelo nome antigo
+    await tela.pesquisar('Veloz Ltda');
     await expect(tela.linhas('Veloz Ltda')).toContainText('(11) 3210-0001');
 
     await tela.deveExcluir('/transportadoras', 'Veloz Ltda');

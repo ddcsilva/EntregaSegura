@@ -1,89 +1,107 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Entrega } from './entrega.model';
-import { StatusDaEntrega } from './status-da-entrega';
-import { MoradorResumo } from '@app/features/moradores';
-import { Transportadora } from '@app/features/transportadoras';
-import { EntregasApi } from './entregas-api';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, input } from '@angular/core';
+import { avisarFalhas, itensDe } from '@app/core/api/recursos';
+import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
 import { MoradoresApi } from '@app/features/moradores';
 import { TransportadorasApi } from '@app/features/transportadoras';
-import { FormularioBase } from '@app/core/cadastro/formulario-base';
-import { paraDataIso } from '@app/shared/datas/datas';
+import { deDataIso, hoje, paraDataIso } from '@app/shared/datas/datas';
+import { CampoDeData } from '@app/shared/formulario/campo-de-data';
+import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
+import { CampoDeTexto } from '@app/shared/formulario/campo-de-texto';
+import { CampoFixo } from '@app/shared/formulario/campo-fixo';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { MatIcon } from '@angular/material/icon';
-import { MatInput } from '@angular/material/input';
-import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
-import { DatePipe } from '@angular/common';
+import { naoFutura, obrigatorio, textoObrigatorio } from '@app/shared/validacao/regras';
+import { EntregasApi } from './entregas-api';
+import { StatusDaEntrega } from './status-da-entrega';
+
+interface FormularioDeEntrega {
+  transportadoraId: number | null;
+  moradorId: number | null;
+  descricao: string;
+  dataRecebimento: Date | null;
+}
 
 @Component({
-  selector: 'app-detalhes-entrega',
-  templateUrl: './cadastro-de-entrega.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MolduraDeFormulario,
-    MatFormField,
-    MatLabel,
-    MatSelect,
-    MatOption,
-    MatIcon,
-    MatSuffix,
-    MatError,
-    MatInput,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDatepicker,
-    DatePipe
-  ]
+  selector: 'app-cadastro-de-entrega',
+  template: `
+    <app-moldura-de-formulario icone="inventory" [tela]="cadastro">
+      <h2>Informações da Entrega</h2>
+
+      <div class="campos">
+        <app-campo-de-selecao
+          rotulo="Transportadora"
+          icone="local_shipping"
+          [opcoes]="transportadoras()"
+          [campo]="formulario.transportadoraId"
+        />
+        <app-campo-de-selecao rotulo="Morador" icone="person" [opcoes]="moradores()" [campo]="formulario.moradorId" />
+        <app-campo-de-texto rotulo="Descrição" icone="notes" [campo]="formulario.descricao" />
+        <app-campo-de-data rotulo="Data de Recebimento" [campo]="formulario.dataRecebimento" />
+
+        @if (cadastro.registro(); as entrega) {
+          <app-campo-fixo rotulo="Status" icone="done" [valor]="entrega.status" />
+          <app-campo-fixo rotulo="Recebida por" icone="work" [valor]="entrega.nomeFuncionario" />
+          @if (entrega.dataRetirada | date: 'dd/MM/yyyy HH:mm'; as dataRetirada) {
+            <app-campo-fixo rotulo="Data de Retirada" icone="event_available" [valor]="dataRetirada" />
+          }
+        }
+      </div>
+    </app-moldura-de-formulario>
+  `,
+  imports: [CampoDeData, CampoDeSelecao, CampoDeTexto, CampoFixo, DatePipe, MolduraDeFormulario]
 })
-export class CadastroDeEntrega extends FormularioBase<Entrega> implements OnInit {
-  public readonly rotaDaLista = '/entregas';
-  public readonly hoje = new Date();
-  public moradores: MoradorResumo[] = [];
-  public transportadoras: Transportadora[] = [];
+export class CadastroDeEntrega {
+  readonly id = input(null, { transform: lerId });
 
-  protected readonly tituloDeCriacao = 'Nova Entrega';
-  protected readonly service = inject(EntregasApi);
-  private readonly moradorService = inject(MoradoresApi);
-  private readonly transportadoraService = inject(TransportadorasApi);
+  readonly cadastro = criarCadastro({
+    api: inject(EntregasApi),
+    id: this.id,
+    rotaDaLista: '/entregas',
+    tituloDeCriacao: 'Nova Entrega',
+    valoresIniciais: {
+      transportadoraId: null,
+      moradorId: null,
+      descricao: '',
+      dataRecebimento: hoje()
+    } as FormularioDeEntrega,
+    regras: campos => {
+      obrigatorio(campos.transportadoraId);
+      obrigatorio(campos.moradorId);
+      textoObrigatorio(campos.descricao, 100);
+      obrigatorio(campos.dataRecebimento);
+      naoFutura(campos.dataRecebimento);
+    },
+    paraFormulario: ({ transportadoraId, moradorId, descricao, dataRecebimento }) => ({
+      transportadoraId,
+      moradorId,
+      descricao,
+      dataRecebimento: deDataIso(dataRecebimento)
+    }),
+    paraApi: ({ transportadoraId, moradorId, descricao, dataRecebimento }) => ({
+      transportadoraId: transportadoraId!,
+      moradorId: moradorId!,
+      descricao,
+      dataRecebimento: paraDataIso(dataRecebimento!)
+    }),
+    descrever: entrega => entrega.descricao,
+    bloqueado: entrega => entrega.status === StatusDaEntrega.Retirada
+  });
 
-  override ngOnInit(): void {
-    super.ngOnInit();
-    this.carregarOpcoes(this.moradorService.obterResumo(), moradores => (this.moradores = moradores));
-    this.carregarOpcoes(
-      this.transportadoraService.obterTodos(),
-      transportadoras => (this.transportadoras = transportadoras)
-    );
-  }
+  private readonly consultaDeMoradores = inject(MoradoresApi).obterResumo();
+  private readonly consultaDeTransportadoras = inject(TransportadorasApi).obterTodos();
 
-  protected criarFormulario(): FormGroup {
-    return this.formBuilder.group({
-      transportadoraId: ['', Validators.required],
-      moradorId: ['', Validators.required],
-      descricao: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      dataRecebimento: [this.hoje, Validators.required]
-    });
-  }
+  protected readonly formulario = this.cadastro.formulario;
+  protected readonly moradores = computed(() =>
+    itensDe(this.consultaDeMoradores).map(({ id, nome, descricaoUnidade }) => ({
+      valor: id,
+      texto: `${nome} (${descricaoUnidade})`
+    }))
+  );
+  protected readonly transportadoras = computed(() =>
+    itensDe(this.consultaDeTransportadoras).map(({ id, nome }) => ({ valor: id, texto: nome }))
+  );
 
-  protected override preencher(entrega: Entrega): void {
-    super.preencher(entrega);
-
-    // A API recusa alterações em uma entrega já retirada
-    if (entrega.status === StatusDaEntrega.Retirada) {
-      this.titulo = `Detalhes: ${this.descrever(entrega)}`;
-      this.formulario.disable();
-    }
-  }
-
-  protected override obterDados(): Partial<Entrega> {
-    const dados = this.formulario.getRawValue();
-    return { ...dados, dataRecebimento: paraDataIso(dados.dataRecebimento) };
-  }
-
-  protected descrever(entrega: Entrega): string {
-    return entrega.descricao;
+  constructor() {
+    avisarFalhas(this.consultaDeMoradores, this.consultaDeTransportadoras);
   }
 }

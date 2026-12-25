@@ -1,17 +1,16 @@
 import { Carregamento } from './carregamento';
 
-describe('CarregamentoService', () => {
+describe('Carregamento', () => {
   it('continua ativo até a última requisição terminar', () => {
     const carregamento = new Carregamento();
-    const estados: boolean[] = [];
-    carregamento.ativo$.subscribe(ativo => estados.push(ativo));
+    expect(carregamento.ativo()).toBe(false);
 
     carregamento.iniciar();
     carregamento.iniciar();
     carregamento.concluir();
-    expect(estados).toEqual([false, true]);
+    expect(carregamento.ativo()).toBe(true);
 
     carregamento.concluir();
-    expect(estados).toEqual([false, true, false]);
+    expect(carregamento.ativo()).toBe(false);
   });
 });

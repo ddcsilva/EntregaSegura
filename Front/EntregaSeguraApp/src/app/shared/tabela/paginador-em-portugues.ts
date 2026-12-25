@@ -1,25 +1,20 @@
 import { MatPaginatorIntl } from '@angular/material/paginator';
 
-export function criarPaginadorEmPortugues() {
-  const paginatorIntl = new MatPaginatorIntl();
+export function criarPaginadorEmPortugues(): MatPaginatorIntl {
+  const textos = new MatPaginatorIntl();
 
-  paginatorIntl.itemsPerPageLabel = 'Itens por página:';
-  paginatorIntl.nextPageLabel = 'Próxima página';
-  paginatorIntl.previousPageLabel = 'Página anterior';
-  paginatorIntl.firstPageLabel = 'Primeira página';
-  paginatorIntl.lastPageLabel = 'Última página';
+  textos.itemsPerPageLabel = 'Itens por página:';
+  textos.nextPageLabel = 'Próxima página';
+  textos.previousPageLabel = 'Página anterior';
+  textos.firstPageLabel = 'Primeira página';
+  textos.lastPageLabel = 'Última página';
 
-  paginatorIntl.getRangeLabel = (pagina: number, quantidadePaginas: number, tamanho: number) => {
-    if (tamanho === 0 || quantidadePaginas === 0) {
-      return `0 de ${tamanho}`;
-    }
+  textos.getRangeLabel = (pagina, itensPorPagina, total) => {
+    if (total === 0) return '0 de 0';
 
-    tamanho = Math.max(tamanho, 0);
-    const startIndex = pagina * quantidadePaginas;
-    const endIndex =
-      startIndex < tamanho ? Math.min(startIndex + quantidadePaginas, tamanho) : startIndex + quantidadePaginas;
-    return `${startIndex + 1} - ${endIndex} de ${tamanho}`;
+    const inicio = pagina * itensPorPagina;
+    return `${inicio + 1} - ${Math.min(inicio + itensPorPagina, total)} de ${total}`;
   };
 
-  return paginatorIntl;
+  return textos;
 }

@@ -11,8 +11,14 @@ export interface DadosDaSessao {
   email: string;
   perfil: Perfil;
   deveTrocarSenha: boolean;
+  /** Em milissegundos, como `Date.now()`. */
+  expiraEm: number;
 }
 
-export interface UsuarioLogado extends DadosDaSessao {
+export interface UsuarioLogado {
+  nome: string;
+  email: string;
+  perfil: Perfil;
+  deveTrocarSenha: boolean;
   foto: string | null;
 }

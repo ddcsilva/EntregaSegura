@@ -1,76 +1,45 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
+import { COLUNAS_DE_PESSOA } from '@app/features/pessoas';
+import { AcoesDaLinha } from '@app/shared/tabela/acoes-da-linha';
+import { BotoesDaLinha } from '@app/shared/tabela/botoes-da-linha';
+import { Coluna } from '@app/shared/tabela/coluna';
+import { Tabela } from '@app/shared/tabela/tabela';
+import { Titulo } from '@app/shared/titulo/titulo';
+import { NOME_DO_CARGO } from './cargo';
 import { Funcionario } from './funcionario.model';
 import { FuncionariosApi } from './funcionarios-api';
-import { ListaBase } from '@app/core/cadastro/lista-base';
-import { Titulo } from '@app/shared/titulo/titulo';
-import { FormsModule } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-  MatNoDataRow
-} from '@angular/material/table';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import { MatTooltip } from '@angular/material/tooltip';
-import { MatIcon } from '@angular/material/icon';
-import { MatPaginator } from '@angular/material/paginator';
-import { FormatarTelefone } from '@app/shared/formatacao/formatar-telefone';
 
 @Component({
-  selector: 'app-funcionarios',
-  templateUrl: './lista-de-funcionarios.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    Titulo,
-    FormsModule,
-    MatButton,
-    RouterLink,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatIconButton,
-    MatTooltip,
-    MatIcon,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatNoDataRow,
-    MatPaginator,
-    FormatarTelefone
-  ]
+  selector: 'app-lista-de-funcionarios',
+  template: `
+    <app-titulo icone="work" titulo="Lista de Funcionários" />
+
+    <app-tabela [colunas]="colunas" [dados]="funcionarios">
+      <a matButton="filled" routerLink="/funcionarios/novo">Novo Funcionário</a>
+
+      <ng-template [appAcoesDaLinha]="colunas" let-funcionario>
+        <app-botoes-da-linha [rota]="['/funcionarios', funcionario.id]" (excluir)="excluir(funcionario)" />
+      </ng-template>
+    </app-tabela>
+  `,
+  imports: [AcoesDaLinha, BotoesDaLinha, MatButton, RouterLink, Tabela, Titulo]
 })
-export class ListaDeFuncionarios extends ListaBase<Funcionario> {
-  public readonly colunas = ['nome', 'telefone', 'cargo', 'nomeCondominio', 'acoes'];
+export class ListaDeFuncionarios {
+  private readonly api = inject(FuncionariosApi);
 
-  protected readonly service = inject(FuncionariosApi);
+  protected readonly funcionarios = this.api.obterTodos();
+  protected readonly colunas: readonly Coluna<Funcionario>[] = [
+    ...COLUNAS_DE_PESSOA,
+    { id: 'cargo', titulo: 'Cargo', valor: ({ cargo }) => NOME_DO_CARGO[cargo] },
+    { id: 'nomeCondominio', titulo: 'Condomínio', valor: ({ nomeCondominio }) => nomeCondominio }
+  ];
 
-  protected override obterValor(funcionario: Funcionario, coluna: string): string | number {
-    switch (coluna) {
-      case 'nome':
-        return funcionario.pessoa.nome;
-      case 'telefone':
-        return funcionario.pessoa.telefone;
-      default:
-        return super.obterValor(funcionario, coluna);
-    }
-  }
+  private readonly operacoes = criarOperacoesDaLista(this.funcionarios);
 
-  protected descrever(funcionario: Funcionario): string {
-    return `o funcionário ${funcionario.pessoa.nome}`;
+  protected excluir(funcionario: Funcionario): void {
+    this.operacoes.excluir(`o funcionário ${funcionario.pessoa.nome}`, () => this.api.excluir(funcionario.id));
   }
 }

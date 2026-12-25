@@ -1,6 +1,6 @@
-<mat-toolbar class="mat-elevation-z8">
-  @if (telaPequena) {
-    <button mat-icon-button (click)="sidenav.toggle()" aria-label="Abrir ou fechar o menu">
+<mat-toolbar>
+  @if (telaPequena()) {
+    <button matIconButton type="button" aria-label="Abrir ou fechar o menu" (click)="menu.toggle()">
       <mat-icon>menu</mat-icon>
     </button>
   }
@@ -8,56 +8,70 @@
   EntregaSegura
 </mat-toolbar>
 
-@if (carregando$ | async) {
+@if (carregando()) {
   <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando" />
 }
 
 <mat-sidenav-container>
-  <mat-sidenav #sidenav class="mat-elevation-z8" [mode]="telaPequena ? 'over' : 'side'" [opened]="!telaPequena">
-    <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')" />
+  <mat-sidenav #menu class="elevado" [mode]="telaPequena() ? 'over' : 'side'" [opened]="!telaPequena()">
+    <input #campoDeFoto type="file" hidden [accept]="tiposDeFoto" (change)="enviarFoto(campoDeFoto)" />
     <button
       type="button"
       class="botao-foto"
       aria-label="Trocar foto"
       matTooltip="Trocar foto"
-      [disabled]="$safeNavigationMigration(sessao?.deveTrocarSenha)"
-      (click)="campoFoto.click()"
+      [disabled]="usuario()?.deveTrocarSenha"
+      (click)="campoDeFoto.click()"
     >
-      <img class="avatar mat-elevation-z8" [src]="foto" (error)="foto = fotoPadrao" alt="" />
+      <img class="foto elevado" alt="" [src]="foto()" (error)="usarFotoPadrao()" />
     </button>
 
-    <h4 class="name">{{ sessao?.nome }}</h4>
-    <p class="designation">{{ sessao?.perfil }}</p>
+    @if (usuario(); as usuario) {
+      <p class="nome">{{ usuario.nome }}</p>
+      <p class="perfil">{{ nomeDoPerfil[usuario.perfil] }}</p>
+    }
 
     <mat-divider />
 
-    <nav (click)="telaPequena && sidenav.close()">
-      @for (item of itensDoMenu; track item) {
-        <a mat-button class="menu-button" [routerLink]="item.rota" routerLinkActive="ativo">
+    <nav aria-label="Principal">
+      @for (item of itensDoMenu(); track item.rota) {
+        <a
+          matButton
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          (click)="telaPequena() && menu.close()"
+        >
           <mat-icon>{{ item.icone }}</mat-icon>
-          <span>{{ item.texto }}</span>
+          {{ item.texto }}
         </a>
       }
 
-      @if (itensDoMenu.length > 0) {
+      @if (itensDoMenu().length > 0) {
         <mat-divider />
       }
 
-      <a mat-button class="menu-button" routerLink="/alterar-senha" routerLinkActive="ativo">
+      <a
+        matButton
+        routerLink="/alterar-senha"
+        routerLinkActive="ativo"
+        ariaCurrentWhenActive="page"
+        (click)="telaPequena() && menu.close()"
+      >
         <mat-icon>lock</mat-icon>
-        <span>Alterar senha</span>
+        Alterar senha
       </a>
     </nav>
 
-    <button mat-button class="menu-button" (click)="sair()">
+    <button matButton type="button" (click)="sair()">
       <mat-icon>logout</mat-icon>
-      <span>Sair</span>
+      Sair
     </button>
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <div class="content mat-elevation-z8">
+    <main class="conteudo elevado">
       <router-outlet />
-    </div>
+    </main>
   </mat-sidenav-content>
 </mat-sidenav-container>

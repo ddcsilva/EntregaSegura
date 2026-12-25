@@ -1,64 +1,62 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
-import { Sessao } from '@app/core/sessao/sessao';
-import { Avisos } from '@app/core/avisos/avisos';
-import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatIcon } from '@angular/material/icon';
+import { Component, inject, input, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { Avisos } from '@app/core/avisos/avisos';
+import { Sessao } from '@app/core/sessao/sessao';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
   styleUrl: './login.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    MatCard,
-    MatCardTitle,
-    MatCardContent,
-    FormsModule,
-    ReactiveFormsModule,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatIcon,
-    MatSuffix,
-    MatError,
+    FormField,
+    FormRoot,
     MatButton,
+    MatCard,
+    MatCardContent,
+    MatFormFieldModule,
+    MatIcon,
+    MatInput,
     MatProgressSpinner
   ]
 })
 export class Login {
-  private readonly formBuilder = inject(FormBuilder);
+  /** Página que a pessoa tentou abrir. Vem do endereço, com o nome da constante VOLTAR_PARA. */
+  readonly voltarPara = input<string>();
+
+  private readonly avisos = inject(Avisos);
   private readonly router = inject(Router);
-  private readonly autenticacaoService = inject(Sessao);
-  private readonly mensagens = inject(Avisos);
+  private readonly sessao = inject(Sessao);
 
-  public carregando = false;
-  public readonly formulario: FormGroup = this.formBuilder.group({
-    login: ['', Validators.required],
-    senha: ['', Validators.required]
-  });
+  protected readonly formulario = form(
+    signal({ login: '', senha: '' }),
+    campos => {
+      required(campos.login, { message: 'Por favor, insira seu e-mail ou usuário.' });
+      required(campos.senha, { message: 'Por favor, insira sua senha.' });
+    },
+    { submission: { action: () => this.entrar() } }
+  );
 
-  public entrar(): void {
-    if (this.formulario.invalid || this.carregando) return;
-
-    this.carregando = true;
-
-    this.autenticacaoService
-      .autenticar(this.formulario.value)
-      .pipe(finalize(() => (this.carregando = false)))
-      .subscribe({
-        next: () => this.router.navigate(['/entregas']),
-        error: erro => {
-          // Mantém o login digitado, para corrigir só a senha
-          this.formulario.get('senha')?.reset('');
-          this.mensagens.erro(erro);
-        }
-      });
+  private async entrar(): Promise<undefined> {
+    try {
+      await firstValueFrom(this.sessao.autenticar(this.formulario().value()), { defaultValue: undefined });
+      this.router.navigateByUrl(paginaInterna(this.voltarPara()));
+    } catch (erro) {
+      // Mantém o login digitado, para corrigir só a senha
+      this.formulario.senha().reset('');
+      this.avisos.erro(erro);
+    }
   }
+}
+
+/** Qualquer pessoa pode montar um link com este parâmetro, então ele nunca pode levar para outro site. */
+export function paginaInterna(endereco: string | undefined): string {
+  return endereco && /^\/(?![/\\])/.test(endereco) ? endereco : '/';
 }

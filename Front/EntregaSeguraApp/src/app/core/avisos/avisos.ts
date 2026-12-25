@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SessaoEncerrada } from '@app/core/api/sessao-encerrada';
 import { Aviso, AvisoFlutuante } from './aviso-flutuante';
 
 const DURACAO = 5_000;
@@ -20,6 +21,8 @@ export class Avisos {
   }
 
   public erro(erro: unknown): void {
+    if (erro instanceof SessaoEncerrada) return;
+
     this.exibir({ tipo: 'erro', titulo: 'Houve um erro!', mensagens: this.extrairMensagens(erro) });
   }
 

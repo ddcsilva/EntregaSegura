@@ -1,21 +1,17 @@
-import { Service } from '@angular/core';
-import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
+import { computed, Service, signal } from '@angular/core';
 
 /** Conta as requisições em andamento, para que a primeira a terminar não esconda o aviso das outras. */
 @Service()
 export class Carregamento {
-  private readonly emAndamento = new BehaviorSubject(0);
+  private readonly emAndamento = signal(0);
 
-  public readonly ativo$ = this.emAndamento.pipe(
-    map(total => total > 0),
-    distinctUntilChanged()
-  );
+  public readonly ativo = computed(() => this.emAndamento() > 0);
 
   public iniciar(): void {
-    this.emAndamento.next(this.emAndamento.value + 1);
+    this.emAndamento.update(total => total + 1);
   }
 
   public concluir(): void {
-    this.emAndamento.next(this.emAndamento.value - 1);
+    this.emAndamento.update(total => total - 1);
   }
 }

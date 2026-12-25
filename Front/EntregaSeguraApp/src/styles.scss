@@ -1,134 +1,120 @@
-html,
-body {
-  height: 100%;
+@use '@angular/material' as mat;
+
+// Tema: azul do EntregaSegura sobre o Material 3
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: Roboto,
+      density: 0
+    ),
+    $overrides: (primary: #004a9f, on-primary: white, surface: white, background: white, error: #b3261e)
+  );
+
+  // Os botões mantêm os cantos pouco arredondados
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 4px,
+      outlined-container-shape: 4px,
+      text-container-shape: 4px
+    )
+  );
+
+  // Campos só com a linha inferior
+  @include mat.form-field-overrides(
+    (
+      filled-container-color: transparent,
+      filled-disabled-container-color: transparent
+    )
+  );
+
+  @include mat.fab-overrides(
+    (
+      small-container-color: #004a9f,
+      small-foreground-color: white,
+      small-container-shape: 50%
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      row-item-outline-color: var(--mat-sys-outline-variant)
+    )
+  );
+
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: #004a9f,
+      container-text-color: white
+    )
+  );
 }
 
 body {
+  height: 100%;
   margin: 0;
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  font: var(--mat-sys-body-large);
+}
+
+html {
+  height: 100%;
 }
 
 h1,
 h2,
-h3,
-h4,
 p {
   margin: 0;
 }
 
-.ml-1 {
-  margin-left: 1em !important;
+h2 {
+  font: var(--mat-sys-title-large);
 }
 
-.mt-1 {
-  margin-top: 1em !important;
+.elevado {
+  box-shadow: var(--mat-sys-level3);
 }
 
-.barra-de-acoes {
-  text-align: right;
+// Botões de ícone e de texto com significado próprio
+.botao-principal {
+  --mat-icon-button-icon-color: var(--mat-sys-primary);
 }
 
-// Mensagens no canto da tela
-.aviso-flutuante {
-  color: white;
-
-  &.aviso-sucesso {
-    background: #2e7d32;
-  }
-
-  &.aviso-atencao {
-    background: #b45309;
-  }
-
-  &.aviso-erro {
-    background: #b3261e;
-  }
+.botao-sucesso {
+  --mat-icon-button-icon-color: #1b7a24;
 }
 
-// Listas
-.tabela-container {
-  overflow-x: auto;
-
-  table {
-    width: 100%;
-    white-space: nowrap;
-  }
-
-  th.mat-mdc-header-cell,
-  td.mat-mdc-cell {
-    padding-right: 16px;
-  }
+.botao-perigo {
+  --mat-icon-button-icon-color: var(--mat-sys-error);
+  --mat-button-text-label-text-color: var(--mat-sys-error);
 }
 
-.campo-pesquisa {
-  outline: none;
-  border: 1px solid #ccc;
-  padding: 8px 10px;
-  border-radius: 3px;
-
-  &:focus {
-    border-color: #004a9f;
-  }
-}
-
-.filtro-condominio {
-  margin-right: 1rem;
-}
-
-.lista-vazia {
-  padding: 24px;
-  text-align: center;
-  color: rgba(0, 0, 0, 0.6);
-}
-
-.acoes-container {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.botao-verde {
-  --mat-icon-button-icon-color: green;
-}
-
-// Formulários
+// Campos de um formulário, em quantas colunas couberem
 .campos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   column-gap: 16px;
 }
 
-.cartao-formulario {
-  max-width: 900px;
-  margin: 1em auto;
-
-  .mat-mdc-form-field,
-  .botao-largo {
-    width: 100%;
-  }
-
-  h2 {
-    margin-bottom: 0;
-  }
-
-  .aviso {
-    margin-bottom: 1rem;
-    padding: 12px;
-    border-left: 4px solid #004a9f;
-    background: #e8f0fa;
-  }
+form .mat-mdc-form-field {
+  width: 100%;
 }
 
-.campo-com-botao {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+// Mensagens no canto da tela. Ficam fora dos componentes, por isso o estilo é global
+.aviso-flutuante {
+  --mat-snack-bar-supporting-text-color: white;
+  --mat-icon-button-icon-color: white;
 
-  button {
-    flex-shrink: 0;
+  &.aviso-sucesso {
+    --mat-snack-bar-container-color: #2e7d32;
   }
-}
 
-.maiusculas {
-  text-transform: uppercase;
+  &.aviso-atencao {
+    --mat-snack-bar-container-color: #a34a08;
+  }
+
+  &.aviso-erro {
+    --mat-snack-bar-container-color: #b3261e;
+  }
 }

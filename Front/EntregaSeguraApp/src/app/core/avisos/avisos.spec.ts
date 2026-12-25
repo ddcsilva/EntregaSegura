@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SessaoEncerrada } from '@app/core/api/sessao-encerrada';
 import { Aviso } from './aviso-flutuante';
 import { Avisos } from './avisos';
 
-describe('MensagensService', () => {
+describe('Avisos', () => {
   const abrir = vi.fn();
   let mensagens: Avisos;
 
@@ -37,5 +38,10 @@ describe('MensagensService', () => {
   it('usa uma mensagem genérica quando a resposta não é da API', () => {
     mensagens.erro(new HttpErrorResponse({ status: 502, error: '<html>Bad gateway</html>' }));
     expect(exibidas()).toEqual(['Não foi possível concluir a operação. Tente novamente.']);
+  });
+
+  it('não repete o aviso de sessão encerrada, que já foi dado', () => {
+    mensagens.erro(new SessaoEncerrada());
+    expect(abrir).not.toHaveBeenCalled();
   });
 });

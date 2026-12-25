@@ -9,7 +9,7 @@ test('síndico, funcionário e morador trocam a senha provisória no primeiro ac
 
   await admin.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO);
 
-  for (const [pessoa, cargo] of [[sindica, 'Sindico'], [porteiro, 'Porteiro']] as const) {
+  for (const [pessoa, cargo] of [[sindica, 'Síndico'], [porteiro, 'Porteiro']] as const) {
     await admin.ir('/funcionarios/novo');
     await admin.preencherPessoa(pessoa);
     await admin.escolher('Condomínio', JARDIM_DAS_FLORES);

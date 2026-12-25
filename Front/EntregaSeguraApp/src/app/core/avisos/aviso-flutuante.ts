@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -13,7 +13,6 @@ export interface Aviso {
   selector: 'app-aviso',
   templateUrl: './aviso-flutuante.html',
   styleUrl: './aviso-flutuante.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatIcon, MatIconButton]
 })
 export class AvisoFlutuante {

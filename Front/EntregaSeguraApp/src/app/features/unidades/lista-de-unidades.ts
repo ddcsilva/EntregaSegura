@@ -1,99 +1,80 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Condominio } from '@app/features/condominios';
-import { Unidade } from './unidade.model';
+import { Component, computed, inject, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { avisarFalhas, itensDe } from '@app/core/api/recursos';
+import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { CondominiosApi } from '@app/features/condominios';
-import { UnidadesApi } from './unidades-api';
-import { ListaBase } from '@app/core/cadastro/lista-base';
-import { normalizarTexto } from '@app/shared/texto';
+import { AcoesDaLinha } from '@app/shared/tabela/acoes-da-linha';
+import { BotoesDaLinha } from '@app/shared/tabela/botoes-da-linha';
+import { Coluna } from '@app/shared/tabela/coluna';
+import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
+import { Tabela } from '@app/shared/tabela/tabela';
 import { Titulo } from '@app/shared/titulo/titulo';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { FormsModule } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-  MatNoDataRow
-} from '@angular/material/table';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import { MatTooltip } from '@angular/material/tooltip';
-import { MatIcon } from '@angular/material/icon';
-import { MatPaginator } from '@angular/material/paginator';
+import { Unidade } from './unidade.model';
+import { UnidadesApi } from './unidades-api';
 
 @Component({
-  selector: 'app-unidades',
-  templateUrl: './lista-de-unidades.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    Titulo,
-    MatFormField,
-    MatLabel,
-    MatSelect,
-    MatOption,
-    FormsModule,
-    MatButton,
-    RouterLink,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatIconButton,
-    MatTooltip,
-    MatIcon,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatNoDataRow,
-    MatPaginator
-  ]
+  selector: 'app-lista-de-unidades',
+  template: `
+    <app-titulo icone="home" titulo="Lista de Unidades" />
+
+    <app-tabela [colunas]="colunas" [dados]="unidades" [filtro]="doCondominio()">
+      <mat-form-field filtros subscriptSizing="dynamic">
+        <mat-label>Condomínio</mat-label>
+        <mat-select [value]="condominioId()" (selectionChange)="escolherCondominio($event.value)">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (condominio of condominios(); track condominio.id) {
+            <mat-option [value]="condominio.id">{{ condominio.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <a matButton="filled" routerLink="/unidades/novo">Nova Unidade</a>
+
+      <ng-template [appAcoesDaLinha]="colunas" let-unidade>
+        <app-botoes-da-linha [rota]="['/unidades', unidade.id]" (excluir)="excluir(unidade)" />
+      </ng-template>
+    </app-tabela>
+  `,
+  imports: [AcoesDaLinha, BotoesDaLinha, MatButton, MatFormFieldModule, MatSelectModule, RouterLink, Tabela, Titulo]
 })
-export class ListaDeUnidades extends ListaBase<Unidade> implements OnInit {
-  public readonly colunas = ['bloco', 'andar', 'numero', 'nomeCondominio', 'acoes'];
-  public condominios: Condominio[] = [];
-  public condominioId: number | null = null;
+export class ListaDeUnidades {
+  private readonly api = inject(UnidadesApi);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly estado = inject(EstadoDaLista);
 
-  protected readonly service = inject(UnidadesApi);
-  private readonly condominioService = inject(CondominiosApi);
+  protected readonly unidades = this.api.obterTodos();
+  protected readonly colunas: readonly Coluna<Unidade>[] = [
+    { id: 'bloco', titulo: 'Bloco', valor: ({ bloco }) => bloco, pesquisaExata: true },
+    { id: 'andar', titulo: 'Andar', valor: ({ andar }) => andar, pesquisaExata: true },
+    { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero, pesquisaExata: true },
+    { id: 'nomeCondominio', titulo: 'Nome do Condomínio', valor: ({ nomeCondominio }) => nomeCondominio }
+  ];
 
-  override ngOnInit(): void {
-    super.ngOnInit();
+  private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
+  protected readonly condominios = computed(() => itensDe(this.consultaDeCondominios));
+  protected readonly condominioId = signal(Number(this.rota.snapshot.queryParamMap.get('condominio')) || null);
+  protected readonly doCondominio = computed(() => {
+    const id = this.condominioId();
+    return id === null ? null : (unidade: Unidade) => unidade.condominioId === id;
+  });
 
-    this.condominioService.obterTodos().subscribe({
-      next: condominios => (this.condominios = condominios),
-      error: erro => this.mensagens.erro(erro)
-    });
+  private readonly operacoes = criarOperacoesDaLista(this.unidades);
+
+  constructor() {
+    avisarFalhas(this.consultaDeCondominios);
   }
 
-  public override aplicarFiltro(): void {
-    // A tabela só refaz a filtragem quando este texto muda, por isso ele inclui o condomínio
-    this.dataSource.filter = `${this.condominioId}|${this.filtro}`;
+  protected escolherCondominio(id: number | null): void {
+    this.condominioId.set(id);
+    this.estado.guardar(this.rota, { condominio: id, pagina: null });
   }
 
-  protected override corresponde(unidade: Unidade, filtro: string): boolean {
-    if (this.condominioId !== null && unidade.condominioId !== this.condominioId) return false;
-
-    // Números precisam ser iguais: pesquisar 1 não deve trazer o andar 10
-    return (
-      normalizarTexto(unidade.nomeCondominio).includes(filtro) ||
-      [unidade.bloco, unidade.andar, unidade.numero].some(numero => String(numero) === filtro)
+  protected excluir(unidade: Unidade): void {
+    this.operacoes.excluir(`a ${unidade.descricaoUnidade} do condomínio ${unidade.nomeCondominio}`, () =>
+      this.api.excluir(unidade.id)
     );
-  }
-
-  protected descrever(unidade: Unidade): string {
-    return `a ${unidade.descricaoUnidade} do condomínio ${unidade.nomeCondominio}`;
   }
 }

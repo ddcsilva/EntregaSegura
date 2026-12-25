@@ -1,21 +1,34 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogTitle,
-  MatDialogContent,
-  MatDialogActions,
-  MatDialogClose
-} from '@angular/material/dialog';
-import { DadosDaConfirmacao } from './dados-da-confirmacao';
-import { CdkScrollable } from '@angular/cdk/scrolling';
+import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { DadosDaConfirmacao } from './dados-da-confirmacao';
 
 @Component({
-  selector: 'app-confirmacao-dialog',
-  templateUrl: './confirmacao.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatDialogActions, MatButton, MatDialogClose]
+  selector: 'app-confirmacao',
+  template: `
+    <h2 mat-dialog-title>{{ dados.titulo }}</h2>
+    <mat-dialog-content>
+      <p>
+        <strong>{{ dados.mensagem }}</strong>
+      </p>
+      @if (dados.informacaoAdicional) {
+        <p>{{ dados.informacaoAdicional }}</p>
+      }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button matButton type="button" class="cancelar" mat-dialog-close>Cancelar</button>
+      <button matButton type="button" class="confirmar" [class.botao-perigo]="dados.perigosa" [mat-dialog-close]="true">
+        Confirmar
+      </button>
+    </mat-dialog-actions>
+  `,
+  styles: `
+    p + p {
+      margin-top: 1em;
+    }
+  `,
+  imports: [MatButton, MatDialogModule]
 })
 export class Confirmacao {
-  readonly dados = inject<DadosDaConfirmacao>(MAT_DIALOG_DATA);
+  protected readonly dados = inject<DadosDaConfirmacao>(MAT_DIALOG_DATA);
 }

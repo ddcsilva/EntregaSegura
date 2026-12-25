@@ -1,89 +1,102 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { EMPTY, Observable, catchError, switchMap } from 'rxjs';
-import { Condominio } from '@app/features/condominios';
-import { Morador } from './morador.model';
-import { Unidade } from '@app/features/unidades';
+import { Component, computed, inject, input } from '@angular/core';
+import { avisarFalhas, itensDe } from '@app/core/api/recursos';
+import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
 import { CondominiosApi } from '@app/features/condominios';
-import { MoradoresApi } from './moradores-api';
+import {
+  avisarAcessoNaoEnviado,
+  CamposDePessoa,
+  Pessoa,
+  PESSOA_VAZIA,
+  ReenviarAcesso,
+  regrasDePessoa
+} from '@app/features/pessoas';
 import { UnidadesApi } from '@app/features/unidades';
-import { FormularioDePessoa } from '@app/features/pessoas';
-import { ValidadorCampos } from '@app/shared/formulario/validador-campos';
+import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
+import { CampoNumerico } from '@app/shared/formulario/campo-numerico';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { CamposDePessoa } from '@app/features/pessoas';
-import { MatFormField, MatLabel, MatSuffix, MatError } from '@angular/material/form-field';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { MatInput } from '@angular/material/input';
+import { inteiroEntre, obrigatorio } from '@app/shared/validacao/regras';
+import { MoradoresApi } from './moradores-api';
+
+interface FormularioDeMorador {
+  pessoa: Pessoa;
+  condominioId: number | null;
+  unidadeId: number | null;
+  ramal: number | null;
+}
 
 @Component({
-  selector: 'app-detalhes-morador',
-  templateUrl: './cadastro-de-morador.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MolduraDeFormulario,
-    MatButton,
-    MatIcon,
-    CamposDePessoa,
-    MatFormField,
-    MatLabel,
-    MatSelect,
-    MatOption,
-    MatSuffix,
-    MatError,
-    MatInput
-  ]
+  selector: 'app-cadastro-de-morador',
+  template: `
+    <app-moldura-de-formulario icone="people" [tela]="cadastro">
+      @if (id(); as id) {
+        <app-reenviar-acesso acoes cadastro="moradores" [id]="id" />
+      }
+
+      <h2>Informações do Morador</h2>
+      <app-campos-de-pessoa [campos]="formulario.pessoa" />
+
+      <h2>Moradia</h2>
+      <div class="campos">
+        <app-campo-de-selecao
+          rotulo="Condomínio"
+          icone="business"
+          [opcoes]="condominios()"
+          [campo]="formulario.condominioId"
+          (escolhida)="limparUnidade()"
+        />
+        <app-campo-de-selecao rotulo="Unidade" icone="home" [opcoes]="unidades()" [campo]="formulario.unidadeId" />
+        <app-campo-numerico rotulo="Ramal" icone="phone_in_talk" [campo]="formulario.ramal" />
+      </div>
+    </app-moldura-de-formulario>
+  `,
+  imports: [CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, ReenviarAcesso]
 })
-export class CadastroDeMorador extends FormularioDePessoa<Morador> implements OnInit {
-  public readonly rotaDaLista = '/moradores';
-  public condominios: Condominio[] = [];
-  public unidades: Unidade[] = [];
+export class CadastroDeMorador {
+  readonly id = input(null, { transform: lerId });
 
-  protected readonly tituloDeCriacao = 'Novo Morador';
-  protected readonly service = inject(MoradoresApi);
-  private readonly condominioService = inject(CondominiosApi);
-  private readonly unidadeService = inject(UnidadesApi);
+  readonly cadastro = criarCadastro({
+    api: inject(MoradoresApi),
+    id: this.id,
+    rotaDaLista: '/moradores',
+    tituloDeCriacao: 'Novo Morador',
+    valoresIniciais: { pessoa: PESSOA_VAZIA, condominioId: null, unidadeId: null, ramal: null } as FormularioDeMorador,
+    regras: campos => {
+      regrasDePessoa(campos.pessoa);
+      obrigatorio(campos.condominioId);
+      obrigatorio(campos.unidadeId);
+      inteiroEntre(campos.ramal, 1, 9999);
+    },
+    paraFormulario: ({ pessoa, condominioId, unidadeId, ramal }) => ({ pessoa, condominioId, unidadeId, ramal }),
+    paraApi: ({ pessoa, condominioId, unidadeId, ramal }) => ({
+      pessoa,
+      condominioId: condominioId!,
+      unidadeId: unidadeId!,
+      ramal: ramal!
+    }),
+    descrever: ({ pessoa }) => pessoa.nome,
+    aoSalvar: avisarAcessoNaoEnviado()
+  });
 
-  override ngOnInit(): void {
-    super.ngOnInit();
-    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => (this.condominios = condominios));
+  protected readonly formulario = this.cadastro.formulario;
 
-    this.formulario
-      .get('condominioId')
-      ?.valueChanges.pipe(switchMap(condominioId => this.trocarCondominio(condominioId)))
-      .subscribe(unidades => (this.unidades = unidades));
+  private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
+  private readonly consultaDeUnidades = inject(UnidadesApi).obterPorCondominio(() =>
+    this.formulario.condominioId().value()
+  );
+
+  protected readonly condominios = computed(() =>
+    itensDe(this.consultaDeCondominios).map(({ id, nome }) => ({ valor: id, texto: nome }))
+  );
+  protected readonly unidades = computed(() =>
+    itensDe(this.consultaDeUnidades).map(({ id, descricaoUnidade }) => ({ valor: id, texto: descricaoUnidade }))
+  );
+
+  constructor() {
+    avisarFalhas(this.consultaDeCondominios, this.consultaDeUnidades);
   }
 
-  protected criarFormulario(): FormGroup {
-    return this.formBuilder.group({
-      condominioId: ['', Validators.required],
-      unidadeId: ['', Validators.required],
-      pessoa: this.criarGrupoPessoa(),
-      ramal: ['', [Validators.required, ValidadorCampos.inteiroEntre(1, 9999)]]
-    });
-  }
-
-  protected override preencher(morador: Morador): void {
-    super.preencher(morador);
-
-    // Definir o condomínio limpa a unidade, então ela precisa ser informada por último
-    this.formulario.patchValue({ unidadeId: morador.unidadeId });
-  }
-
-  private trocarCondominio(condominioId: number | null): Observable<Unidade[]> {
-    this.unidades = [];
-    this.formulario.get('unidadeId')?.reset('');
-
-    if (!condominioId) return EMPTY;
-
-    return this.unidadeService.obterPorCondominio(condominioId).pipe(
-      catchError(erro => {
-        this.mensagens.erro(erro);
-        return EMPTY;
-      })
-    );
+  /** A unidade escolhida é do condomínio anterior. */
+  protected limparUnidade(): void {
+    this.formulario.unidadeId().reset(null);
   }
 }
