@@ -108,6 +108,7 @@ test('acessibilidade e largura em um celular', async ({ tela }) => {
     await cartao.getByLabel('Mais ações').click();
     await expect(tela.page.getByRole('menuitem', { name: 'Editar' })).toBeVisible();
     await tela.page.keyboard.press('Escape');
+    await expect(tela.page.getByRole('menu')).toHaveCount(0);
     await tela.deveEstarEm('/entregas');
 
     // O link cobre o cartão e recebe o toque no lugar do texto
