@@ -7,5 +7,5 @@ export default rotasDoCadastro({
   tituloDaLista: 'Unidades',
   cadastro: CadastroDeUnidade,
   item: 'unidade',
-  tituloDeCriacao: 'Nova Unidade'
+  tituloDeCriacao: 'Nova unidade'
 });

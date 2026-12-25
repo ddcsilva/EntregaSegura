@@ -4,9 +4,8 @@ import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { formatarCnpj, formatarTelefone } from '@app/shared/formatar';
-import { AcoesDaLinha } from '@app/shared/tabela/acoes-da-linha';
-import { BotoesDaLinha } from '@app/shared/tabela/botoes-da-linha';
 import { Coluna } from '@app/shared/tabela/coluna';
+import { OpcaoDaLinha } from '@app/shared/tabela/opcao-da-linha';
 import { Tabela } from '@app/shared/tabela/tabela';
 import { Titulo } from '@app/shared/titulo/titulo';
 import { Transportadora } from './transportadora.model';
@@ -15,14 +14,10 @@ import { TransportadorasApi } from './transportadoras-api';
 @Component({
   selector: 'app-lista-de-transportadoras',
   template: `
-    <app-titulo
-      titulo="Transportadoras"
-      [contagem]="total()"
-      subtitulo="Empresas responsáveis pelas entregas no condomínio."
-    >
+    <app-titulo titulo="Transportadoras" [contagem]="total()">
       <a acoes matButton="filled" routerLink="/transportadoras/novo">
         <mat-icon>add</mat-icon>
-        Nova Transportadora
+        Nova transportadora
       </a>
     </app-titulo>
 
@@ -32,15 +27,11 @@ import { TransportadorasApi } from './transportadoras-api';
       vazioIcone="local_shipping"
       vazioTitulo="Nenhuma transportadora cadastrada"
       vazioDescricao="Cadastre as transportadoras que entregam encomendas na portaria."
-      vazioRota="/transportadoras/novo"
-      vazioTextoAcao="Nova Transportadora"
-    >
-      <ng-template [appAcoesDaLinha]="colunas" let-transportadora>
-        <app-botoes-da-linha [rota]="['/transportadoras', transportadora.id]" (excluir)="excluir(transportadora)" />
-      </ng-template>
-    </app-tabela>
+      [rotaDaLinha]="rotaDaLinha"
+      [opcoesDaLinha]="opcoes"
+    />
   `,
-  imports: [AcoesDaLinha, BotoesDaLinha, MatButton, MatIcon, RouterLink, Tabela, Titulo]
+  imports: [MatButton, MatIcon, RouterLink, Tabela, Titulo]
 })
 export class ListaDeTransportadoras {
   private readonly api = inject(TransportadorasApi);
@@ -51,9 +42,10 @@ export class ListaDeTransportadoras {
   );
 
   protected readonly colunas: readonly Coluna<Transportadora>[] = [
-    { id: 'nome', titulo: 'Nome', valor: ({ nome }) => nome, destaqueNoCard: true },
+    { id: 'nome', titulo: 'Nome', valor: ({ nome }) => nome, noCartao: 'titulo' },
     {
       id: 'telefone',
+      semQuebra: true,
       titulo: 'Telefone',
       valor: ({ telefone }) => telefone ?? '',
       texto: ({ telefone }) => (telefone ? formatarTelefone(telefone) : '—')
@@ -69,7 +61,14 @@ export class ListaDeTransportadoras {
 
   private readonly operacoes = criarOperacoesDaLista(this.transportadoras);
 
-  protected excluir(transportadora: Transportadora): void {
-    this.operacoes.excluir(`a transportadora ${transportadora.nome}`, () => this.api.excluir(transportadora.id));
-  }
+  protected readonly rotaDaLinha = ({ id }: Transportadora) => `/transportadoras/${id}`;
+  protected readonly opcoes = ({ id, nome }: Transportadora): OpcaoDaLinha[] => [
+    { texto: 'Editar', icone: 'edit', rota: `/transportadoras/${id}` },
+    {
+      texto: 'Excluir',
+      icone: 'delete',
+      perigosa: true,
+      executar: () => this.operacoes.excluir(nome, () => this.api.excluir(id))
+    }
+  ];
 }

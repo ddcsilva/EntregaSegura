@@ -1,21 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
-import { Avisos } from '@app/core/avisos/avisos';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Perfil } from '@app/core/sessao/perfil';
 import { Sessao } from '@app/core/sessao/sessao';
-import { AcessoApi, COLUNAS_DE_PESSOA } from '@app/features/pessoas';
-import { BadgeStatus } from '@app/shared/badge-status/badge-status';
-import { Dialogos } from '@app/shared/confirmacao/dialogos';
+import { COLUNAS_DE_PESSOA, criarReenvioDeAcesso } from '@app/features/pessoas';
 import { formatarData } from '@app/shared/formatar';
-import { AcoesDaLinha } from '@app/shared/tabela/acoes-da-linha';
-import { BotoesDaLinha } from '@app/shared/tabela/botoes-da-linha';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
+import { OpcaoDaLinha } from '@app/shared/tabela/opcao-da-linha';
 import { Tabela } from '@app/shared/tabela/tabela';
 import { Titulo } from '@app/shared/titulo/titulo';
 import { Cargo, NOME_DO_CARGO } from './cargo';
@@ -27,16 +21,10 @@ type FiltroSituacao = 'ativos' | 'desligados' | 'todos';
 @Component({
   selector: 'app-lista-de-funcionarios',
   template: `
-    <app-titulo
-      titulo="Funcionários"
-      [contagem]="total()"
-      [subtitulo]="
-        ehSindico ? 'Gerencie porteiros e zeladores do seu condomínio.' : 'Equipe de portaria, zeladoria e síndicos.'
-      "
-    >
+    <app-titulo titulo="Funcionários" [contagem]="total()">
       <a acoes matButton="filled" routerLink="/funcionarios/novo">
         <mat-icon>add</mat-icon>
-        Novo Funcionário
+        Novo funcionário
       </a>
     </app-titulo>
 
@@ -48,8 +36,8 @@ type FiltroSituacao = 'ativos' | 'desligados' | 'todos';
       vazioIcone="badge"
       vazioTitulo="Nenhum funcionário encontrado"
       vazioDescricao="Cadastre porteiros, zeladores ou síndicos."
-      vazioRota="/funcionarios/novo"
-      vazioTextoAcao="Novo Funcionário"
+      [rotaDaLinha]="rotaDaLinha"
+      [opcoesDaLinha]="opcoes"
     >
       <div filtros class="es-filtros-grupo" role="group" aria-label="Filtrar por situação">
         @for (opcao of opcoesSituacao(); track opcao.id) {
@@ -66,66 +54,21 @@ type FiltroSituacao = 'ativos' | 'desligados' | 'todos';
       </div>
 
       <ng-template [appCelulaDaColuna]="'nome'" let-func>
-        <div class="es-celula-dupla">
+        <span class="es-celula-dupla">
           <span class="es-celula-dupla__principal">{{ func.pessoa.nome }}</span>
           <span class="es-celula-dupla__secundaria">{{ func.pessoa.email }}</span>
-        </div>
-      </ng-template>
-
-      <ng-template [appCelulaDaColuna]="'cargo'" let-func>
-        <app-badge-status [texto]="textoCargo(func.cargo)" [tom]="func.cargo === Cargo.Sindico ? 'info' : 'neutro'" />
-      </ng-template>
-
-      <ng-template [appCelulaDaColuna]="'situacao'" let-func>
-        <app-badge-status
-          [texto]="func.dataDemissao ? 'Desligado (' + formatar(func.dataDemissao) + ')' : 'Ativo'"
-          [tom]="func.dataDemissao ? 'neutro' : 'retirada'"
-          [icone]="func.dataDemissao ? 'person_off' : 'check_circle'"
-        />
-      </ng-template>
-
-      <ng-template [appAcoesDaLinha]="colunas" let-funcionario>
-        @if (podeEditar(funcionario)) {
-          <button
-            matIconButton
-            type="button"
-            aria-label="Reenviar acesso"
-            matTooltip="Reenviar acesso"
-            (click)="reenviarAcesso(funcionario)"
-          >
-            <mat-icon>key</mat-icon>
-          </button>
-          <app-botoes-da-linha [rota]="['/funcionarios', funcionario.id]" (excluir)="excluir(funcionario)" />
-        }
+        </span>
       </ng-template>
     </app-tabela>
   `,
-  imports: [
-    AcoesDaLinha,
-    BadgeStatus,
-    BotoesDaLinha,
-    CelulaDaColuna,
-    MatButton,
-    MatIcon,
-    MatIconButton,
-    MatTooltip,
-    RouterLink,
-    Tabela,
-    Titulo
-  ]
+  imports: [CelulaDaColuna, MatButton, MatIcon, RouterLink, Tabela, Titulo]
 })
 export class ListaDeFuncionarios {
   private readonly api = inject(FuncionariosApi);
-  private readonly acessoApi = inject(AcessoApi);
-  private readonly avisos = inject(Avisos);
-  private readonly dialogos = inject(Dialogos);
+  private readonly reenviarAcesso = criarReenvioDeAcesso('funcionarios');
   private readonly sessao = inject(Sessao);
 
-  protected readonly Cargo = Cargo;
-  protected readonly formatar = formatarData;
-  protected readonly textoCargo = (cargo: Cargo): string => NOME_DO_CARGO[cargo];
-  protected readonly ehAdmin = this.sessao.possuiPerfil(Perfil.Administrador);
-  protected readonly ehSindico = this.sessao.possuiPerfil(Perfil.Sindico);
+  private readonly ehAdmin = this.sessao.possuiPerfil(Perfil.Administrador);
 
   protected readonly funcionarios = this.api.obterTodos();
   protected readonly situacao = signal<FiltroSituacao>('ativos');
@@ -159,31 +102,45 @@ export class ListaDeFuncionarios {
     ...COLUNAS_DE_PESSOA,
     { id: 'cargo', titulo: 'Cargo', valor: ({ cargo }) => NOME_DO_CARGO[cargo] },
     ...(this.ehAdmin
-      ? [{ id: 'nomeCondominio', titulo: 'Condomínio', valor: (f: Funcionario) => f.nomeCondominio }]
+      ? [
+          {
+            id: 'nomeCondominio',
+            titulo: 'Condomínio',
+            valor: (f: Funcionario) => f.nomeCondominio,
+            noCartao: 'texto' as const
+          }
+        ]
       : []),
-    { id: 'situacao', titulo: 'Situação', valor: ({ dataDemissao }) => (dataDemissao ? 'Desligado' : 'Ativo') }
+    {
+      id: 'situacao',
+      titulo: 'Situação',
+      valor: ({ dataDemissao }) => (dataDemissao ? 'Desligado' : 'Ativo'),
+      texto: ({ dataDemissao }) => (dataDemissao ? `Desligado em ${formatarData(dataDemissao)}` : 'Ativo')
+    }
   ];
 
   protected readonly estaDesligado = (funcionario: Funcionario) => Boolean(funcionario.dataDemissao);
-  protected readonly podeEditar = (funcionario: Funcionario) => this.ehAdmin || funcionario.cargo !== Cargo.Sindico;
+  /** Um síndico não altera outro. */
+  private readonly podeEditar = (funcionario: Funcionario) => this.ehAdmin || funcionario.cargo !== Cargo.Sindico;
 
   private readonly operacoes = criarOperacoesDaLista(this.funcionarios);
 
-  protected reenviarAcesso(funcionario: Funcionario): void {
-    this.dialogos
-      .confirmar({
-        titulo: 'Reenviar acesso',
-        mensagem: `Deseja gerar uma nova senha provisória para ${funcionario.pessoa.nome}?`,
-        informacaoAdicional: 'A senha atual deixará de funcionar e as sessões abertas serão encerradas.'
-      })
-      .pipe(switchMap(() => this.acessoApi.reenviar('funcionarios', funcionario.id)))
-      .subscribe({
-        next: () => this.avisos.sucesso('Os dados de acesso foram enviados por e-mail.'),
-        error: erro => this.avisos.erro(erro)
-      });
-  }
+  protected readonly rotaDaLinha = (funcionario: Funcionario) =>
+    this.podeEditar(funcionario) ? `/funcionarios/${funcionario.id}` : null;
 
-  protected excluir(funcionario: Funcionario): void {
-    this.operacoes.excluir(`o funcionário ${funcionario.pessoa.nome}`, () => this.api.excluir(funcionario.id));
-  }
+  protected readonly opcoes = (funcionario: Funcionario): OpcaoDaLinha[] => {
+    if (!this.podeEditar(funcionario)) return [];
+
+    const { id, pessoa } = funcionario;
+    return [
+      { texto: 'Editar', icone: 'edit', rota: `/funcionarios/${id}` },
+      { texto: 'Reenviar acesso', icone: 'key', executar: () => this.reenviarAcesso(id, pessoa.nome) },
+      {
+        texto: 'Excluir',
+        icone: 'delete',
+        perigosa: true,
+        executar: () => this.operacoes.excluir(pessoa.nome, () => this.api.excluir(id))
+      }
+    ];
+  };
 }

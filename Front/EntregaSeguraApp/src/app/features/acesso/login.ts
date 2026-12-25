@@ -9,11 +9,11 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Avisos } from '@app/core/avisos/avisos';
 import { Sessao } from '@app/core/sessao/sessao';
+import { MolduraDeAcesso } from './moldura-de-acesso';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
-  styleUrl: './login.scss',
   imports: [
     FormField,
     FormRoot,
@@ -23,6 +23,7 @@ import { Sessao } from '@app/core/sessao/sessao';
     MatIconButton,
     MatInput,
     MatProgressSpinner,
+    MolduraDeAcesso,
     RouterLink
   ]
 })

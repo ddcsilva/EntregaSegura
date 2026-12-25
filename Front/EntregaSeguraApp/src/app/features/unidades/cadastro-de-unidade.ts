@@ -5,6 +5,7 @@ import { CondominiosApi, LIMITES_DO_CONDOMINIO } from '@app/features/condominios
 import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
 import { CampoNumerico } from '@app/shared/formulario/campo-numerico';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
+import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
 import { inteiroEntre, obrigatorio } from '@app/shared/validacao/regras';
 import { UnidadesApi } from './unidades-api';
 
@@ -19,17 +20,24 @@ interface FormularioDeUnidade {
   selector: 'app-cadastro-de-unidade',
   template: `
     <app-moldura-de-formulario [tela]="cadastro">
-      <h2 class="es-secao-titulo">Informações da Unidade</h2>
-
       <div class="es-campos">
         <app-campo-de-selecao rotulo="Condomínio" [opcoes]="condominios()" [campo]="formulario.condominioId" />
-        <app-campo-numerico rotulo="Bloco" [campo]="formulario.bloco" />
-        <app-campo-numerico rotulo="Andar" [campo]="formulario.andar" />
-        <app-campo-numerico rotulo="Número" [campo]="formulario.numero" />
+        <app-campo-numerico class="es-col-2" rotulo="Bloco" [campo]="formulario.bloco" />
+        <app-campo-numerico class="es-col-2" rotulo="Andar" [campo]="formulario.andar" />
+        <app-campo-numerico class="es-col-2" rotulo="Número" [campo]="formulario.numero" />
       </div>
+
+      @if (placa(); as unidade) {
+        <app-placa-da-unidade class="placa" formato="grande" [unidade]="unidade" />
+      }
     </app-moldura-de-formulario>
   `,
-  imports: [CampoDeSelecao, CampoNumerico, MolduraDeFormulario]
+  styles: `
+    .placa {
+      margin-top: 24px;
+    }
+  `,
+  imports: [CampoDeSelecao, CampoNumerico, MolduraDeFormulario, PlacaDaUnidade]
 })
 export class CadastroDeUnidade {
   readonly id = input(null, { transform: lerId });
@@ -38,7 +46,7 @@ export class CadastroDeUnidade {
     api: inject(UnidadesApi),
     id: this.id,
     rotaDaLista: '/unidades',
-    tituloDeCriacao: 'Nova Unidade',
+    tituloDeCriacao: 'Nova unidade',
     valoresIniciais: { condominioId: null, bloco: null, andar: null, numero: null } as FormularioDeUnidade,
     regras: campos => {
       obrigatorio(campos.condominioId);
@@ -59,6 +67,11 @@ export class CadastroDeUnidade {
   private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
 
   protected readonly formulario = this.cadastro.formulario;
+  /** Como a unidade vai aparecer na portaria. */
+  protected readonly placa = computed(() => {
+    const { bloco, andar, numero } = this.formulario().value();
+    return this.formulario().valid() ? `Unidade ${numero}, Bloco ${bloco}, ${andar}º andar` : null;
+  });
   protected readonly condominios = computed(() =>
     itensDe(this.consultaDeCondominios).map(({ id, nome }) => ({ valor: id, texto: nome }))
   );

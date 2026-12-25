@@ -1,24 +1,19 @@
-.moldura {
-  max-width: 920px;
-  padding: 24px;
+:host {
+  display: block;
+  max-width: 880px;
+}
+
+:host(.estreita) {
+  max-width: 560px;
 }
 
 .botoes {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--es-border);
-}
+  gap: 8px;
+  margin-top: 28px;
 
-@media (max-width: 600px) {
-  .moldura {
-    padding: 18px 16px;
-  }
-
-  .botoes button {
-    flex: 1 1 auto;
+  [type='submit'] {
+    min-width: 120px;
   }
 }

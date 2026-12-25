@@ -8,10 +8,15 @@ import { Pessoa } from './pessoa.model';
   selector: 'app-campos-de-pessoa',
   template: `
     <div class="es-campos">
-      <app-campo-de-texto rotulo="Nome" [campo]="campos().nome" />
-      <app-campo-de-texto rotulo="CPF" [mascara]="mascaraDeCpf" [campo]="campos().cpf" />
-      <app-campo-de-texto rotulo="Telefone" [mascara]="mascaraDeTelefone" [campo]="campos().telefone" />
-      <app-campo-de-texto rotulo="E-mail" tipo="email" [campo]="campos().email" />
+      <app-campo-de-texto class="es-col-8" rotulo="Nome" [campo]="campos().nome" />
+      <app-campo-de-texto class="es-col-4" rotulo="CPF" [mascara]="mascaraDeCpf" [campo]="campos().cpf" />
+      <app-campo-de-texto class="es-col-8" rotulo="E-mail" tipo="email" [campo]="campos().email" />
+      <app-campo-de-texto
+        class="es-col-4"
+        rotulo="Telefone"
+        [mascara]="mascaraDeTelefone"
+        [campo]="campos().telefone"
+      />
     </div>
   `,
   imports: [CampoDeTexto]

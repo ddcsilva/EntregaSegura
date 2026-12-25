@@ -1,19 +1,18 @@
 <app-titulo
   [titulo]="tela().titulo()"
-  [subtitulo]="subtitulo()"
   [voltarPara]="mostrarVoltar() ? tela().rotaDeVolta : null"
   [voltarParams]="parametrosDeVolta()"
 >
-  <ng-content select="[acoes]" acoes />
+  <ng-content select="[acoes]" ngProjectAs="[acoes]" />
 </app-titulo>
 
-<section class="es-card moldura">
+<section class="es-card es-painel">
   <form [formRoot]="tela().formulario">
     <ng-content />
 
     @if (!tela().somenteLeitura()) {
       <div class="botoes">
-        <button matButton="outlined" type="button" (click)="tela().limpar()">Limpar</button>
+        <button matButton type="button" (click)="tela().limpar()">Limpar</button>
         <button matButton="filled" type="submit" [disabled]="tela().formulario().submitting()">
           @if (tela().formulario().submitting()) {
             <mat-spinner matButtonIcon diameter="18" aria-label="Salvando" />

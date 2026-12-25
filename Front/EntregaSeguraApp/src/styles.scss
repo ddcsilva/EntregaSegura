@@ -26,7 +26,6 @@ p {
 }
 
 h2 {
-  font-size: 1.125rem;
+  font-size: var(--es-texto-lg);
   font-weight: 600;
-  letter-spacing: -0.015em;
 }

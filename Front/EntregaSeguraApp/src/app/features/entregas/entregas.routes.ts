@@ -9,7 +9,7 @@ const rotas: Routes = [
   { path: '', title: 'Entregas', component: ListaDeEntregas },
   {
     path: 'novo',
-    title: 'Nova Entrega',
+    title: 'Nova entrega',
     component: CadastroDeEntrega,
     canDeactivate: [alteracoesNaoSalvasGuard],
     data: { perfis: [Perfil.Sindico, Perfil.Funcionario] }

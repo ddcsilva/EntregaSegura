@@ -29,9 +29,33 @@ export class Tela {
     return this.page.getByRole('row').filter({ hasText: texto });
   }
 
-  /** Botão ou link de uma linha da lista, como "Editar" ou "Excluir". */
+  /** Botão ou link à vista em uma linha da lista, como "Notificar morador". */
   public acao(linha: string, nome: string): Locator {
-    return this.linhas(linha).getByLabel(nome, { exact: true });
+    const opcoes = { name: nome, exact: true };
+    return this.linhas(linha).getByRole('button', opcoes).or(this.linhas(linha).getByRole('link', opcoes));
+  }
+
+  /** Abre o "Mais ações" de uma linha e devolve o menu, para conferir o que ele oferece. */
+  public async abrirMaisAcoes(linha: string | Locator): Promise<Locator> {
+    await (typeof linha === 'string' ? this.linhas(linha) : linha).getByLabel('Mais ações').click();
+    const menu = this.page.getByRole('menu');
+    await expect(menu).toBeVisible();
+    return menu;
+  }
+
+  /** Escolhe uma opção do "Mais ações" de uma linha, como "Editar" ou "Excluir". */
+  public async escolherAcao(linha: string | Locator, nome: string): Promise<void> {
+    await (await this.abrirMaisAcoes(linha)).getByRole('menuitem', { name: nome, exact: true }).click();
+  }
+
+  /** O botão com o nome da pessoa, que abre perfil, senha, tema e sair. */
+  public get conta(): Locator {
+    return this.page.getByRole('button', { name: /^Conta de / });
+  }
+
+  public async escolherNaConta(nome: string): Promise<void> {
+    await this.conta.click();
+    await this.page.getByRole('menuitem', { name: nome, exact: true }).click();
   }
 
   public async ir(caminho: string): Promise<void> {
@@ -57,7 +81,7 @@ export class Tela {
   }
 
   public async sair(): Promise<void> {
-    await this.botao('Sair').click();
+    await this.escolherNaConta('Sair');
     await this.deveEstarEm('/login');
   }
 
@@ -85,15 +109,16 @@ export class Tela {
   }
 
   /** Salva um condomínio novo. A pergunta sobre as unidades abre por cima do aviso, que por isso não é fechado. */
-  public async salvarCondominioNovo(resposta: 'Confirmar' | 'Cancelar'): Promise<void> {
+  public async salvarCondominioNovo(resposta: 'Criar unidades' | 'Cancelar'): Promise<void> {
     await this.botao('Salvar').click();
     await expect(this.aviso('Registro salvo com sucesso!')).toBeVisible();
     await this.page.getByRole('dialog').getByRole('button', { name: resposta }).click();
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
   }
 
-  public async confirmar(): Promise<void> {
-    await this.page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click();
+  /** Responde a uma pergunta. O botão diz o que vai acontecer, como "Excluir". */
+  public async confirmar(botao: string): Promise<void> {
+    await this.page.getByRole('dialog').getByRole('button', { name: botao, exact: true }).click();
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
   }
 
@@ -116,7 +141,7 @@ export class Tela {
   public async abrirEdicao(lista: string, linha: string): Promise<void> {
     await this.ir(lista);
     await this.pesquisar(linha);
-    await this.acao(linha, 'Editar').click();
+    await this.escolherAcao(linha, 'Editar');
     await expect(this.page.getByText('Edição: ')).toBeVisible();
     await this.aguardarCarregamento();
   }
@@ -124,8 +149,8 @@ export class Tela {
   public async excluir(lista: string, linha: string): Promise<void> {
     await this.ir(lista);
     await this.pesquisar(linha);
-    await this.acao(linha, 'Excluir').click();
-    await this.confirmar();
+    await this.escolherAcao(linha, 'Excluir');
+    await this.confirmar('Excluir');
   }
 
   public async deveExcluir(lista: string, linha: string): Promise<void> {

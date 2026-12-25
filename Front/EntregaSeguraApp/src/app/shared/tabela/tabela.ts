@@ -9,7 +9,6 @@ import {
   input,
   linkedSignal,
   OnInit,
-  output,
   ResourceRef,
   signal,
   TemplateRef
@@ -17,27 +16,31 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EsqueletoLista } from '@app/shared/esqueleto/esqueleto-lista';
 import { EstadoVazio } from '@app/shared/estado-vazio/estado-vazio';
 import { AcoesDaLinha } from './acoes-da-linha';
 import { CelulaDaColuna } from './celula-da-coluna';
 import { Coluna, textoDaColuna } from './coluna';
 import { EstadoDaLista } from './estado-da-lista';
+import { OpcaoDaLinha } from './opcao-da-linha';
 import { criarPaginadorEmPortugues } from './paginador-em-portugues';
 import { comparar, corresponde } from './pesquisa';
 
 const TAMANHOS_DE_PAGINA = [10, 25, 50];
 
-/** Lista responsiva (tabela no desktop, cards no mobile) com pesquisa, ordenação e paginação na URL. */
+const CELULAR = '(max-width: 720px)';
+const TELA_MEDIA = '(max-width: 1240px)';
+
+/** Lista com pesquisa, ordenação e paginação guardadas no endereço. Em telas pequenas, cada linha vira um cartão. */
 @Component({
   selector: 'app-tabela',
   templateUrl: './tabela.html',
-  styleUrl: './tabela.scss',
+  styleUrls: ['./tabela.scss', './cartoes.scss'],
   providers: [{ provide: MatPaginatorIntl, useFactory: criarPaginadorEmPortugues }],
   imports: [
     EsqueletoLista,
@@ -45,6 +48,7 @@ const TAMANHOS_DE_PAGINA = [10, 25, 50];
     MatButton,
     MatIcon,
     MatIconButton,
+    MatMenuModule,
     MatPaginator,
     MatSort,
     MatSortHeader,
@@ -59,28 +63,32 @@ export class Tabela<T extends { id: number }> implements OnInit {
   /** Restrição que se soma à pesquisa, como a escolha de um condomínio ou status. */
   readonly filtro = input<((item: T) => boolean) | null>(null);
   readonly linhaInativa = input<((item: T) => boolean) | null>(null);
+  /** Página do registro. O nome vira um link, e clicar em qualquer ponto da linha também a abre. */
+  readonly rotaDaLinha = input<((item: T) => string | null) | null>(null);
+  /** O que fica no menu "Mais ações". Sem opções, o menu não aparece. */
+  readonly opcoesDaLinha = input<((item: T) => OpcaoDaLinha[]) | null>(null);
   readonly vazioTitulo = input('Nenhum registro encontrado.');
   readonly vazioDescricao = input('');
+  /** Listas com botões na linha precisam de mais espaço e viram cartões também em telas médias. */
+  readonly tabelaLarga = input(false);
   readonly vazioIcone = input('inbox');
-  readonly vazioRota = input<string | null>(null);
-  readonly vazioTextoAcao = input('');
-  readonly placeholderPesquisa = input('Pesquisar');
-  readonly cliqueNaLinha = input(false);
-  readonly abrirLinha = output<T>();
 
   protected readonly acoes = contentChild(AcoesDaLinha<T>);
   private readonly celulas = contentChildren(CelulaDaColuna<T>);
 
   private readonly rota = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly estado = inject(EstadoDaLista);
   private readonly parametros = this.rota.snapshot.queryParamMap;
 
-  protected readonly ehMobile = toSignal(
-    inject(BreakpointObserver)
-      .observe('(max-width: 720px)')
-      .pipe(map(({ matches }) => matches)),
-    { requireSync: true }
-  );
+  private readonly larguras = toSignal(inject(BreakpointObserver).observe([CELULAR, TELA_MEDIA]), {
+    requireSync: true
+  });
+  /** Linhas viram cartões, porque a tabela não caberia sem espremer o texto ou esconder os botões. */
+  protected readonly emCartoes = computed(() => {
+    const { breakpoints } = this.larguras();
+    return breakpoints[CELULAR] || (this.tabelaLarga() && breakpoints[TELA_MEDIA]);
+  });
 
   protected readonly pesquisa = signal(this.parametros.get('pesquisa') ?? '');
   protected readonly ordem = signal<Sort>(lerOrdem(this.parametros.get('ordem')));
@@ -93,20 +101,19 @@ export class Tabela<T extends { id: number }> implements OnInit {
 
   protected readonly idsDasColunas = computed(() => [
     ...this.colunas().map(coluna => coluna.id),
-    ...(this.acoes() ? ['acoes'] : [])
+    ...(this.acoes() || this.opcoesDaLinha() ? ['acoes'] : [])
   ]);
 
-  protected readonly colunaDestaque = computed(
-    () => this.colunas().find(coluna => coluna.destaqueNoCard) ?? this.colunas()[0]
+  protected readonly colunaDoTitulo = computed(
+    () => this.colunas().find(coluna => coluna.noCartao === 'titulo') ?? this.colunas()[0]
+  );
+  protected readonly colunaDoInicio = computed(() => this.colunas().find(coluna => coluna.noCartao === 'inicio'));
+  protected readonly colunasDoCorpo = computed(() =>
+    this.colunas().filter(coluna => !coluna.noCartao || coluna.noCartao === 'texto')
   );
 
-  protected readonly colunasDoCard = computed(() => {
-    const destaque = this.colunaDestaque()?.id;
-    return this.colunas().filter(coluna => coluna.id !== destaque && !coluna.ocultarNoCard);
-  });
-
   private readonly mapaDeTemplates = computed(() => {
-    const mapa = new Map<string, TemplateRef<{ $implicit: T }>>();
+    const mapa = new Map<string, TemplateRef<{ $implicit: T; cartao: boolean }>>();
     for (const celula of this.celulas()) mapa.set(celula.appCelulaDaColuna(), celula.template);
     return mapa;
   });
@@ -149,12 +156,8 @@ export class Tabela<T extends { id: number }> implements OnInit {
     this.estado.iniciar(this.rota);
   }
 
-  protected templateDaColuna(id: string): TemplateRef<{ $implicit: T }> | null {
+  protected templateDaColuna(id: string): TemplateRef<{ $implicit: T; cartao: boolean }> | null {
     return this.mapaDeTemplates().get(id) ?? null;
-  }
-
-  protected estaInativa(item: T): boolean {
-    return this.linhaInativa()?.(item) ?? false;
   }
 
   protected pesquisar(texto: string): void {
@@ -178,8 +181,18 @@ export class Tabela<T extends { id: number }> implements OnInit {
     });
   }
 
-  protected aoClicarNaLinha(item: T): void {
-    if (this.cliqueNaLinha()) this.abrirLinha.emit(item);
+  protected abrir(item: T, evento: MouseEvent): void {
+    const rota = this.rotaDaLinha()?.(item);
+    const emOutroControle = (evento.target as HTMLElement).closest('a, button') !== null;
+    // Quem está copiando um CNPJ não quer sair da página
+    const selecionando = Boolean(getSelection()?.toString());
+
+    if (rota && !emOutroControle && !selecionando) this.router.navigateByUrl(rota);
+  }
+
+  protected escolher({ rota, executar }: OpcaoDaLinha): void {
+    if (rota) this.router.navigateByUrl(rota);
+    executar?.();
   }
 }
 

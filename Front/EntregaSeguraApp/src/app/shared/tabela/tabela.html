@@ -1,39 +1,83 @@
 <div class="barra">
-  <div class="filtros">
-    <ng-content select="[filtros]" />
-  </div>
+  <ng-content select="[filtros]" />
 
-  <div class="barra__direita">
-    <div class="busca">
-      <mat-icon class="busca__icone" aria-hidden="true">search</mat-icon>
-      <input
-        #campo
-        type="search"
-        class="busca__campo"
-        [placeholder]="placeholderPesquisa()"
-        aria-label="Pesquisar"
-        [value]="pesquisa()"
-        (input)="pesquisar(campo.value)"
-      />
-      @if (pesquisa()) {
-        <button
-          matIconButton
-          type="button"
-          class="busca__limpar"
-          aria-label="Limpar pesquisa"
-          (click)="pesquisar(''); campo.focus()"
-        >
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </div>
-    <ng-content />
+  <div class="busca">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <input
+      #campo
+      type="search"
+      placeholder="Pesquisar"
+      aria-label="Pesquisar"
+      [value]="pesquisa()"
+      (input)="pesquisar(campo.value)"
+    />
+    @if (pesquisa()) {
+      <button matIconButton type="button" aria-label="Limpar pesquisa" (click)="pesquisar(''); campo.focus()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
   </div>
 </div>
 
+<!-- Conteúdo de uma coluna. A que identifica o registro leva à página dele. -->
+<ng-template #celula let-coluna="coluna" let-item="item">
+  @if (coluna.id === colunaDoTitulo().id && rotaDaLinha()?.(item); as rota) {
+    <a class="abrir" [routerLink]="rota">
+      <ng-container
+        [ngTemplateOutlet]="conteudo"
+        [ngTemplateOutletContext]="{ template: templateDaColuna(coluna.id), coluna, item }"
+      />
+    </a>
+  } @else {
+    <ng-container
+      [ngTemplateOutlet]="conteudo"
+      [ngTemplateOutletContext]="{ template: templateDaColuna(coluna.id), coluna, item }"
+    />
+  }
+</ng-template>
+
+<ng-template #conteudo let-template="template" let-coluna="coluna" let-item="item">
+  @if (template) {
+    <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item, cartao: emCartoes() }" />
+  } @else {
+    {{ texto(coluna, item) }}
+  }
+</ng-template>
+
+<ng-template #acoesDaLinha let-item>
+  @if (acoes(); as acoes) {
+    <ng-container [ngTemplateOutlet]="acoes.template" [ngTemplateOutletContext]="{ $implicit: item }" />
+  }
+</ng-template>
+
+<ng-template #maisAcoes let-item>
+  @if (opcoesDaLinha()?.(item)?.length) {
+    <button
+      matIconButton
+      type="button"
+      aria-label="Mais ações"
+      [matMenuTriggerFor]="menu"
+      [matMenuTriggerData]="{ item }"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+  }
+</ng-template>
+
+<mat-menu #menu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-item="item">
+    @for (opcao of opcoesDaLinha()?.(item); track opcao.texto) {
+      <button mat-menu-item type="button" [class.item-perigoso]="opcao.perigosa" (click)="escolher(opcao)">
+        <mat-icon>{{ opcao.icone }}</mat-icon>
+        {{ opcao.texto }}
+      </button>
+    }
+  </ng-template>
+</mat-menu>
+
 <div class="es-card moldura">
   @if (dados().error()) {
-    <div class="falha" role="alert">
+    <div role="alert">
       <app-estado-vazio
         icone="cloud_off"
         titulo="Não foi possível carregar a lista."
@@ -43,63 +87,44 @@
       </app-estado-vazio>
     </div>
   } @else if (carregando()) {
-    <app-esqueleto-lista [linhas]="5" />
+    <app-esqueleto-lista />
   } @else if (visiveis().length === 0) {
-    <app-estado-vazio
-      [icone]="filtrando() ? 'search_off' : vazioIcone()"
-      [titulo]="filtrando() ? 'Nenhum registro encontrado.' : vazioTitulo()"
-      [descricao]="filtrando() ? 'Tente ajustar os filtros ou o termo pesquisado.' : vazioDescricao()"
-    >
-      @if (!filtrando() && vazioRota() && vazioTextoAcao()) {
-        <a matButton="filled" [routerLink]="vazioRota()">{{ vazioTextoAcao() }}</a>
-      }
-    </app-estado-vazio>
-  } @else if (ehMobile()) {
-    <ul class="cards" aria-label="Registros">
+    @if (filtrando()) {
+      <app-estado-vazio
+        icone="search_off"
+        titulo="Nenhum registro encontrado."
+        descricao="Mude os filtros ou o termo pesquisado."
+      />
+    } @else {
+      <app-estado-vazio [icone]="vazioIcone()" [titulo]="vazioTitulo()" [descricao]="vazioDescricao()" />
+    }
+  } @else if (emCartoes()) {
+    <ul class="cartoes" aria-label="Registros">
       @for (item of visiveis(); track item.id) {
-        <li class="card" [class.inativa]="estaInativa(item)">
-          @if (colunaDestaque(); as destaque) {
-            <div class="card__topo">
-              @if (templateDaColuna(destaque.id); as tmpl) {
-                <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
-              } @else {
-                <strong>{{ texto(destaque, item) }}</strong>
+        <li class="cartao" [class.inativa]="linhaInativa()?.(item)">
+          @if (colunaDoInicio(); as coluna) {
+            <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna, item }" />
+          }
+          <div class="cartao__corpo">
+            <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna: colunaDoTitulo(), item }" />
+            <dl>
+              @for (coluna of colunasDoCorpo(); track coluna.id) {
+                <div>
+                  <dt [class.cdk-visually-hidden]="coluna.noCartao === 'texto'">{{ coluna.titulo }}</dt>
+                  <dd>
+                    <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna, item }" />
+                  </dd>
+                </div>
               }
+            </dl>
+            <div class="cartao__acao">
+              <ng-container [ngTemplateOutlet]="acoesDaLinha" [ngTemplateOutletContext]="{ $implicit: item }" />
             </div>
-          }
-
-          <dl class="card__dados">
-            @for (coluna of colunasDoCard(); track coluna.id) {
-              <div class="card__par">
-                <dt>{{ coluna.titulo }}</dt>
-                <dd>
-                  @if (templateDaColuna(coluna.id); as tmpl) {
-                    <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
-                  } @else {
-                    {{ texto(coluna, item) }}
-                  }
-                </dd>
-              </div>
-            }
-          </dl>
-
-          @if (acoes(); as acoes) {
-            <div class="card__acoes">
-              <ng-container [ngTemplateOutlet]="acoes.template" [ngTemplateOutletContext]="{ $implicit: item }" />
-            </div>
-          }
+          </div>
+          <ng-container [ngTemplateOutlet]="maisAcoes" [ngTemplateOutletContext]="{ $implicit: item }" />
         </li>
       }
     </ul>
-
-    <mat-paginator
-      showFirstLastButtons
-      [length]="encontrados().length"
-      [pageIndex]="pagina()"
-      [pageSize]="tamanho()"
-      [pageSizeOptions]="tamanhos"
-      (page)="paginar($event)"
-    />
   } @else {
     <div class="rolagem">
       <table
@@ -113,15 +138,9 @@
       >
         @for (coluna of colunas(); track coluna.id) {
           <ng-container [matColumnDef]="coluna.id">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-              {{ coluna.titulo }}
-            </th>
-            <td mat-cell *matCellDef="let item">
-              @if (templateDaColuna(coluna.id); as tmpl) {
-                <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
-              } @else {
-                {{ texto(coluna, item) }}
-              }
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ coluna.titulo }}</th>
+            <td mat-cell *matCellDef="let item" [class.sem-quebra]="coluna.semQuebra">
+              <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna, item }" />
             </td>
           </ng-container>
         }
@@ -130,27 +149,26 @@
           <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Ações</span></th>
           <td mat-cell *matCellDef="let item">
             <div class="acoes">
-              @if (acoes(); as acoes) {
-                <ng-container [ngTemplateOutlet]="acoes.template" [ngTemplateOutletContext]="{ $implicit: item }" />
-              }
+              <ng-container [ngTemplateOutlet]="acoesDaLinha" [ngTemplateOutletContext]="{ $implicit: item }" />
+              <ng-container [ngTemplateOutlet]="maisAcoes" [ngTemplateOutletContext]="{ $implicit: item }" />
             </div>
           </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="idsDasColunas(); sticky: true"></tr>
+        <tr mat-header-row *matHeaderRowDef="idsDasColunas()"></tr>
         <tr
           mat-row
           *matRowDef="let item; columns: idsDasColunas()"
-          class="linha"
-          [class.inativa]="estaInativa(item)"
-          [class.clicavel]="cliqueNaLinha()"
-          (click)="aoClicarNaLinha(item)"
+          [class.clicavel]="rotaDaLinha()?.(item)"
+          [class.inativa]="linhaInativa()?.(item)"
+          (click)="abrir(item, $event)"
         ></tr>
       </table>
     </div>
+  }
 
+  @if (encontrados().length > tamanhos[0]) {
     <mat-paginator
-      showFirstLastButtons
       [length]="encontrados().length"
       [pageIndex]="pagina()"
       [pageSize]="tamanho()"

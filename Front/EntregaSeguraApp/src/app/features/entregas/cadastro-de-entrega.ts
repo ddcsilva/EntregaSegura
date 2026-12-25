@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { FormField, maxLength } from '@angular/forms/signals';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -13,6 +12,7 @@ import { CampoDeData } from '@app/shared/formulario/campo-de-data';
 import { CampoDeTexto } from '@app/shared/formulario/campo-de-texto';
 import { CampoFixo } from '@app/shared/formulario/campo-fixo';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
+import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
 import { naoFutura, obrigatorio, textoObrigatorio } from '@app/shared/validacao/regras';
 import { EntregasApi } from './entregas-api';
 import { StatusDaEntrega } from './status-da-entrega';
@@ -29,68 +29,66 @@ interface FormularioDeEntrega {
 @Component({
   selector: 'app-cadastro-de-entrega',
   template: `
-    <app-moldura-de-formulario
-      [tela]="cadastro"
-      [subtitulo]="cadastro.novo() ? 'Registre o pacote recebido e avise o morador em uma única etapa.' : ''"
-    >
-      <div class="es-secao">
-        <h2 class="es-secao-titulo">Informações da Entrega</h2>
-        <div class="es-campos">
-          <app-campo-autocomplete
-            rotulo="Transportadora"
-            placeholder="Buscar transportadora…"
-            [opcoes]="transportadoras()"
-            [campo]="formulario.transportadoraId"
-          />
+    <app-moldura-de-formulario [tela]="cadastro">
+      <div class="es-campos">
+        <div>
           <app-campo-autocomplete
             rotulo="Morador"
             placeholder="Buscar por nome ou unidade…"
             [opcoes]="moradores()"
             [campo]="formulario.moradorId"
           />
-          <app-campo-de-texto rotulo="Descrição" [campo]="formulario.descricao" />
-          <app-campo-de-data rotulo="Data de Recebimento" [campo]="formulario.dataRecebimento" />
-          <div class="es-campo-largo">
-            <app-campo-de-texto
-              rotulo="Observações (opcional)"
-              multiline
-              [linhas]="2"
-              dica="Ex.: caixa amassada, perecível, entregue com aviso de recebimento."
-              [campo]="formulario.observacoes"
-            />
-          </div>
+          @if (unidade(); as unidade) {
+            <app-placa-da-unidade class="placa" [unidade]="unidade" />
+          }
         </div>
-
-        @if (cadastro.novo()) {
-          <div class="notificar-opcao">
-            <mat-checkbox [formField]="formulario.notificarAoCriar">
-              Notificar morador por e-mail ao salvar (envia o código de retirada)
-            </mat-checkbox>
-          </div>
-        }
+        <app-campo-autocomplete
+          rotulo="Transportadora"
+          placeholder="Buscar transportadora…"
+          [opcoes]="transportadoras()"
+          [campo]="formulario.transportadoraId"
+        />
+        <app-campo-de-texto class="es-col-8" rotulo="Descrição" [campo]="formulario.descricao" />
+        <app-campo-de-data class="es-col-4" rotulo="Data de recebimento" [campo]="formulario.dataRecebimento" />
+        <app-campo-de-texto
+          class="es-col-12"
+          rotulo="Observações (opcional)"
+          multiline
+          [linhas]="2"
+          dica="Por exemplo: caixa amassada, perecível."
+          [campo]="formulario.observacoes"
+        />
       </div>
 
+      @if (cadastro.novo()) {
+        <mat-checkbox class="avisar" [formField]="formulario.notificarAoCriar">
+          Notificar morador por e-mail ao salvar, com o código de retirada
+        </mat-checkbox>
+      }
+
       @if (cadastro.registro(); as entrega) {
-        <div class="es-secao">
-          <h2 class="es-secao-titulo">Rastreamento</h2>
-          <div class="es-campos">
-            <app-campo-fixo rotulo="Status" icone="done" [valor]="entrega.status" />
-            <app-campo-fixo rotulo="Recebida por" icone="badge" [valor]="entrega.nomeFuncionario" />
-            @if (entrega.dataRetirada | date: 'dd/MM/yyyy HH:mm'; as dataRetirada) {
-              <app-campo-fixo rotulo="Data de Retirada" icone="event_available" [valor]="dataRetirada" />
-            }
-          </div>
+        <div class="registro">
+          <dl class="es-dados">
+            <div appCampoFixo rotulo="Status" [valor]="entrega.status"></div>
+            <div appCampoFixo rotulo="Recebida por" [valor]="entrega.nomeFuncionario"></div>
+          </dl>
         </div>
       }
     </app-moldura-de-formulario>
   `,
   styles: `
-    .notificar-opcao {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: var(--es-radius-md);
-      background: var(--es-bg-surface-subtle);
-      border: 1px solid var(--es-border);
+    .placa {
+      margin-top: 10px;
+    }
+
+    .avisar {
+      margin: 12px 0 0 -8px;
+    }
+
+    .registro {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--es-border);
     }
   `,
   imports: [
@@ -98,10 +96,10 @@ interface FormularioDeEntrega {
     CampoDeData,
     CampoDeTexto,
     CampoFixo,
-    DatePipe,
     FormField,
     MatCheckbox,
-    MolduraDeFormulario
+    MolduraDeFormulario,
+    PlacaDaUnidade
   ]
 })
 export class CadastroDeEntrega {
@@ -113,7 +111,7 @@ export class CadastroDeEntrega {
     api: inject(EntregasApi),
     id: this.id,
     rotaDaLista: '/entregas',
-    tituloDeCriacao: 'Nova Entrega',
+    tituloDeCriacao: 'Nova entrega',
     valoresIniciais: {
       transportadoraId: null,
       moradorId: null,
@@ -165,6 +163,10 @@ export class CadastroDeEntrega {
       texto: nome,
       subtitulo: descricaoUnidade
     }))
+  );
+  /** Confere na hora se a encomenda vai para a porta certa. */
+  protected readonly unidade = computed(
+    () => this.moradores().find(({ valor }) => valor === this.formulario.moradorId().value())?.subtitulo
   );
   protected readonly transportadoras = computed(() =>
     itensDe(this.consultaDeTransportadoras).map(({ id, nome }) => ({ valor: id, texto: nome }))

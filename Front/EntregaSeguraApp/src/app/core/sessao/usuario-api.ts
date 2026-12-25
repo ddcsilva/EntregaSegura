@@ -1,5 +1,5 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
+import { inject, linkedSignal, Service } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { URL_API } from '@app/core/api/url-api';
 import { Sessao } from './sessao';
@@ -12,8 +12,11 @@ export class UsuarioApi {
   private readonly http = inject(HttpClient);
   private readonly sessao = inject(Sessao);
 
-  /** Caminho da foto atualizado na sessão atual, compartilhado entre menu lateral e perfil. */
-  private readonly fotoSobrescrita = signal<string | null | undefined>(undefined);
+  /** Foto trocada nesta sessão, para o menu e o perfil mostrarem na hora. Não passa para a próxima pessoa a entrar. */
+  private readonly fotoSobrescrita = linkedSignal<string | undefined, string | null | undefined>({
+    source: () => this.sessao.usuario()?.email,
+    computation: () => undefined
+  });
 
   public readonly fotoAtual = this.fotoSobrescrita.asReadonly();
 
@@ -47,9 +50,5 @@ export class UsuarioApi {
 
   public removerFoto(): Observable<void> {
     return this.http.delete<void>(`${URL}/foto`).pipe(tap(() => this.fotoSobrescrita.set(null)));
-  }
-
-  public limparEstadoLocal(): void {
-    this.fotoSobrescrita.set(undefined);
   }
 }

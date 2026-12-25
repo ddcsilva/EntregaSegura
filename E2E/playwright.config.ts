@@ -9,7 +9,7 @@ export default defineConfig({
   outputDir: './resultado/falhas',
   // Todos usam o mesmo banco, então cada teste cria os próprios registros e não altera os dos outros
   fullyParallel: true,
-  workers: 4,
+  workers: 6,
   // Folga para máquinas ocupadas: só faz diferença quando algo falha
   timeout: 150_000,
   expect: { timeout: 30_000 },

@@ -47,24 +47,28 @@ describe('Entregas', () => {
     const tela = await abrirLista(Perfil.Morador, [ENTREGA]);
 
     expect(tela.linhas().length).toBe(1);
-    expect(tela.elemento.querySelectorAll('[aria-label="Ver detalhes"]').length).toBe(1);
-    expect(tela.elemento.querySelectorAll('[aria-label="Editar"], [aria-label="Excluir"]').length).toBe(0);
-    expect(tela.texto).not.toContain('Nova Entrega');
+    const acoes = tela.elemento.querySelectorAll('td:last-child a, td:last-child button');
+    expect(Array.from(acoes, acao => acao.textContent?.trim())).toEqual(['Ver detalhes']);
+    expect(tela.texto).not.toContain('Nova entrega');
   });
 
-  it('a exclusão só aparece enquanto o morador não foi notificado', async () => {
-    const tela = await abrirLista(Perfil.Funcionario, [ENTREGA, { ...ENTREGA, id: 8, status: 'Notificada' }]);
+  it.each([
+    ['Recebida', ['Confirmar retirada', 'Editar', 'Excluir']],
+    ['Notificada', ['Reenviar aviso', 'Editar']]
+  ])('a exclusão só aparece enquanto o morador não foi notificado: %s', async (status, opcoes) => {
+    const tela = await abrirLista(Perfil.Funcionario, [{ ...ENTREGA, status }]);
 
-    expect(tela.elemento.querySelectorAll('[aria-label="Excluir"]').length).toBe(1);
-    expect(tela.texto).toContain('Nova Entrega');
+    expect(await tela.abrirMaisAcoes()).toEqual(opcoes);
+    expect(tela.texto).toContain('Nova entrega');
   });
 
   it('a exclusão começa com o foco em "Cancelar" e recarrega a lista', async () => {
     const tela = await abrirLista(Perfil.Funcionario, [ENTREGA]);
-    await tela.clicar('Excluir');
+    await tela.abrirMaisAcoes();
+    await tela.clicar('Excluir', tela.sobreposicao);
     expect(document.activeElement?.textContent?.trim()).toBe('Cancelar');
 
-    await tela.clicar('Confirmar', tela.sobreposicao);
+    await tela.clicar('Excluir', tela.sobreposicao.querySelector<HTMLElement>('[role=dialog]')!);
     await tela.responder('entregas/7', {}, 200, 'DELETE');
     await tela.responder('entregas', []);
     expect(tela.texto).toContain('Nenhuma entrega por aqui');
@@ -72,7 +76,7 @@ describe('Entregas', () => {
 
   it('grava a data como veio, sem deslocar o dia', async () => {
     const tela = await abrirEdicao(ENTREGA);
-    expect(tela.campo('Data de Recebimento').value).toBe('05/08/2026');
+    expect(tela.campo('Data de recebimento').value).toBe('05/08/2026');
     await tela.clicar('Salvar');
 
     expect(tela.api.expectOne({ method: 'PUT' }).request.body).toEqual({
@@ -88,7 +92,7 @@ describe('Entregas', () => {
 
   it('uma data digitada errada diz qual é o formato, e não que o campo é obrigatório', async () => {
     const tela = await abrirEdicao(ENTREGA);
-    await tela.preencher({ 'Data de Recebimento': '31/02/2026' });
+    await tela.preencher({ 'Data de recebimento': '31/02/2026' });
 
     expect(tela.texto).toContain('Informe uma data válida, no formato dd/mm/aaaa.');
     expect(tela.texto).not.toContain('Este campo é obrigatório.');

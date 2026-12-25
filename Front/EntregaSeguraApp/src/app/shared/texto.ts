@@ -6,3 +6,8 @@ export function normalizarTexto(valor: unknown): string {
     .toLowerCase()
     .trim();
 }
+
+/** Quantidade com a palavra no singular ou no plural, como "1 unidade" e "12 unidades". */
+export function contar(quantidade: number, singular: string, plural: string): string {
+  return `${quantidade} ${quantidade === 1 ? singular : plural}`;
+}

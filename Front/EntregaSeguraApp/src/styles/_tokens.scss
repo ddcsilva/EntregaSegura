@@ -1,132 +1,80 @@
-// Tokens semânticos do EntregaSegura (Light e Dark Mode).
-// Todos os pares de texto/fundo respeitam contraste mínimo WCAG 2.2 AA (4.5:1).
+// Cores, texto e medidas do EntregaSegura, no claro e no escuro.
+// Todos os pares de texto e fundo respeitam o contraste mínimo da WCAG 2.2 AA (4,5:1).
 
 html {
-  --es-bg-canvas: #f4f6f9;
+  --es-bg-canvas: #f3f5f8;
   --es-bg-surface: #ffffff;
-  --es-bg-surface-subtle: #f8fafc;
-  --es-bg-surface-hover: #f1f5f9;
-  --es-bg-sidebar: #0f1e36;
-  --es-sidebar-text: #e2e8f0;
-  --es-sidebar-muted: #94a3b8;
-  --es-sidebar-hover: rgb(255 255 255 / 8%);
-  --es-sidebar-active-bg: rgb(56 189 248 / 15%);
-  --es-sidebar-active-text: #ffffff;
-  --es-sidebar-accent: #38bdf8;
-  --es-sidebar-border: rgb(255 255 255 / 10%);
+  --es-bg-surface-subtle: #f6f8fb;
+  --es-bg-surface-hover: #eef2f7;
 
-  --es-border: #e2e8f0;
-  --es-border-strong: #cbd5e1;
+  --es-border: #dfe5ec;
+  --es-border-strong: #c3cddb;
 
-  --es-text: #0f172a;
-  --es-text-muted: #475569;
-  --es-text-subtle: #64748b;
+  --es-text: #0f1e36;
+  --es-text-muted: #4a5a70;
 
   --es-primary: #0b4f9c;
-  --es-primary-hover: #083d7a;
-  --es-primary-soft: #e0eefc;
-  --es-on-primary: #ffffff;
-  --es-danger: #b91c1c;
-  --es-danger-soft: #fee2e2;
-  --es-success: #15803d;
-  --es-success-soft: #dcfce7;
+  --es-primary-soft: #e3edf9;
+  --es-danger: #b3261e;
+  --es-success: #17703a;
 
-  // Estados semânticos de dados (ícone + rótulo + cor)
-  --es-status-recebida-bg: #fef3c7;
-  --es-status-recebida-fg: #92400e;
-  --es-status-recebida-border: rgb(217 119 6 / 32%);
+  // Só o atraso usa cor de fundo: é o que precisa saltar aos olhos
+  --es-atraso-bg: #ffe2a8;
+  --es-atraso-fg: #5f3800;
 
-  --es-status-notificada-bg: #e0f2fe;
-  --es-status-notificada-fg: #075985;
-  --es-status-notificada-border: rgb(2 132 199 / 32%);
+  // Placa da porta: esmalte azul com número branco
+  --es-placa-bg: #0b4f9c;
+  --es-placa-fg: #ffffff;
 
-  --es-status-retirada-bg: #dcfce7;
-  --es-status-retirada-fg: #166534;
-  --es-status-retirada-border: rgb(22 163 74 / 32%);
+  // Papelão das caixas, usado apenas no tíquete do morador
+  --es-papelao: #e3c08f;
+  --es-papelao-escuro: #b7793f;
+  --es-papelao-texto: #33200a;
 
-  --es-status-alerta-bg: #fee2e2;
-  --es-status-alerta-fg: #991b1b;
-  --es-status-alerta-border: rgb(220 38 38 / 32%);
+  // O menu é marinho nos dois temas
+  --es-menu-bg: #0f1e36;
+  --es-menu-texto: #d5deeb;
+  --es-menu-apagado: #9fb0c7;
+  --es-menu-hover: rgb(255 255 255 / 7%);
+  --es-menu-ativo: rgb(255 255 255 / 14%);
+  --es-menu-borda: rgb(255 255 255 / 12%);
 
-  --es-status-neutro-bg: #f1f5f9;
-  --es-status-neutro-fg: #334155;
-  --es-status-neutro-border: #cbd5e1;
+  --es-texto-xs: 0.75rem;
+  --es-texto-sm: 0.8125rem;
+  --es-texto-md: 0.875rem;
+  --es-texto-lg: 1rem;
+  --es-texto-xl: 1.25rem;
+  --es-texto-2xl: 1.75rem;
 
-  --es-status-info-bg: #eff6ff;
-  --es-status-info-fg: #1d4ed8;
-  --es-status-info-border: rgb(37 99 235 / 26%);
+  --es-raio-placa: 6px;
+  --es-raio-controle: 8px;
+  --es-raio-painel: 12px;
 
-  --es-skeleton-base: #e2e8f0;
-  --es-skeleton-shine: #f1f5f9;
-
-  --es-radius-sm: 6px;
-  --es-radius-md: 8px;
-  --es-radius-lg: 12px;
-  --es-radius-xl: 16px;
-
-  --es-shadow-xs: 0 1px 2px rgb(15 23 42 / 4%);
-  --es-shadow-sm: 0 1px 3px rgb(15 23 42 / 7%), 0 1px 2px rgb(15 23 42 / 4%);
-  --es-shadow-md: 0 4px 12px rgb(15 23 42 / 8%);
+  // Altura dos controles que ficam na mesma linha: pesquisa, filtros e seleção
+  --es-altura-controle: 40px;
 }
 
 html.tema-escuro {
-  --es-bg-canvas: #0b1120;
-  --es-bg-surface: #111827;
-  --es-bg-surface-subtle: #1e293b;
-  --es-bg-surface-hover: #1e293b;
-  --es-bg-sidebar: #080f1d;
-  --es-sidebar-text: #e2e8f0;
-  --es-sidebar-muted: #94a3b8;
-  --es-sidebar-hover: rgb(255 255 255 / 7%);
-  --es-sidebar-active-bg: rgb(56 189 248 / 16%);
-  --es-sidebar-active-text: #ffffff;
-  --es-sidebar-accent: #38bdf8;
-  --es-sidebar-border: rgb(255 255 255 / 8%);
+  --es-bg-canvas: #0c1424;
+  --es-bg-surface: #142036;
+  --es-bg-surface-subtle: #1a2841;
+  --es-bg-surface-hover: #20304c;
 
-  --es-border: #1e293b;
-  --es-border-strong: #334155;
+  --es-border: #263651;
+  --es-border-strong: #3d5070;
 
-  --es-text: #f1f5f9;
-  --es-text-muted: #cbd5e1;
-  --es-text-subtle: #94a3b8;
+  --es-text: #eef3fa;
+  --es-text-muted: #b3c1d5;
 
-  --es-primary: #60a5fa;
-  --es-primary-hover: #93c5fd;
-  --es-primary-soft: rgb(96 165 250 / 16%);
-  --es-on-primary: #0b1120;
-  --es-danger: #f87171;
-  --es-danger-soft: rgb(239 68 68 / 16%);
-  --es-success: #4ade80;
-  --es-success-soft: rgb(34 197 94 / 16%);
+  --es-primary: #7db4f5;
+  --es-primary-soft: rgb(125 180 245 / 16%);
+  --es-danger: #ff9b92;
+  --es-success: #6fd597;
 
-  --es-status-recebida-bg: #451a03;
-  --es-status-recebida-fg: #fde68a;
-  --es-status-recebida-border: rgb(251 191 36 / 35%);
+  --es-atraso-bg: #5a3a05;
+  --es-atraso-fg: #ffdf9e;
 
-  --es-status-notificada-bg: #082f49;
-  --es-status-notificada-fg: #bae6fd;
-  --es-status-notificada-border: rgb(56 189 248 / 35%);
+  --es-placa-bg: #1d62b5;
 
-  --es-status-retirada-bg: #052e16;
-  --es-status-retirada-fg: #bbf7d0;
-  --es-status-retirada-border: rgb(74 222 128 / 35%);
-
-  --es-status-alerta-bg: #450a0a;
-  --es-status-alerta-fg: #fecaca;
-  --es-status-alerta-border: rgb(248 113 113 / 35%);
-
-  --es-status-neutro-bg: #1e293b;
-  --es-status-neutro-fg: #e2e8f0;
-  --es-status-neutro-border: #334155;
-
-  --es-status-info-bg: #172554;
-  --es-status-info-fg: #bfdbfe;
-  --es-status-info-border: rgb(96 165 250 / 35%);
-
-  --es-skeleton-base: #1e293b;
-  --es-skeleton-shine: #334155;
-
-  --es-shadow-xs: 0 1px 2px rgb(0 0 0 / 28%);
-  --es-shadow-sm: 0 2px 6px rgb(0 0 0 / 35%);
-  --es-shadow-md: 0 6px 18px rgb(0 0 0 / 45%);
+  --es-menu-bg: #0a1322;
 }

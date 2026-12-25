@@ -14,7 +14,7 @@ test('síndico, funcionário e morador trocam a senha provisória no primeiro ac
     await admin.preencherPessoa(pessoa);
     await admin.escolher('Condomínio', JARDIM_DAS_FLORES);
     await admin.escolher('Cargo', cargo);
-    await admin.preencher({ 'Data de Admissão': '05/08/2026' });
+    await admin.preencher({ 'Data de admissão': '05/08/2026' });
     await admin.salvar();
   }
 
@@ -42,7 +42,7 @@ test('síndico, funcionário e morador trocam a senha provisória no primeiro ac
   await test.step('reenviar o acesso volta à senha provisória e encerra a sessão aberta', async () => {
     await telaDaSindica.abrirEdicao('/moradores', moradora.nome);
     await telaDaSindica.botao('Reenviar acesso').click();
-    await telaDaSindica.confirmar();
+    await telaDaSindica.confirmar('Reenviar acesso');
     await telaDaSindica.deveAvisar('Os dados de acesso foram enviados por e-mail.');
 
     await telaDaMoradora.ir('/entregas');

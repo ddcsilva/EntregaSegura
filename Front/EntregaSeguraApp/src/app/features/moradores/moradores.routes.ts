@@ -7,5 +7,5 @@ export default rotasDoCadastro({
   tituloDaLista: 'Moradores',
   cadastro: CadastroDeMorador,
   item: 'morador',
-  tituloDeCriacao: 'Novo Morador'
+  tituloDeCriacao: 'Novo morador'
 });

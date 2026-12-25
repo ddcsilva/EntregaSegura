@@ -3,126 +3,79 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
 import { ConfirmarRetiradaDados, Entrega } from './entrega.model';
 
 @Component({
   selector: 'app-dialogo-retirada',
   template: `
-    <div class="cabecalho">
-      <span class="icone" aria-hidden="true">
-        <mat-icon>task_alt</mat-icon>
-      </span>
-      <h2 mat-dialog-title>Confirmar retirada</h2>
-    </div>
+    <h2 mat-dialog-title>Confirmar retirada</h2>
 
     <mat-dialog-content>
-      <div class="resumo">
-        <strong>{{ entrega.descricao }}</strong>
-        <span>{{ entrega.nomeMorador }} · {{ entrega.descricaoUnidade }}</span>
-        <small>{{ entrega.nomeTransportadora }}</small>
+      <div class="entrega">
+        <app-placa-da-unidade formato="pilha" [unidade]="entrega.descricaoUnidade" />
+        <div class="es-celula-dupla">
+          <span class="es-celula-dupla__principal">{{ entrega.descricao }}</span>
+          <span class="es-celula-dupla__secundaria">Para {{ entrega.nomeMorador }}</span>
+          <span class="es-celula-dupla__secundaria">{{ entrega.nomeTransportadora }}</span>
+        </div>
       </div>
 
-      <div class="campos-dialogo">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Retirado por</mat-label>
-          <input matInput type="text" maxlength="100" [(ngModel)]="retiradoPor" />
-          <mat-hint>Altere caso um familiar ou terceiro esteja retirando.</mat-hint>
-        </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Retirado por</mat-label>
+        <input matInput type="text" maxlength="100" [(ngModel)]="retiradoPor" />
+        <mat-hint>Troque o nome se outra pessoa estiver retirando.</mat-hint>
+      </mat-form-field>
 
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Código de retirada (opcional)</mat-label>
-          <input
-            matInput
-            type="text"
-            inputmode="numeric"
-            maxlength="6"
-            placeholder="000000"
-            class="es-tabular"
-            [(ngModel)]="codigoRetirada"
-          />
-          <mat-hint>Conferência opcional com o PIN de 6 dígitos enviado ao morador.</mat-hint>
-        </mat-form-field>
-      </div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Código de retirada (opcional)</mat-label>
+        <input
+          matInput
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="6"
+          class="codigo"
+          [(ngModel)]="codigoRetirada"
+        />
+        <mat-hint>Os 6 números que o morador recebeu. Se não conferirem, a retirada não é registrada.</mat-hint>
+      </mat-form-field>
 
-      <p class="aviso">Ao confirmar, o status será alterado para "Retirada" e não poderá ser revertido.</p>
+      <p class="es-muted">Depois de confirmada, a retirada não pode ser desfeita.</p>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button matButton="outlined" type="button" mat-dialog-close>Cancelar</button>
-      <button matButton="filled" type="button" (click)="confirmar()">Confirmar</button>
+      <button matButton type="button" mat-dialog-close>Cancelar</button>
+      <button matButton="filled" type="button" (click)="confirmar()">Confirmar retirada</button>
     </mat-dialog-actions>
   `,
   styles: `
-    .cabecalho {
+    mat-dialog-content.mat-mdc-dialog-content {
+      padding-top: 8px;
       display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 20px 24px 0;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    h2[mat-dialog-title] {
-      margin: 0;
-      padding: 0;
-      font-size: 1.125rem;
+    .entrega {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .codigo {
+      font-size: var(--es-texto-xl);
       font-weight: 600;
-
-      &::before {
-        display: none;
-      }
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2em;
     }
 
-    .icone {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--es-success-soft);
-      color: var(--es-success);
-    }
-
-    .resumo {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-bottom: 16px;
-      padding: 12px 14px;
-      border-radius: var(--es-radius-md);
-      background: var(--es-bg-surface-subtle);
-      border: 1px solid var(--es-border);
-      font-size: 0.875rem;
-
-      small {
-        color: var(--es-text-muted);
-      }
-    }
-
-    .campos-dialogo {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-
-      mat-form-field {
-        width: 100%;
-      }
-    }
-
-    .aviso {
-      margin-top: 12px;
-      color: var(--es-text-muted);
-      font-size: 0.8125rem;
-      line-height: 1.45;
-    }
-
-    mat-dialog-actions {
-      gap: 8px;
-      padding: 12px 24px 20px;
+    p {
+      font-size: var(--es-texto-sm);
     }
   `,
-  imports: [FormsModule, MatButton, MatDialogModule, MatFormFieldModule, MatIcon, MatInput]
+  imports: [FormsModule, MatButton, MatDialogModule, MatFormFieldModule, MatInput, PlacaDaUnidade]
 })
 export class DialogoRetirada {
   protected readonly entrega = inject<Entrega>(MAT_DIALOG_DATA);
@@ -132,11 +85,9 @@ export class DialogoRetirada {
   protected readonly codigoRetirada = signal('');
 
   protected confirmar(): void {
-    const codigo = this.codigoRetirada().trim();
-    const quem = this.retiradoPor().trim();
     this.dialogRef.close({
-      retiradoPor: quem || undefined,
-      codigoRetirada: codigo || undefined
+      retiradoPor: this.retiradoPor().trim() || undefined,
+      codigoRetirada: this.codigoRetirada().trim() || undefined
     });
   }
 }

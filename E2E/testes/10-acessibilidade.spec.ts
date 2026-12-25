@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { LOGINS, SENHA_DE_DEMONSTRACAO } from '../apoio/dados';
+import { LOGINS, SENHA_DE_DEMONSTRACAO, TRANSPORTADORA } from '../apoio/dados';
 import type { Tela } from '../apoio/tela';
 import { expect, test } from '../apoio/teste';
 
@@ -48,16 +48,50 @@ test('acessibilidade das telas', async ({ tela }) => {
   await tela.ir('/nao-existe');
   await conferir(tela, 'página não encontrada');
 
+});
+
+test('acessibilidade dos menus, das perguntas e do modo escuro', async ({ tela }) => {
+  await tela.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO);
   await tela.ir('/transportadoras');
-  await tela.page.getByLabel('Excluir', { exact: true }).first().click();
+  await tela.abrirMaisAcoes(TRANSPORTADORA);
+  await conferir(tela, 'mais ações');
+  await tela.page.getByRole('menuitem', { name: 'Excluir' }).click();
   await conferir(tela, 'pergunta');
 
   await tela.page.keyboard.press('Escape');
-  await tela.botao('Ativar modo escuro').click();
-  await tela.ir('/inicio');
-  await conferir(tela, '/inicio modo escuro');
+  await tela.page.keyboard.press('Control+K');
+  await conferir(tela, 'ir para');
+  await tela.page.keyboard.press('Escape');
+  await tela.conta.click();
+  await conferir(tela, 'menu da conta');
+  await tela.page.getByRole('menuitem', { name: 'Ativar modo escuro' }).click();
+
+  for (const caminho of ['/inicio', '/entregas', '/unidades', '/condominios/novo', '/perfil', '/alterar-senha', '/nao-existe']) {
+    await tela.ir(caminho);
+    await conferir(tela, `${caminho} no modo escuro`);
+  }
+});
+
+test('acessibilidade das entregas na portaria e no tíquete do morador, clara e escura', async ({ tela, abrirSessao }) => {
+  const moradora = await abrirSessao();
+  await moradora.page.setViewportSize({ width: 390, height: 844 });
+
+  for (const [pessoa, login] of [[tela, LOGINS.funcionario], [moradora, LOGINS.morador]] as const) {
+    await pessoa.entrarNoSistema(login, SENHA_DE_DEMONSTRACAO);
+
+    for (const tema of ['claro', 'escuro']) {
+      await pessoa.page.evaluate(valor => localStorage.setItem('es-tema', valor), tema);
+      await pessoa.ir('/inicio');
+      await conferir(pessoa, `início de ${login}, ${tema}`);
+      await pessoa.ir('/entregas/1');
+      await expect(pessoa.page.getByText('Linha do tempo')).toBeVisible();
+      await conferir(pessoa, `detalhe para ${login}, ${tema}`);
+    }
+  }
+
   await tela.ir('/entregas');
-  await conferir(tela, '/entregas modo escuro');
+  await tela.botao('Confirmar retirada').first().click();
+  await conferir(tela, 'confirmar retirada');
 });
 
 test('acessibilidade e largura em um celular', async ({ tela }) => {
@@ -68,6 +102,19 @@ test('acessibilidade e largura em um celular', async ({ tela }) => {
   await tela.ir('/entregas');
   await conferir(tela, 'lista celular');
   await tela.fotografar('20-celular-lista');
+
+  await test.step('o cartão inteiro abre a entrega, e o menu dele não', async () => {
+    const cartao = tela.page.getByRole('listitem').filter({ hasText: 'Paulo Lima' }).first();
+    await cartao.getByLabel('Mais ações').click();
+    await expect(tela.page.getByRole('menuitem', { name: 'Editar' })).toBeVisible();
+    await tela.page.keyboard.press('Escape');
+    await tela.deveEstarEm('/entregas');
+
+    // O link cobre o cartão e recebe o toque no lugar do texto
+    await cartao.getByText('Paulo Lima').click({ force: true });
+    await expect(tela.page.getByText('Linha do tempo')).toBeVisible();
+    await conferir(tela, 'detalhe celular');
+  });
 
   await tela.botao('Abrir ou fechar o menu').click();
   await expect(tela.itemDoMenu('Moradores')).toBeVisible();

@@ -1,3 +1,4 @@
+import { MediaMatcher } from '@angular/cdk/layout';
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -13,6 +14,16 @@ import { tokenInterceptor } from '@app/core/sessao/token.interceptor';
 import { criarToken } from './token';
 
 registerLocaleData(ptBr);
+
+class JanelaLarga extends EventTarget {
+  public readonly matches = false;
+  public addListener(): void {
+    // A largura não muda durante o teste
+  }
+  public removeListener(): void {
+    // Nada foi registrado
+  }
+}
 
 /** Uma tela aberta pelo endereço, com as rotas de verdade e a API simulada. */
 export class TelaDeTeste {
@@ -75,6 +86,15 @@ export class TelaDeTeste {
     await this.atualizar();
   }
 
+  /** Opções do "Mais ações" de uma linha. O menu fica aberto, para clicar em uma delas. */
+  public async abrirMaisAcoes(linha = 0): Promise<string[]> {
+    const botoes = this.elemento.querySelectorAll<HTMLElement>('tr[mat-row] [aria-label="Mais ações"]');
+    botoes[linha].click();
+    await this.atualizar();
+    const itens = this.sobreposicao.querySelectorAll('[role=menuitem]');
+    return Array.from(itens, item => item.querySelector('.mat-mdc-menu-item-text')?.textContent?.trim() ?? '');
+  }
+
   public campo(rotulo: string): HTMLInputElement {
     const campos = Array.from(this.elemento.querySelectorAll('mat-form-field'));
     const campo = campos.find(c => c.querySelector('mat-label')?.textContent?.trim() === rotulo);
@@ -113,6 +133,8 @@ export async function abrirTela(
       provideHttpClient(withInterceptors([tokenInterceptor])),
       provideHttpClientTesting(),
       provideRouter(rotas, withComponentInputBinding()),
+      // Uma janela larga, para o resultado não depender do tamanho da que roda os testes
+      { provide: MediaMatcher, useValue: { matchMedia: () => new JanelaLarga() } },
       { provide: LOCALE_ID, useValue: 'pt-BR' },
       { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }
     ]

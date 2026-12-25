@@ -3,4 +3,4 @@ export * from './campos-de-pessoa';
 export * from './colunas-de-pessoa';
 export * from './formulario-de-pessoa';
 export * from './pessoa.model';
-export * from './reenviar-acesso';
+export * from './reenvio-de-acesso';

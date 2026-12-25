@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { switchMap } from 'rxjs';
 import { Avisos } from '@app/core/avisos/avisos';
 import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
@@ -15,6 +16,7 @@ import { criarBuscaDeCep } from './busca-de-cep';
 import { EnderecoDoCep } from './cep-api';
 import { Condominio } from './condominio.model';
 import { CondominiosApi } from './condominios-api';
+import { descreverEstrutura } from './estrutura';
 import { ESTADOS } from './estados';
 import { LIMITES_DO_CONDOMINIO } from './limites-do-condominio';
 
@@ -51,26 +53,22 @@ const CONDOMINIO_VAZIO: FormularioDeCondominio = {
   styles: `
     .cep {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: start;
-      gap: 8px;
+      gap: 4px;
+
+      button {
+        margin-top: 6px;
+      }
     }
 
-    .botao-cep {
-      height: 48px;
-    }
-
-    .previa-unidades {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: var(--es-radius-md);
-      background: var(--es-bg-surface-subtle);
-      border: 1px solid var(--es-border);
+    .estrutura {
+      margin-top: 16px;
       color: var(--es-text-muted);
-      font-size: 0.875rem;
+      font-size: var(--es-texto-md);
     }
   `,
-  imports: [CampoDeSelecao, CampoDeTexto, CampoNumerico, MatButton, MatIcon, MolduraDeFormulario]
+  imports: [CampoDeSelecao, CampoDeTexto, CampoNumerico, MatIcon, MatIconButton, MatTooltip, MolduraDeFormulario]
 })
 export class CadastroDeCondominio {
   readonly id = input(null, { transform: lerId });
@@ -83,7 +81,7 @@ export class CadastroDeCondominio {
     api: this.api,
     id: this.id,
     rotaDaLista: '/condominios',
-    tituloDeCriacao: 'Novo Condomínio',
+    tituloDeCriacao: 'Novo condomínio',
     valoresIniciais: CONDOMINIO_VAZIO,
     regras: campos => {
       textoObrigatorio(campos.nome, 100);
@@ -115,11 +113,11 @@ export class CadastroDeCondominio {
   protected readonly mascaraDeCep = MASCARA_DE_CEP;
   protected readonly mascaraDeCnpj = MASCARA_DE_CNPJ;
   protected readonly mascaraDeTelefone = MASCARA_DE_TELEFONE;
-  protected readonly totalUnidades = computed(() => {
-    const blocos = this.formulario.quantidadeBlocos().value() ?? 0;
-    const andares = this.formulario.quantidadeAndares().value() ?? 0;
-    const unidades = this.formulario.quantidadeUnidades().value() ?? 0;
-    return blocos > 0 && andares > 0 && unidades > 0 ? blocos * andares * unidades : 0;
+  protected readonly estrutura = computed(() => {
+    const { quantidadeBlocos, quantidadeAndares, quantidadeUnidades } = this.formulario().value();
+    return quantidadeBlocos && quantidadeAndares && quantidadeUnidades
+      ? descreverEstrutura({ quantidadeBlocos, quantidadeAndares, quantidadeUnidades })
+      : '';
   });
 
   private readonly buscaDeCep = criarBuscaDeCep(endereco => this.preencherEndereco(endereco));
@@ -148,14 +146,11 @@ export class CadastroDeCondominio {
   }
 
   private oferecerCriacaoDeUnidades(condominio: Condominio): void {
-    const { quantidadeBlocos, quantidadeAndares, quantidadeUnidades } = condominio;
-    const total = quantidadeBlocos * quantidadeAndares * quantidadeUnidades;
-
     this.dialogos
       .confirmar({
-        titulo: 'Criação de Unidades',
-        mensagem: `Deseja criar agora as ${total} unidades do condomínio "${condominio.nome}"?`,
-        informacaoAdicional: `São ${quantidadeBlocos} bloco(s), com ${quantidadeAndares} andar(es) e ${quantidadeUnidades} unidade(s) por andar. Também é possível cadastrar as unidades depois, uma a uma.`
+        titulo: 'Criar as unidades agora?',
+        mensagem: `${descreverEstrutura(condominio)} Também é possível cadastrar depois, uma a uma.`,
+        acao: 'Criar unidades'
       })
       .pipe(switchMap(() => this.api.criarUnidades(condominio)))
       .subscribe({

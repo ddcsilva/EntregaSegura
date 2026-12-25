@@ -25,7 +25,7 @@ describe('Rotas', () => {
     const tela = await abrirTela('/moradores/3', routes, null);
 
     expect(tela.endereco).toBe('/login?voltarPara=%2Fmoradores%2F3');
-    expect(tela.texto).toContain('Acesse sua conta');
+    expect(tela.texto).toContain('Entre na sua conta');
   });
 
   it('o perfil restrito de uma rota vale mais que o da área', async () => {

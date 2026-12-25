@@ -1,0 +1,111 @@
+app-moldura-de-acesso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--es-bg-surface);
+
+  .fachada {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 40px 48px;
+    background: var(--es-menu-bg);
+    color: #ffffff;
+
+    > p {
+      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+  }
+
+  .marca {
+    padding: 0;
+  }
+
+  .portas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 20px);
+    max-width: 520px;
+
+    span {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      aspect-ratio: 4 / 3;
+      border: 1px solid rgb(255 255 255 / 20%);
+      border-radius: 10px;
+      color: rgb(255 255 255 / 45%);
+      font-size: clamp(1.25rem, 2.2vw, 2rem);
+      font-weight: 700;
+    }
+
+    .acesa {
+      border: 4px solid #0b4f9c;
+      background: #0b4f9c;
+      box-shadow: inset 0 0 0 2px #ffffff;
+      color: #ffffff;
+    }
+  }
+
+  main {
+    align-self: center;
+    box-sizing: border-box;
+    width: min(100%, 440px);
+    margin: 0 auto;
+    padding: 32px 24px;
+
+    > p {
+      margin-top: 8px;
+      color: var(--es-text-muted);
+      font-size: var(--es-texto-md);
+      line-height: 1.5;
+    }
+  }
+
+  h1 {
+    font-size: var(--es-texto-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .entrar {
+    width: 100%;
+    height: 48px;
+  }
+
+  .voltar {
+    margin-top: 28px;
+  }
+
+  @media (max-width: 899px) {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+
+    .fachada {
+      padding: 20px 24px;
+
+      > p,
+      .portas {
+        display: none;
+      }
+    }
+
+    main {
+      align-self: start;
+      padding-top: 40px;
+    }
+  }
+}

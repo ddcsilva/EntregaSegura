@@ -1,18 +1,29 @@
 <app-moldura-de-formulario [tela]="cadastro">
   <div class="es-secao">
-    <h2 class="es-secao-titulo">Informações Gerais</h2>
+    <h2 class="es-secao-titulo">Dados do condomínio</h2>
     <div class="es-campos">
-      <app-campo-de-texto rotulo="Nome" [campo]="formulario.nome" />
-      <app-campo-de-texto rotulo="CNPJ" maiusculas [mascara]="mascaraDeCnpj" [campo]="formulario.cnpj" />
-      <app-campo-de-texto rotulo="E-mail" tipo="email" [campo]="formulario.email" />
-      <app-campo-de-texto rotulo="Telefone" [mascara]="mascaraDeTelefone" [campo]="formulario.telefone" />
+      <app-campo-de-texto class="es-col-8" rotulo="Nome" [campo]="formulario.nome" />
+      <app-campo-de-texto
+        class="es-col-4"
+        rotulo="CNPJ"
+        maiusculas
+        [mascara]="mascaraDeCnpj"
+        [campo]="formulario.cnpj"
+      />
+      <app-campo-de-texto class="es-col-8" rotulo="E-mail" tipo="email" [campo]="formulario.email" />
+      <app-campo-de-texto
+        class="es-col-4"
+        rotulo="Telefone"
+        [mascara]="mascaraDeTelefone"
+        [campo]="formulario.telefone"
+      />
     </div>
   </div>
 
   <div class="es-secao">
     <h2 class="es-secao-titulo">Endereço</h2>
     <div class="es-campos">
-      <div class="cep">
+      <div class="cep es-col-4">
         <app-campo-de-texto
           rotulo="CEP"
           [mascara]="mascaraDeCep"
@@ -21,39 +32,33 @@
         />
         <!-- Sem o mousedown, o clique também tiraria o foco do campo, o que já faz a busca -->
         <button
-          matButton="outlined"
+          matIconButton
           type="button"
-          class="botao-cep"
           aria-label="Buscar CEP"
+          matTooltip="Buscar CEP"
           (mousedown)="$event.preventDefault()"
           (click)="buscarCep('sempre')"
         >
           <mat-icon>search</mat-icon>
-          Buscar
         </button>
       </div>
-      <app-campo-de-texto rotulo="Logradouro" [campo]="formulario.logradouro" />
-      <app-campo-numerico rotulo="Número" [campo]="formulario.numero" />
-      <app-campo-de-texto rotulo="Bairro" [campo]="formulario.bairro" />
-      <app-campo-de-texto rotulo="Cidade" [campo]="formulario.cidade" />
-      <app-campo-de-selecao rotulo="Estado" [opcoes]="estados" [campo]="formulario.estado" />
+      <app-campo-de-texto class="es-col-8" rotulo="Logradouro" [campo]="formulario.logradouro" />
+      <app-campo-numerico class="es-col-2" rotulo="Número" [campo]="formulario.numero" />
+      <app-campo-de-texto class="es-col-4" rotulo="Bairro" [campo]="formulario.bairro" />
+      <app-campo-de-texto class="es-col-3" rotulo="Cidade" [campo]="formulario.cidade" />
+      <app-campo-de-selecao class="es-col-3" rotulo="Estado" [opcoes]="estados" [campo]="formulario.estado" />
     </div>
   </div>
 
   <div class="es-secao">
-    <h2 class="es-secao-titulo">Detalhes do Condomínio</h2>
+    <h2 class="es-secao-titulo">Estrutura</h2>
     <div class="es-campos">
-      <app-campo-numerico rotulo="Quantidade de Blocos" [campo]="formulario.quantidadeBlocos" />
-      <app-campo-numerico rotulo="Andares por Bloco" [campo]="formulario.quantidadeAndares" />
-      <app-campo-numerico rotulo="Unidades por Andar" [campo]="formulario.quantidadeUnidades" />
+      <app-campo-numerico class="es-col-4" rotulo="Quantidade de blocos" [campo]="formulario.quantidadeBlocos" />
+      <app-campo-numerico class="es-col-4" rotulo="Andares por bloco" [campo]="formulario.quantidadeAndares" />
+      <app-campo-numerico class="es-col-4" rotulo="Unidades por andar" [campo]="formulario.quantidadeUnidades" />
     </div>
-    @if (totalUnidades() > 0) {
-      <p class="previa-unidades es-tabular">
-        Capacidade estimada: <strong>{{ totalUnidades() }} unidades</strong> ({{
-          formulario.quantidadeBlocos().value()
-        }}
-        × {{ formulario.quantidadeAndares().value() }} × {{ formulario.quantidadeUnidades().value() }})
-      </p>
+    @if (estrutura()) {
+      <p class="estrutura">{{ estrutura() }}</p>
     }
   </div>
 </app-moldura-de-formulario>

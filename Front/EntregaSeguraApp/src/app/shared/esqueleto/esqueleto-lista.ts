@@ -15,39 +15,30 @@ import { Component, computed, input } from '@angular/core';
     </div>
   `,
   styles: `
-    .lista {
-      display: flex;
-      flex-direction: column;
-      padding: 12px 16px;
-      gap: 14px;
-    }
-
     .linha {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 90px;
+      grid-template-columns: 44px minmax(0, 2fr) minmax(0, 1fr);
       align-items: center;
       gap: 16px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--es-border);
+      padding: 14px 20px;
+    }
 
-      &:last-child {
-        border-bottom: none;
-      }
+    .linha + .linha {
+      border-top: 1px solid var(--es-border);
     }
 
     .celula-principal {
-      height: 16px;
-      width: 72%;
+      height: 36px;
     }
 
     .celula-media {
+      width: 60%;
       height: 14px;
-      width: 65%;
     }
 
     .celula-curta {
-      height: 22px;
-      border-radius: 999px;
+      width: 50%;
+      height: 14px;
     }
   `
 })

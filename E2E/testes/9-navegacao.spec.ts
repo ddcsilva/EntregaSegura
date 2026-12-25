@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { LOGINS, SENHA_DE_DEMONSTRACAO, TRANSPORTADORA } from '../apoio/dados';
 import { expect, test } from '../apoio/teste';
 
@@ -28,11 +29,11 @@ test('sair em uma aba encerra a outra', async ({ tela }) => {
 test('alterações não salvas: pergunta antes de sair, também com o "voltar" do navegador', async ({ tela }) => {
   const dialogo = tela.page.getByRole('dialog');
   await tela.itemDoMenu('Transportadoras').click();
-  await tela.page.getByRole('link', { name: 'Nova Transportadora' }).click();
+  await tela.page.getByRole('link', { name: 'Nova transportadora' }).click();
   await tela.preencher({ 'Nome': 'Rascunho' });
 
   await tela.page.goBack();
-  await expect(dialogo).toContainText('Deseja sair sem salvar?');
+  await expect(dialogo).toContainText('Sair sem salvar?');
   await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeFocused();
   await tela.fotografar('16-alteracoes-nao-salvas');
 
@@ -42,7 +43,7 @@ test('alterações não salvas: pergunta antes de sair, também com o "voltar" d
   await expect(tela.campo('Nome')).toHaveValue('Rascunho');
 
   await tela.page.goBack();
-  await tela.confirmar();
+  await tela.confirmar('Sair sem salvar');
   await tela.deveEstarEm('/transportadoras');
 });
 
@@ -83,7 +84,7 @@ test('voltar da edição devolve a lista como estava', async ({ tela }) => {
   await expect(tela.page.getByText('11 - 20 de')).toBeVisible();
   const linha = await tela.page.getByRole('row').nth(1).innerText();
 
-  await tela.page.getByRole('link', { name: 'Editar' }).first().click();
+  await tela.escolherAcao(tela.page.getByRole('row').nth(1), 'Editar');
   await expect(tela.page.getByText('Edição: ')).toBeVisible();
   await tela.page.getByRole('link', { name: 'Voltar' }).click();
 
@@ -106,4 +107,46 @@ test('digitar o CEP e apertar "Buscar CEP" faz uma busca só', async ({ abrirSes
   await admin.botao('Buscar CEP').click();
   await expect(admin.campo('Logradouro')).toHaveValue('Praça da Sé');
   expect(buscas).toHaveLength(1);
+});
+
+test('menus e "Ir para" funcionam só com o teclado e devolvem o foco', async ({ tela }) => {
+  const teclado = tela.page.keyboard;
+
+  await tela.conta.focus();
+  await teclado.press('Enter');
+  await expect(tela.page.getByRole('menuitem', { name: 'Meu perfil' })).toBeFocused();
+  await teclado.press('Escape');
+  await expect(tela.conta).toBeFocused();
+
+  await tela.ir('/transportadoras');
+  const maisAcoes = tela.linhas(TRANSPORTADORA).getByLabel('Mais ações');
+  await maisAcoes.focus();
+  await teclado.press('Enter');
+  await expect(tela.page.getByRole('menuitem', { name: 'Editar' })).toBeFocused();
+  await teclado.press('ArrowDown');
+  await expect(tela.page.getByRole('menuitem', { name: 'Excluir' })).toBeFocused();
+  await teclado.press('Escape');
+  await expect(maisAcoes).toBeFocused();
+
+  await teclado.press('Control+K');
+  await expect(tela.page.getByRole('combobox')).toBeFocused();
+  await teclado.type('morad');
+  await expect(tela.page.getByRole('option', { name: 'Moradores' })).toHaveAttribute('aria-selected', 'true');
+  await teclado.press('Enter');
+  await tela.deveEstarEm('/moradores');
+});
+
+test('a foto de uma pessoa não aparece para a próxima que entrar', async ({ tela }) => {
+  await tela.ir('/perfil');
+  await tela.page.locator('input[type=file]').setInputFiles(fileURLToPath(new URL('../apoio/foto.png', import.meta.url)));
+  await tela.deveAvisar('Foto atualizada com sucesso!');
+  await expect(tela.conta.locator('img')).toHaveCount(1);
+
+  // Sem recarregar a página, como quem passa o computador da portaria para outra pessoa
+  await tela.escolherNaConta('Sair');
+  await tela.preencher({ 'E-mail ou usuário': 'sindico2@exemplo.com.br', 'Senha': SENHA_DE_DEMONSTRACAO });
+  await tela.botao('Entrar').click();
+  await tela.deveEstarEm('/inicio');
+  await expect(tela.conta).toBeVisible();
+  await expect(tela.conta.locator('img')).toHaveCount(0);
 });

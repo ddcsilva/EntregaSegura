@@ -10,13 +10,22 @@ import { TransportadorasApi } from './transportadoras-api';
   selector: 'app-cadastro-de-transportadora',
   template: `
     <app-moldura-de-formulario [tela]="cadastro">
-      <h2 class="es-secao-titulo">Informações da Transportadora</h2>
-
       <div class="es-campos">
-        <app-campo-de-texto rotulo="Nome" [campo]="formulario.nome" />
-        <app-campo-de-texto rotulo="CNPJ" maiusculas [mascara]="mascaraDeCnpj" [campo]="formulario.cnpj" />
-        <app-campo-de-texto rotulo="E-mail" tipo="email" [campo]="formulario.email" />
-        <app-campo-de-texto rotulo="Telefone" [mascara]="mascaraDeTelefone" [campo]="formulario.telefone" />
+        <app-campo-de-texto class="es-col-8" rotulo="Nome" [campo]="formulario.nome" />
+        <app-campo-de-texto
+          class="es-col-4"
+          rotulo="CNPJ"
+          maiusculas
+          [mascara]="mascaraDeCnpj"
+          [campo]="formulario.cnpj"
+        />
+        <app-campo-de-texto class="es-col-8" rotulo="E-mail" tipo="email" [campo]="formulario.email" />
+        <app-campo-de-texto
+          class="es-col-4"
+          rotulo="Telefone"
+          [mascara]="mascaraDeTelefone"
+          [campo]="formulario.telefone"
+        />
       </div>
     </app-moldura-de-formulario>
   `,
@@ -29,7 +38,7 @@ export class CadastroDeTransportadora {
     api: inject(TransportadorasApi),
     id: this.id,
     rotaDaLista: '/transportadoras',
-    tituloDeCriacao: 'Nova Transportadora',
+    tituloDeCriacao: 'Nova transportadora',
     valoresIniciais: { nome: '', cnpj: '', email: '', telefone: '' },
     regras: campos => {
       textoObrigatorio(campos.nome, 100);

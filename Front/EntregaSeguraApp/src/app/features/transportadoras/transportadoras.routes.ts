@@ -7,5 +7,5 @@ export default rotasDoCadastro({
   tituloDaLista: 'Transportadoras',
   cadastro: CadastroDeTransportadora,
   item: 'transportadora',
-  tituloDeCriacao: 'Nova Transportadora'
+  tituloDeCriacao: 'Nova transportadora'
 });

@@ -34,9 +34,9 @@ export function criarOperacoesDaLista(lista: { reload(): boolean }): OperacoesDa
     excluir: (item, operacao) =>
       executar(
         {
-          titulo: 'Exclusão',
-          mensagem: `Você tem certeza de que deseja excluir ${item}?`,
-          informacaoAdicional: 'Esta operação não pode ser desfeita.',
+          titulo: `Excluir ${item}?`,
+          mensagem: 'Esta operação não pode ser desfeita.',
+          acao: 'Excluir',
           perigosa: true
         },
         operacao,

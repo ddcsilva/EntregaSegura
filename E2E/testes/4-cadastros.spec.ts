@@ -27,12 +27,12 @@ test.describe('administrador', () => {
       await expect(tela.campo('Logradouro')).toHaveValue('Praça da Sé');
     });
 
-    await tela.preencher({ 'Número': 50, 'Quantidade de Blocos': 2, 'Andares por Bloco': 2, 'Unidades por Andar': 11 });
+    await tela.preencher({ 'Número': 50, 'Quantidade de blocos': 2, 'Andares por bloco': 2, 'Unidades por andar': 11 });
     await expect(tela.page.getByText('O valor máximo é 10.')).toBeVisible();
-    await tela.preencher({ 'Unidades por Andar': 3 });
+    await tela.preencher({ 'Unidades por andar': 3 });
     await tela.fotografar('08-condominio-novo');
 
-    await tela.salvarCondominioNovo('Confirmar');
+    await tela.salvarCondominioNovo('Criar unidades');
     await tela.deveAvisar('Unidades criadas com sucesso!');
 
     await tela.ir('/unidades');
@@ -41,10 +41,10 @@ test.describe('administrador', () => {
     await tela.fotografar('09-unidades-criadas');
 
     await tela.abrirEdicao('/condominios', nome);
-    await tela.preencher({ 'Unidades por Andar': 2 });
+    await tela.preencher({ 'Unidades por andar': 2 });
     await tela.botao('Salvar').click();
     await tela.deveAvisar('Existem unidades cadastradas além das novas quantidades');
-    await tela.preencher({ 'Unidades por Andar': 4 });
+    await tela.preencher({ 'Unidades por andar': 4 });
     await tela.salvar();
   });
 
@@ -56,7 +56,7 @@ test.describe('administrador', () => {
       'Nome': nome, 'CNPJ': criarCnpj('ZZ9988776655'), 'E-mail': 'temporario@exemplo.com.br', 'Telefone': '11970010002', 'CEP': '01001000'
     });
     await expect(tela.campo('Logradouro')).toHaveValue('Praça da Sé');
-    await tela.preencher({ 'Número': 1, 'Quantidade de Blocos': 1, 'Andares por Bloco': 1, 'Unidades por Andar': 1 });
+    await tela.preencher({ 'Número': 1, 'Quantidade de blocos': 1, 'Andares por bloco': 1, 'Unidades por andar': 1 });
     await tela.salvarCondominioNovo('Cancelar');
 
     await tela.deveExcluir('/condominios', nome);
@@ -68,7 +68,7 @@ test.describe('administrador', () => {
 
   test('unidade: respeita o tamanho do condomínio, edita e exclui', async ({ tela }) => {
     // O Jardim das Flores tem 1 bloco, 3 andares e 4 unidades por andar, todas já cadastradas
-    const linhaDoTerceiroAndar = (numero: number) => tela.page.getByRole('row', { name: new RegExp(`^1 3 ${numero} `) });
+    const linhaDoTerceiroAndar = (numero: number) => tela.page.getByRole('row', { name: new RegExp(`^${numero} 1 3 `) });
     const noTerceiroAndar = async (numero: number) => {
       await tela.ir('/unidades');
       await tela.escolher('Condomínio', JARDIM_DAS_FLORES);
@@ -76,11 +76,11 @@ test.describe('administrador', () => {
       return linhaDoTerceiroAndar(numero);
     };
 
-    await (await noTerceiroAndar(4)).getByLabel('Excluir').click();
-    await tela.confirmar();
+    await tela.escolherAcao(await noTerceiroAndar(4), 'Excluir');
+    await tela.confirmar('Excluir');
     await tela.deveAvisar('Registro excluído com sucesso!');
 
-    await (await noTerceiroAndar(3)).getByLabel('Editar').click();
+    await tela.escolherAcao(await noTerceiroAndar(3), 'Editar');
     await expect(tela.page.getByText('Edição: ')).toBeVisible();
     await tela.preencher({ 'Número': 4 });
     await tela.salvar();
@@ -129,13 +129,13 @@ test.describe('administrador', () => {
     await tela.preencherPessoa(zelador);
     await tela.escolher('Condomínio', BOA_VISTA);
     await tela.escolher('Cargo', 'Zelador');
-    await tela.preencher({ 'Data de Admissão': '05/08/2026' });
+    await tela.preencher({ 'Data de admissão': '05/08/2026' });
     await tela.fotografar('10-funcionario-novo');
     await tela.salvar();
 
     for (let edicao = 0; edicao < 2; edicao++) {
       await tela.abrirEdicao('/funcionarios', zelador.nome);
-      await expect(tela.campo('Data de Admissão')).toHaveValue('05/08/2026');
+      await expect(tela.campo('Data de admissão')).toHaveValue('05/08/2026');
       await tela.salvar();
     }
 
@@ -144,7 +144,7 @@ test.describe('administrador', () => {
     await telaDoZelador.deveEstarEm('/alterar-senha');
 
     await tela.abrirEdicao('/funcionarios', zelador.nome);
-    await tela.preencher({ 'Data de Demissão': hoje() });
+    await tela.preencher({ 'Data de demissão': hoje() });
     await tela.salvar();
     expect(await telaDoZelador.chamarApi('GET', '/api/usuario/me')).toBe(401);
     await telaDoZelador.entrar(zelador.email, SENHA_PROVISORIA);
@@ -153,8 +153,8 @@ test.describe('administrador', () => {
     await tela.ir('/funcionarios');
     await tela.page.getByRole('button', { name: /^Todos/ }).click();
     await tela.pesquisar(zelador.nome);
-    await tela.acao(zelador.nome, 'Excluir').click();
-    await tela.confirmar();
+    await tela.escolherAcao(zelador.nome, 'Excluir');
+    await tela.confirmar('Excluir');
     await tela.deveAvisar('Registro excluído com sucesso!');
     await expect(tela.linhas(zelador.nome)).toHaveCount(0);
   });
@@ -165,11 +165,11 @@ test.describe('síndico', () => {
 
   test('condomínio: vê e edita só o seu', async ({ tela }) => {
     await tela.ir('/condominios');
-    await expect(tela.page.getByRole('heading', { name: 'Meu Condomínio' })).toBeVisible();
+    await expect(tela.page.getByRole('heading', { name: 'Meu condomínio' })).toBeVisible();
     await expect(tela.page.getByRole('heading', { name: BOA_VISTA })).toBeVisible();
     await expect(tela.page.getByText(JARDIM_DAS_FLORES)).toHaveCount(0);
-    await expect(tela.page.getByLabel('Excluir')).toHaveCount(0);
-    await expect(tela.page.getByRole('link', { name: 'Novo Condomínio' })).toHaveCount(0);
+    await expect(tela.page.getByLabel('Mais ações')).toHaveCount(0);
+    await expect(tela.page.getByRole('link', { name: 'Novo condomínio' })).toHaveCount(0);
 
     await tela.ir('/condominios/novo');
     await tela.deveEstarEm('/inicio');
@@ -215,13 +215,14 @@ test.describe('síndico', () => {
     const zelador = criarPessoa('Jorge Zelador', 25);
 
     await tela.ir('/funcionarios');
-    await expect(tela.linhas('José Almeida').getByLabel('Editar')).toHaveCount(0);
-    await expect(tela.linhas('José Almeida').getByLabel('Excluir')).toHaveCount(0);
+    await expect(tela.linhas('José Almeida')).toHaveCount(1);
+    await expect(tela.linhas('José Almeida').getByRole('link')).toHaveCount(0);
+    await expect(tela.linhas('José Almeida').getByRole('button')).toHaveCount(0);
 
     await tela.ir('/funcionarios/novo');
     await tela.preencherPessoa(zelador);
     await tela.escolher('Cargo', 'Zelador');
-    await tela.preencher({ 'Data de Admissão': '05/08/2026' });
+    await tela.preencher({ 'Data de admissão': '05/08/2026' });
     await tela.salvar();
 
     await tela.abrirEdicao('/funcionarios', zelador.nome);

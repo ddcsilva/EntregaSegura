@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
-export type TomDeBadge = 'recebida' | 'notificada' | 'retirada' | 'alerta' | 'neutro' | 'info';
+export type TomDeBadge = 'notificada' | 'retirada' | 'atraso' | 'neutro';
 
+/** Situação de um registro. O texto diz tudo; a cor só ajuda, e apenas o atraso chama a atenção. */
 @Component({
   selector: 'app-badge-status',
   template: `
@@ -15,7 +16,7 @@ export type TomDeBadge = 'recebida' | 'notificada' | 'retirada' | 'alerta' | 'ne
   `,
   styles: `
     :host {
-      display: inline-flex;
+      display: flex;
     }
   `,
   imports: [MatIcon]

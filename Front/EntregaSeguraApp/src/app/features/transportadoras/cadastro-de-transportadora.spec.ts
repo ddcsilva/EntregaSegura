@@ -96,7 +96,7 @@ describe('Cadastro de transportadora', () => {
     await tela.preencher({ Nome: 'Outro nome' });
 
     await tela.navegar('/outra');
-    expect(tela.sobreposicao.textContent).toContain('Deseja sair sem salvar?');
+    expect(tela.sobreposicao.textContent).toContain('Sair sem salvar?');
     expect(document.activeElement?.textContent?.trim()).toBe('Cancelar');
 
     await tela.clicar('Cancelar', tela.sobreposicao);
@@ -104,7 +104,7 @@ describe('Cadastro de transportadora', () => {
     expect(tela.campo('Nome').value).toBe('Outro nome');
 
     await tela.navegar('/outra');
-    await tela.clicar('Confirmar', tela.sobreposicao);
+    await tela.clicar('Sair sem salvar', tela.sobreposicao);
     expect(tela.endereco).toBe('/outra');
   });
 
@@ -121,7 +121,7 @@ describe('Cadastro de transportadora', () => {
   it('"Voltar" devolve a lista com a pesquisa que ela tinha', async () => {
     const tela = await abrir('/transportadoras?pesquisa=veloz');
     await tela.responder('transportadoras', [VELOZ]);
-    await tela.clicar('Editar');
+    await tela.clicar('Veloz');
     await tela.responder('transportadoras/3', VELOZ);
     await tela.clicar('Voltar');
 

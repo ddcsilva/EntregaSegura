@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
 import { CondominiosApi } from '@app/features/condominios';
@@ -7,7 +8,7 @@ import {
   CamposDePessoa,
   Pessoa,
   PESSOA_VAZIA,
-  ReenviarAcesso,
+  criarReenvioDeAcesso,
   regrasDePessoa
 } from '@app/features/pessoas';
 import { UnidadesApi } from '@app/features/unidades';
@@ -29,12 +30,16 @@ interface FormularioDeMorador {
   selector: 'app-cadastro-de-morador',
   template: `
     <app-moldura-de-formulario [tela]="cadastro">
-      @if (id(); as id) {
-        <app-reenviar-acesso acoes cadastro="moradores" [id]="id" />
-      }
+      <ng-container ngProjectAs="[acoes]">
+        @if (cadastro.registro(); as morador) {
+          <button matButton="outlined" type="button" (click)="reenviarAcesso(morador.id, morador.pessoa.nome)">
+            Reenviar acesso
+          </button>
+        }
+      </ng-container>
 
       <div class="es-secao">
-        <h2 class="es-secao-titulo">Informações do Morador</h2>
+        <h2 class="es-secao-titulo">Dados pessoais</h2>
         <app-campos-de-pessoa [campos]="formulario.pessoa" />
       </div>
 
@@ -42,23 +47,25 @@ interface FormularioDeMorador {
         <h2 class="es-secao-titulo">Moradia</h2>
         <div class="es-campos">
           <app-campo-de-selecao
+            class="es-col-5"
             rotulo="Condomínio"
             [opcoes]="condominios()"
             [campo]="formulario.condominioId"
             (escolhida)="limparUnidade()"
           />
           <app-campo-autocomplete
+            class="es-col-5"
             rotulo="Unidade"
             placeholder="Buscar bloco, andar ou número…"
             [opcoes]="unidades()"
             [campo]="formulario.unidadeId"
           />
-          <app-campo-numerico rotulo="Ramal" [campo]="formulario.ramal" />
+          <app-campo-numerico class="es-col-2" rotulo="Ramal" [campo]="formulario.ramal" />
         </div>
       </div>
     </app-moldura-de-formulario>
   `,
-  imports: [CampoAutocomplete, CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, ReenviarAcesso]
+  imports: [CampoAutocomplete, CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, MatButton]
 })
 export class CadastroDeMorador {
   readonly id = input(null, { transform: lerId });
@@ -67,7 +74,7 @@ export class CadastroDeMorador {
     api: inject(MoradoresApi),
     id: this.id,
     rotaDaLista: '/moradores',
-    tituloDeCriacao: 'Novo Morador',
+    tituloDeCriacao: 'Novo morador',
     valoresIniciais: { pessoa: PESSOA_VAZIA, condominioId: null, unidadeId: null, ramal: null } as FormularioDeMorador,
     regras: campos => {
       regrasDePessoa(campos.pessoa);
@@ -86,6 +93,7 @@ export class CadastroDeMorador {
     aoSalvar: avisarAcessoNaoEnviado()
   });
 
+  protected readonly reenviarAcesso = criarReenvioDeAcesso('moradores');
   protected readonly formulario = this.cadastro.formulario;
 
   private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();

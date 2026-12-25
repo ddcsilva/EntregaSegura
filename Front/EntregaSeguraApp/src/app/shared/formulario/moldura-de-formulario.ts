@@ -16,7 +16,7 @@ export interface TelaDeFormulario<M> {
   limpar(): void;
 }
 
-/** Cabeçalho com link discreto de voltar, cartão limpo com os campos e rodapé alinhado à direita. */
+/** Título com o link de voltar, um painel com os campos e os botões embaixo. */
 @Component({
   selector: 'app-moldura-de-formulario',
   templateUrl: './moldura-de-formulario.html',
@@ -26,8 +26,6 @@ export interface TelaDeFormulario<M> {
 })
 export class MolduraDeFormulario<M> {
   readonly tela = input.required<TelaDeFormulario<M>>();
-  readonly icone = input('');
-  readonly subtitulo = input('');
   readonly mostrarVoltar = input(true);
 
   private readonly estado = inject(EstadoDaLista);

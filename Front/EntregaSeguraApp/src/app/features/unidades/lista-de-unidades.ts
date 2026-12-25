@@ -1,22 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { Avisos } from '@app/core/avisos/avisos';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Condominio, CondominiosApi } from '@app/features/condominios';
-import { BadgeStatus } from '@app/shared/badge-status/badge-status';
-import { AcoesDaLinha } from '@app/shared/tabela/acoes-da-linha';
-import { BotoesDaLinha } from '@app/shared/tabela/botoes-da-linha';
+import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
 import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
+import { FiltroDeCondominio } from '@app/shared/tabela/filtro-de-condominio';
+import { OpcaoDaLinha } from '@app/shared/tabela/opcao-da-linha';
 import { Tabela } from '@app/shared/tabela/tabela';
+import { contar } from '@app/shared/texto';
 import { Titulo } from '@app/shared/titulo/titulo';
 import { DialogoUnidadesEmMassa } from './dialogo-unidades-em-massa';
 import { Unidade } from './unidade.model';
@@ -25,16 +24,13 @@ import { UnidadesApi } from './unidades-api';
 @Component({
   selector: 'app-lista-de-unidades',
   template: `
-    <app-titulo titulo="Unidades" [contagem]="total()" subtitulo="Blocos, andares, apartamentos e ocupação.">
+    <app-titulo titulo="Unidades" [contagem]="total()">
       @if (condominios().length > 0) {
-        <button acoes matButton="outlined" type="button" (click)="abrirGeracaoEmMassa()">
-          <mat-icon>grid_view</mat-icon>
-          Gerar em massa
-        </button>
+        <button acoes matButton="outlined" type="button" (click)="abrirGeracaoEmMassa()">Gerar em massa</button>
       }
       <a acoes matButton="filled" routerLink="/unidades/novo">
         <mat-icon>add</mat-icon>
-        Nova Unidade
+        Nova unidade
       </a>
     </app-titulo>
 
@@ -45,53 +41,24 @@ import { UnidadesApi } from './unidades-api';
       vazioIcone="home"
       vazioTitulo="Nenhuma unidade cadastrada"
       vazioDescricao="Cadastre unidades individualmente ou gere todas de uma vez."
-      vazioRota="/unidades/novo"
-      vazioTextoAcao="Nova Unidade"
+      [rotaDaLinha]="rotaDaLinha"
+      [opcoesDaLinha]="opcoes"
     >
       @if (condominios().length > 1) {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" filtros>
-          <mat-label>Condomínio</mat-label>
-          <mat-select [value]="condominioId()" (selectionChange)="escolherCondominio($event.value)">
-            <mat-option [value]="null">Todos</mat-option>
-            @for (condominio of condominios(); track condominio.id) {
-              <mat-option [value]="condominio.id">{{ condominio.nome }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        <app-filtro-de-condominio
+          filtros
+          [condominios]="condominios()"
+          [escolhido]="condominioId()"
+          (escolhidoChange)="escolherCondominio($event)"
+        />
       }
 
-      <ng-template [appCelulaDaColuna]="'quantidadeMoradores'" let-unidade>
-        <app-badge-status
-          [texto]="
-            unidade.quantidadeMoradores === 0
-              ? 'Vazia'
-              : unidade.quantidadeMoradores === 1
-                ? '1 morador'
-                : unidade.quantidadeMoradores + ' moradores'
-          "
-          [tom]="unidade.quantidadeMoradores > 0 ? 'info' : 'neutro'"
-          [icone]="unidade.quantidadeMoradores > 0 ? 'person' : 'home'"
-        />
-      </ng-template>
-
-      <ng-template [appAcoesDaLinha]="colunas()" let-unidade>
-        <app-botoes-da-linha [rota]="['/unidades', unidade.id]" (excluir)="excluir(unidade)" />
+      <ng-template [appCelulaDaColuna]="'numero'" let-unidade let-cartao="cartao">
+        <app-placa-da-unidade [unidade]="unidade.descricaoUnidade" [soNumero]="!cartao" />
       </ng-template>
     </app-tabela>
   `,
-  imports: [
-    AcoesDaLinha,
-    BadgeStatus,
-    BotoesDaLinha,
-    CelulaDaColuna,
-    MatButton,
-    MatFormFieldModule,
-    MatIcon,
-    MatSelectModule,
-    RouterLink,
-    Tabela,
-    Titulo
-  ]
+  imports: [CelulaDaColuna, FiltroDeCondominio, MatButton, MatIcon, PlacaDaUnidade, RouterLink, Tabela, Titulo]
 })
 export class ListaDeUnidades {
   private readonly api = inject(UnidadesApi);
@@ -107,16 +74,27 @@ export class ListaDeUnidades {
   protected readonly condominioId = signal(Number(this.rota.snapshot.queryParamMap.get('condominio')) || null);
 
   protected readonly colunas = computed<readonly Coluna<Unidade>[]>(() => [
-    { id: 'bloco', titulo: 'Bloco', valor: ({ bloco }) => bloco, pesquisaExata: true },
-    { id: 'andar', titulo: 'Andar', valor: ({ andar }) => andar, pesquisaExata: true },
-    { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero, pesquisaExata: true },
+    // No cartão, a placa já traz o bloco e o andar
+    { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero, pesquisaExata: true, noCartao: 'titulo' },
+    { id: 'bloco', titulo: 'Bloco', valor: ({ bloco }) => bloco, pesquisaExata: true, noCartao: 'oculto' },
+    { id: 'andar', titulo: 'Andar', valor: ({ andar }) => andar, pesquisaExata: true, noCartao: 'oculto' },
     ...(this.condominios().length > 1
-      ? [{ id: 'nomeCondominio', titulo: 'Nome do Condomínio', valor: (u: Unidade) => u.nomeCondominio }]
+      ? [
+          {
+            id: 'nomeCondominio',
+            titulo: 'Condomínio',
+            valor: (u: Unidade) => u.nomeCondominio,
+            noCartao: 'texto' as const
+          }
+        ]
       : []),
     {
       id: 'quantidadeMoradores',
       titulo: 'Ocupação',
-      valor: ({ quantidadeMoradores }) => quantidadeMoradores
+      valor: ({ quantidadeMoradores }) => quantidadeMoradores,
+      texto: ({ quantidadeMoradores }) =>
+        quantidadeMoradores === 0 ? 'Vazia' : contar(quantidadeMoradores, 'morador', 'moradores'),
+      noCartao: 'texto'
     }
   ]);
 
@@ -133,6 +111,17 @@ export class ListaDeUnidades {
   });
 
   private readonly operacoes = criarOperacoesDaLista(this.unidades);
+
+  protected readonly rotaDaLinha = ({ id }: Unidade) => `/unidades/${id}`;
+  protected readonly opcoes = ({ id, descricaoUnidade, nomeCondominio }: Unidade): OpcaoDaLinha[] => [
+    { texto: 'Editar', icone: 'edit', rota: `/unidades/${id}` },
+    {
+      texto: 'Excluir',
+      icone: 'delete',
+      perigosa: true,
+      executar: () => this.operacoes.excluir(`${descricaoUnidade}, de ${nomeCondominio}`, () => this.api.excluir(id))
+    }
+  ];
 
   constructor() {
     avisarFalhas(this.consultaDeCondominios);
@@ -162,11 +151,5 @@ export class ListaDeUnidades {
         },
         error: erro => this.avisos.erro(erro)
       });
-  }
-
-  protected excluir(unidade: Unidade): void {
-    this.operacoes.excluir(`a ${unidade.descricaoUnidade} do condomínio ${unidade.nomeCondominio}`, () =>
-      this.api.excluir(unidade.id)
-    );
   }
 }

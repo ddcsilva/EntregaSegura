@@ -97,7 +97,7 @@ describe('Moradores', () => {
 
     it('reenviar o acesso pede confirmação e avisa', async () => {
       await tela.clicar('Reenviar acesso');
-      await tela.clicar('Confirmar', tela.sobreposicao);
+      await tela.clicar('Reenviar acesso', tela.sobreposicao);
       await tela.responder('moradores/1/reenviar-acesso', {}, 200, 'POST');
 
       expect(tela.sobreposicao.textContent).toContain('Os dados de acesso foram enviados por e-mail.');

@@ -8,6 +8,6 @@ export default rotasDoCadastro({
   tituloDaLista: 'Condomínios',
   cadastro: CadastroDeCondominio,
   item: 'condomínio',
-  tituloDeCriacao: 'Novo Condomínio',
+  tituloDeCriacao: 'Novo condomínio',
   perfisQueCriam: [Perfil.Administrador]
 });

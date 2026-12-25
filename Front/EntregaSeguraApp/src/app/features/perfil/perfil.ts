@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 import { avisarFalhas } from '@app/core/api/recursos';
@@ -21,144 +20,99 @@ const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
 @Component({
   selector: 'app-perfil',
   template: `
-    <app-titulo titulo="Meu perfil" subtitulo="Gerencie sua foto, aparência e dados da conta." />
+    <app-titulo titulo="Meu perfil" />
 
-    @if (!dados()) {
-      <section class="es-card painel">
-        <app-esqueleto-lista [linhas]="4" />
-      </section>
-    } @else if (dados(); as u) {
-      <div class="grade">
-        <section class="es-card painel identidade">
-          <input #campoFoto type="file" hidden [accept]="tiposDeFoto" (change)="enviarFoto(campoFoto)" />
-          <app-avatar-usuario
-            tamanho="lg"
-            [nome]="u.nome"
-            [foto]="fotoUrl()"
-            [editavel]="true"
-            (trocarFoto)="campoFoto.click()"
+    @if (dados(); as pessoa) {
+      <div class="es-card">
+        <section class="identidade">
+          <input #campoDaFoto type="file" hidden [accept]="tiposDeFoto" (change)="enviarFoto(campoDaFoto)" />
+          <app-avatar-usuario grande [nome]="pessoa.nome" [foto]="fotoUrl()" />
+          <div>
+            <h2>{{ pessoa.nome }}</h2>
+            <p class="es-muted">{{ nomeDoPerfil[pessoa.perfil] }}</p>
+            <button matButton="outlined" type="button" (click)="campoDaFoto.click()">Trocar foto</button>
+            @if (fotoUrl()) {
+              <button matButton type="button" class="botao-perigo" (click)="removerFoto()">Remover foto</button>
+            }
+          </div>
+        </section>
+
+        <section>
+          <dl class="es-dados">
+            @for (campo of campos(); track campo.rotulo) {
+              <div appCampoFixo [rotulo]="campo.rotulo" [valor]="campo.valor"></div>
+            }
+          </dl>
+        </section>
+
+        <section class="preferencia">
+          <div>
+            <h2 id="modo-escuro">Modo escuro</h2>
+            <p class="es-muted">Menos brilho para ambientes com pouca luz.</p>
+          </div>
+          <mat-slide-toggle
+            hideIcon
+            aria-labelledby="modo-escuro"
+            [checked]="tema.escuro()"
+            (change)="tema.alternar()"
           />
-          <div class="identidade__texto">
-            <h2>{{ u.nome }}</h2>
-            <p class="es-muted">{{ nomeDoPerfil[u.perfil] }}</p>
-            <div class="identidade__botoes">
-              <button matButton="outlined" type="button" (click)="campoFoto.click()">
-                <mat-icon>photo_camera</mat-icon>
-                Trocar foto
-              </button>
-              @if (fotoUrl()) {
-                <button matButton="outlined" type="button" class="botao-perigo" (click)="removerFoto()">
-                  <mat-icon>delete</mat-icon>
-                  Remover foto
-                </button>
-              }
-            </div>
-          </div>
         </section>
 
-        <section class="es-card painel">
-          <h2 class="es-secao-titulo">Dados da conta</h2>
-          <div class="es-campos">
-            <app-campo-fixo rotulo="Nome" icone="person" [valor]="u.nome" />
-            <app-campo-fixo rotulo="E-mail" icone="mail" [valor]="u.email" />
-            @if (u.telefone) {
-              <app-campo-fixo rotulo="Telefone" icone="phone" [valor]="formatarTel(u.telefone)" />
-            }
-            @if (u.nomeCondominio) {
-              <app-campo-fixo rotulo="Condomínio" icone="apartment" [valor]="u.nomeCondominio" />
-            }
-            @if (u.descricaoUnidade) {
-              <app-campo-fixo rotulo="Unidade" icone="home" [valor]="u.descricaoUnidade" />
-            }
-            @if (u.ramal !== null) {
-              <app-campo-fixo rotulo="Ramal" icone="phone_in_talk" [valor]="String(u.ramal)" />
-            }
-            @if (u.cargo) {
-              <app-campo-fixo rotulo="Cargo" icone="badge" [valor]="nomeCargo(u.cargo)" />
-            }
-            @if (u.dataAdmissao) {
-              <app-campo-fixo rotulo="Data de admissão" icone="event" [valor]="formatarDt(u.dataAdmissao)" />
-            }
+        <section class="preferencia">
+          <div>
+            <h2>Senha</h2>
+            <p class="es-muted">Trocar a senha encerra as outras sessões abertas.</p>
           </div>
-        </section>
-
-        <section class="es-card painel preferencias">
-          <h2 class="es-secao-titulo">Preferências e segurança</h2>
-          <div class="linha-pref">
-            <div>
-              <strong>Modo escuro</strong>
-              <p class="es-muted">Reduz o brilho da tela em ambientes com pouca luz.</p>
-            </div>
-            <mat-slide-toggle [checked]="tema.escuro()" (change)="tema.alternar()" aria-label="Ativar modo escuro" />
-          </div>
-          <div class="linha-pref">
-            <div>
-              <strong>Senha de acesso</strong>
-              <p class="es-muted">Ao alterar sua senha, as demais sessões abertas são encerradas.</p>
-            </div>
-            <a matButton="outlined" routerLink="/alterar-senha">
-              <mat-icon>lock</mat-icon>
-              Alterar senha
-            </a>
-          </div>
+          <a matButton="outlined" routerLink="/alterar-senha">Alterar senha</a>
         </section>
       </div>
+    } @else {
+      <section class="es-card">
+        <app-esqueleto-lista />
+      </section>
     }
   `,
   styles: `
-    .grade {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      max-width: 880px;
+    .es-card {
+      max-width: 760px;
     }
 
-    .painel {
-      padding: 22px;
+    section {
+      padding: 24px;
+
+      & + section {
+        border-top: 1px solid var(--es-border);
+      }
+    }
+
+    p {
+      margin-top: 2px;
+      font-size: var(--es-texto-md);
     }
 
     .identidade {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 20px;
-    }
-
-    .identidade__texto {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      gap: 24px;
 
       h2 {
-        font-size: 1.25rem;
+        font-size: var(--es-texto-xl);
+      }
+
+      button {
+        margin-top: 12px;
       }
     }
 
-    .identidade__botoes {
+    .preferencia {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .linha-pref {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0;
-
-      & + .linha-pref {
-        border-top: 1px solid var(--es-border);
-      }
-
-      p {
-        font-size: 0.8125rem;
-      }
+      gap: 16px;
     }
   `,
-  imports: [AvatarUsuario, CampoFixo, EsqueletoLista, MatButton, MatIcon, MatSlideToggle, RouterLink, Titulo]
+  imports: [AvatarUsuario, CampoFixo, EsqueletoLista, MatButton, MatSlideToggle, RouterLink, Titulo]
 })
 export class PerfilUsuarioTela {
   private readonly avisos = inject(Avisos);
@@ -167,9 +121,6 @@ export class PerfilUsuarioTela {
 
   protected readonly tiposDeFoto = TIPOS_DE_FOTO.join(',');
   protected readonly nomeDoPerfil = NOME_DO_PERFIL;
-  protected readonly formatarTel = formatarTelefone;
-  protected readonly formatarDt = formatarData;
-  protected readonly String = String;
 
   private readonly consulta = this.usuarioApi.obterUsuarioLogado();
   protected readonly dados = computed(() => (this.consulta.hasValue() ? this.consulta.value() : null));
@@ -179,13 +130,24 @@ export class PerfilUsuarioTela {
     return caminho ? obterUrlDoArquivo(caminho) : null;
   });
 
+  /** Só o que se aplica à pessoa: um administrador não tem unidade, e um morador não tem cargo. */
+  protected readonly campos = computed(() => {
+    const dados = this.dados();
+    if (!dados) return [];
+
+    return [
+      { rotulo: 'E-mail', valor: dados.email },
+      { rotulo: 'Telefone', valor: formatarTelefone(dados.telefone) },
+      { rotulo: 'Condomínio', valor: dados.nomeCondominio },
+      { rotulo: 'Unidade', valor: dados.descricaoUnidade },
+      { rotulo: 'Ramal', valor: dados.ramal === null ? '' : String(dados.ramal) },
+      { rotulo: 'Cargo', valor: dados.cargo === 'Sindico' ? 'Síndico' : dados.cargo },
+      { rotulo: 'Data de admissão', valor: dados.dataAdmissao && formatarData(dados.dataAdmissao) }
+    ].flatMap(({ rotulo, valor }) => (valor ? [{ rotulo, valor }] : []));
+  });
+
   constructor() {
     avisarFalhas(this.consulta);
-  }
-
-  protected nomeCargo(cargo: string): string {
-    const mapa: Record<string, string> = { Sindico: 'Síndico', Porteiro: 'Porteiro', Zelador: 'Zelador' };
-    return mapa[cargo] ?? cargo;
   }
 
   protected enviarFoto(campo: HTMLInputElement): void {

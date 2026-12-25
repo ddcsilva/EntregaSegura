@@ -14,12 +14,12 @@ html {
       primary: #0b4f9c,
       on-primary: #ffffff,
       surface: #ffffff,
-      background: #f4f6f9,
-      error: #b91c1c,
-      on-surface: #0f172a,
-      on-surface-variant: #475569,
-      outline: #64748b,
-      outline-variant: #e2e8f0
+      background: #f3f5f8,
+      error: #b3261e,
+      on-surface: #0f1e36,
+      on-surface-variant: #4a5a70,
+      outline: #6b7c93,
+      outline-variant: #dfe5ec
     )
   );
 
@@ -32,28 +32,22 @@ html {
 
   @include mat.button-overrides(
     (
-      filled-container-shape: 8px,
-      outlined-container-shape: 8px,
-      text-container-shape: 8px,
-      tonal-container-shape: 8px,
+      filled-container-shape: var(--es-raio-controle),
+      outlined-container-shape: var(--es-raio-controle),
+      text-container-shape: var(--es-raio-controle),
+      tonal-container-shape: var(--es-raio-controle),
       outlined-outline-color: var(--es-border-strong)
-    )
-  );
-
-  @include mat.card-overrides(
-    (
-      outlined-container-shape: 12px,
-      outlined-container-color: var(--es-bg-surface),
-      outlined-outline-color: var(--es-border),
-      elevated-container-color: var(--es-bg-surface),
-      elevated-container-shape: 12px
     )
   );
 
   @include mat.dialog-overrides(
     (
-      container-shape: 14px,
-      container-color: var(--es-bg-surface)
+      container-shape: var(--es-raio-painel),
+      container-color: var(--es-bg-surface),
+      supporting-text-color: var(--es-text),
+      subhead-size: var(--es-texto-xl),
+      subhead-line-height: 1.75rem,
+      subhead-weight: 700
     )
   );
 
@@ -76,7 +70,7 @@ html {
   @include mat.menu-overrides(
     (
       container-color: var(--es-bg-surface),
-      container-shape: 10px
+      container-shape: var(--es-raio-controle)
     )
   );
 }
@@ -86,61 +80,72 @@ html.tema-escuro {
 
   @include mat.theme-overrides(
     (
-      primary: #60a5fa,
-      on-primary: #0b1120,
-      surface: #111827,
-      surface-container: #1e293b,
-      surface-container-low: #111827,
-      surface-container-high: #1e293b,
-      surface-container-highest: #334155,
-      background: #0b1120,
-      on-surface: #f1f5f9,
-      on-surface-variant: #cbd5e1,
-      outline: #64748b,
-      outline-variant: #1e293b,
-      error: #f87171,
-      on-error: #450a0a
+      primary: #7db4f5,
+      on-primary: #0a1c33,
+      surface: #142036,
+      surface-container: #1a2841,
+      surface-container-low: #142036,
+      surface-container-high: #1a2841,
+      surface-container-highest: #20304c,
+      background: #0c1424,
+      on-surface: #eef3fa,
+      on-surface-variant: #b3c1d5,
+      outline: #7c8fab,
+      outline-variant: #263651,
+      error: #ff9b92,
+      on-error: #45100b
     )
   );
 }
 
-// Botões de ícone e de texto com significado semântico
-.botao-principal {
-  --mat-icon-button-icon-color: var(--es-primary);
+.mat-mdc-button-base {
+  --mat-button-filled-label-text-weight: 600;
+  --mat-button-outlined-label-text-weight: 600;
+  --mat-button-text-label-text-weight: 600;
 }
 
-.botao-sucesso {
-  --mat-icon-button-icon-color: var(--es-success);
-}
-
+// Confirmação do que não pode ser desfeito
 .botao-perigo {
-  --mat-icon-button-icon-color: var(--es-danger);
+  --mat-button-filled-container-color: #b3261e;
+  --mat-button-filled-label-text-color: #ffffff;
   --mat-button-text-label-text-color: var(--es-danger);
-  --mat-button-filled-container-color: #b91c1c;
-  --mat-button-filled-label-text-color: #ffffff;
+  --mat-button-outlined-label-text-color: var(--es-danger);
 }
 
-html.tema-escuro .botao-perigo {
-  --mat-button-filled-container-color: #dc2626;
-  --mat-button-filled-label-text-color: #ffffff;
+.item-perigoso {
+  --mat-menu-item-label-text-color: var(--es-danger);
+  --mat-menu-item-icon-color: var(--es-danger);
 }
 
-// Avisos flutuantes (renderizados no overlay global fora dos componentes)
+// Campo de seleção ao lado da pesquisa, sem rótulo flutuante e com a mesma altura
+.campo-compacto {
+  --mat-form-field-container-height: var(--es-altura-controle);
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-form-field-container-text-size: var(--es-texto-md);
+  --mat-select-trigger-text-size: var(--es-texto-md);
+  --mat-form-field-outlined-container-shape: var(--es-raio-controle);
+  --mat-form-field-outlined-outline-color: var(--es-border-strong);
+
+  background: var(--es-bg-surface);
+  border-radius: var(--es-raio-controle);
+}
+
+// Avisos flutuantes, desenhados fora dos componentes
 .aviso-flutuante {
   --mat-snack-bar-supporting-text-color: #ffffff;
   --mat-icon-button-icon-color: #ffffff;
-  --mat-snack-bar-container-shape: 10px;
+  --mat-snack-bar-container-shape: var(--es-raio-controle);
 
   &.aviso-sucesso {
-    --mat-snack-bar-container-color: #166534;
+    --mat-snack-bar-container-color: #17603a;
   }
 
   &.aviso-atencao {
-    --mat-snack-bar-container-color: #9a3412;
+    --mat-snack-bar-container-color: #7a4600;
   }
 
   &.aviso-erro {
-    --mat-snack-bar-container-color: #991b1b;
+    --mat-snack-bar-container-color: #9b1c15;
   }
 }
 
@@ -153,6 +158,16 @@ html.tema-escuro .botao-perigo {
   pointer-events: none;
 }
 
-.mat-mdc-dialog-container .mdc-dialog__surface {
-  border: 1px solid var(--es-border);
+// O Material reserva 40px acima do título do diálogo, o que o afasta da borda
+.mat-mdc-dialog-title.mdc-dialog__title {
+  padding: 20px 24px 4px;
+
+  &::before {
+    display: none;
+  }
+}
+
+.mat-mdc-dialog-actions.mat-mdc-dialog-actions {
+  gap: 8px;
+  padding: 12px 24px 20px;
 }

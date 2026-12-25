@@ -1,57 +1,34 @@
 import { Component, input } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
 
-/** Informação somente leitura para telas de detalhe ou resumo de formulários. */
+/** Nome e valor para leitura. Use dentro de um `<dl class="es-dados">`. */
 @Component({
-  selector: 'app-campo-fixo',
+  // Um elemento próprio entre o <dl> e o <dt> deixaria a lista inválida para o leitor de tela
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'div[appCampoFixo]',
   template: `
-    <div class="fixo">
-      <span class="fixo__rotulo">{{ rotulo() }}</span>
-      <span class="fixo__valor">
-        @if (icone()) {
-          <mat-icon aria-hidden="true">{{ icone() }}</mat-icon>
-        }
-        {{ valor() || '—' }}
-      </span>
-    </div>
+    <dt>{{ rotulo() }}</dt>
+    <dd>{{ valor() || 'Não informado' }}</dd>
   `,
   styles: `
-    .fixo {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 10px 12px;
-      border-radius: var(--es-radius-md);
-      background: var(--es-bg-surface-subtle);
-      border: 1px solid var(--es-border);
+    :host {
+      display: block;
+      min-width: 0;
     }
 
-    .fixo__rotulo {
+    dt {
       color: var(--es-text-muted);
-      font-size: 0.75rem;
-      font-weight: 500;
+      font-size: var(--es-texto-sm);
     }
 
-    .fixo__valor {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--es-text);
-      font-size: 0.9rem;
-      font-weight: 500;
-
-      .mat-icon {
-        font-size: 17px;
-        width: 17px;
-        height: 17px;
-        color: var(--es-text-muted);
-      }
+    dd {
+      margin: 2px 0 0;
+      font-size: var(--es-texto-md);
+      font-weight: 600;
+      overflow-wrap: anywhere;
     }
-  `,
-  imports: [MatIcon]
+  `
 })
 export class CampoFixo {
   readonly rotulo = input.required<string>();
-  readonly icone = input('');
   readonly valor = input.required<string>();
 }

@@ -13,7 +13,8 @@ export class Dialogos {
     return this.dialog
       .open(Confirmacao, {
         data: dados,
-        maxWidth: 600,
+        width: '440px',
+        maxWidth: '94vw',
         autoFocus: dados.perigosa ? '.cancelar' : '.confirmar'
       })
       .afterClosed()

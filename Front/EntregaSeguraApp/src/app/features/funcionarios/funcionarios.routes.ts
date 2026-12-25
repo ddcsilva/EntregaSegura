@@ -7,5 +7,5 @@ export default rotasDoCadastro({
   tituloDaLista: 'Funcionários',
   cadastro: CadastroDeFuncionario,
   item: 'funcionário',
-  tituloDeCriacao: 'Novo Funcionário'
+  tituloDeCriacao: 'Novo funcionário'
 });

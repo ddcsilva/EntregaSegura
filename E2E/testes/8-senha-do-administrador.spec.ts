@@ -4,7 +4,7 @@ import { test } from '../apoio/teste';
 test('administrador troca a própria senha', async ({ tela }) => {
   await tela.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO);
 
-  await tela.itemDoMenu('Alterar senha').click();
+  await tela.escolherNaConta('Alterar senha');
   await tela.trocarSenha(SENHA_DE_DEMONSTRACAO, NOVA_SENHA);
   await tela.sair();
 

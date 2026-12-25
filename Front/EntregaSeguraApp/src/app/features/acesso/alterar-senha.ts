@@ -15,16 +15,9 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
 @Component({
   selector: 'app-alterar-senha',
   template: `
-    <app-moldura-de-formulario
-      [tela]="tela"
-      [mostrarVoltar]="!senhaProvisoria"
-      subtitulo="Use uma senha forte e exclusiva para proteger o acesso ao condomínio."
-    >
+    <app-moldura-de-formulario class="estreita" [tela]="tela" [mostrarVoltar]="!senhaProvisoria">
       @if (senhaProvisoria) {
-        <div class="aviso" role="status">
-          <mat-icon aria-hidden="true">security</mat-icon>
-          <p>Sua senha é provisória. Crie uma nova para começar a usar o sistema.</p>
-        </div>
+        <p class="aviso">Sua senha é provisória. Crie uma nova para começar a usar o sistema.</p>
       }
 
       <div class="pilha">
@@ -38,7 +31,6 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
           rotulo="Nova senha"
           tipo="password"
           autocomplete="new-password"
-          dica="8 caracteres ou mais, com maiúscula, minúscula, número e símbolo."
           [campo]="formulario.novaSenha"
         />
 
@@ -62,38 +54,26 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
   `,
   styles: `
     .aviso {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      padding: 12px 14px;
-      border-radius: var(--es-radius-md);
-      border: 1px solid var(--es-status-info-border);
-      background: var(--es-status-info-bg);
-      color: var(--es-status-info-fg);
-      font-size: 0.875rem;
+      margin-bottom: 24px;
       font-weight: 500;
+      line-height: 1.5;
     }
 
     .pilha {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      max-width: 480px;
+      gap: 16px;
     }
 
     .regras {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 6px 12px;
-      margin: -4px 0 4px;
-      padding: 12px 14px;
-      list-style: none;
-      border-radius: var(--es-radius-md);
-      background: var(--es-bg-surface-subtle);
-      border: 1px solid var(--es-border);
-      font-size: 0.8125rem;
+      margin: 0 0 8px;
+      padding: 0;
       color: var(--es-text-muted);
+      font-size: var(--es-texto-sm);
+      list-style: none;
 
       li {
         display: flex;
@@ -101,15 +81,14 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
         gap: 6px;
       }
 
-      li.ok {
+      .ok {
         color: var(--es-success);
-        font-weight: 500;
       }
 
       .mat-icon {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
       }
     }
   `,
@@ -151,7 +130,7 @@ export class AlterarSenha {
 
   protected readonly tela: TelaDeFormulario<typeof VAZIO> = {
     formulario: this.formulario,
-    titulo: signal(this.senhaProvisoria ? 'Ativar sua conta' : 'Alterar Senha'),
+    titulo: signal(this.senhaProvisoria ? 'Crie sua senha' : 'Alterar senha'),
     rotaDeVolta: '/inicio',
     alterado: signal(false),
     somenteLeitura: signal(false),

@@ -124,9 +124,9 @@ export const alteracoesNaoSalvasGuard: CanDeactivateFn<{ cadastro: { alterado: S
   if (!tela.cadastro.alterado() || !inject(Sessao).estaAutenticado()) return true;
 
   return inject(Dialogos).perguntar({
-    titulo: 'Alterações não salvas',
-    mensagem: 'Deseja sair sem salvar?',
-    informacaoAdicional: 'O que você digitou será perdido.',
+    titulo: 'Sair sem salvar?',
+    mensagem: 'O que você digitou será perdido.',
+    acao: 'Sair sem salvar',
     perigosa: true
   });
 };

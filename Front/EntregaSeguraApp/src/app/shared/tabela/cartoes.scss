@@ -1,0 +1,69 @@
+// Linhas da lista em cartões, quando a tabela não cabe
+.cartoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 4px 16px 16px;
+
+  & + & {
+    border-top: 1px solid var(--es-border);
+  }
+}
+
+/* O cartão inteiro abre o registro. Os botões vêm depois do link e ficam por cima. */
+.cartao .abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.cartao__corpo {
+  flex: 1;
+  min-width: 0;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 10px;
+  font-size: var(--es-texto-sm);
+
+  div {
+    display: flex;
+    gap: 6px;
+
+    /* O complemento mais importante tem a própria linha; os outros dividem as seguintes */
+    &:first-child {
+      flex-basis: 100%;
+    }
+  }
+
+  dt {
+    color: var(--es-text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+@media (min-width: 721px) {
+  .cartao__corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  .cartao__acao {
+    grid-area: 1 / 2 / span 2;
+  }
+}
