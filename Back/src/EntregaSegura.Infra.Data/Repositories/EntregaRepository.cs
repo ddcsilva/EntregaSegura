@@ -27,9 +27,10 @@ public class EntregaRepository : RepositoryBase<Entrega>, IEntregaRepository
     private static IQueryable<Entrega> IncluirDetalhes(IQueryable<Entrega> consulta)
     {
         return consulta
-            .Include(e => e.Morador).ThenInclude(m => m.Unidade)
+            .Include(e => e.Morador).ThenInclude(m => m.Unidade).ThenInclude(u => u.Condominio)
             .Include(e => e.Morador).ThenInclude(m => m.Pessoa)
             .Include(e => e.Funcionario).ThenInclude(f => f.Pessoa)
+            .Include(e => e.FuncionarioRetirada).ThenInclude(f => f.Pessoa)
             .Include(e => e.Transportadora);
     }
 }

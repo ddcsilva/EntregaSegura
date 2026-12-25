@@ -18,7 +18,14 @@ export interface DadosDaSessao {
 export interface UsuarioLogado {
   nome: string;
   email: string;
+  telefone: string | null;
   perfil: Perfil;
   deveTrocarSenha: boolean;
   foto: string | null;
+  condominioId: number | null;
+  nomeCondominio: string | null;
+  descricaoUnidade: string | null;
+  ramal: number | null;
+  cargo: string | null;
+  dataAdmissao: string | null;
 }

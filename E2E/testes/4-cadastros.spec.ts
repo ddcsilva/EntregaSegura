@@ -27,7 +27,7 @@ test.describe('administrador', () => {
       await expect(tela.campo('Logradouro')).toHaveValue('Praça da Sé');
     });
 
-    await tela.preencher({ 'Número': 50, 'Quantidade de Blocos': 1, 'Andares por Bloco': 2, 'Unidades por Andar': 11 });
+    await tela.preencher({ 'Número': 50, 'Quantidade de Blocos': 2, 'Andares por Bloco': 2, 'Unidades por Andar': 11 });
     await expect(tela.page.getByText('O valor máximo é 10.')).toBeVisible();
     await tela.preencher({ 'Unidades por Andar': 3 });
     await tela.fotografar('08-condominio-novo');
@@ -37,7 +37,7 @@ test.describe('administrador', () => {
 
     await tela.ir('/unidades');
     await tela.escolher('Condomínio', nome);
-    await expect(tela.page.getByText('1 - 5 de 6')).toBeVisible();
+    await expect(tela.page.getByText('1 - 10 de 12')).toBeVisible();
     await tela.fotografar('09-unidades-criadas');
 
     await tela.abrirEdicao('/condominios', nome);
@@ -150,7 +150,13 @@ test.describe('administrador', () => {
     await telaDoZelador.entrar(zelador.email, SENHA_PROVISORIA);
     await telaDoZelador.deveAvisar('Seu acesso foi encerrado.');
 
-    await tela.deveExcluir('/funcionarios', zelador.nome);
+    await tela.ir('/funcionarios');
+    await tela.page.getByRole('button', { name: /^Todos/ }).click();
+    await tela.pesquisar(zelador.nome);
+    await tela.acao(zelador.nome, 'Excluir').click();
+    await tela.confirmar();
+    await tela.deveAvisar('Registro excluído com sucesso!');
+    await expect(tela.linhas(zelador.nome)).toHaveCount(0);
   });
 });
 
@@ -159,15 +165,18 @@ test.describe('síndico', () => {
 
   test('condomínio: vê e edita só o seu', async ({ tela }) => {
     await tela.ir('/condominios');
-    await expect(tela.linhas(BOA_VISTA)).toHaveCount(1);
-    await expect(tela.linhas(JARDIM_DAS_FLORES)).toHaveCount(0);
+    await expect(tela.page.getByRole('heading', { name: 'Meu Condomínio' })).toBeVisible();
+    await expect(tela.page.getByRole('heading', { name: BOA_VISTA })).toBeVisible();
+    await expect(tela.page.getByText(JARDIM_DAS_FLORES)).toHaveCount(0);
     await expect(tela.page.getByLabel('Excluir')).toHaveCount(0);
     await expect(tela.page.getByRole('link', { name: 'Novo Condomínio' })).toHaveCount(0);
 
     await tela.ir('/condominios/novo');
-    await tela.deveEstarEm('/entregas');
+    await tela.deveEstarEm('/inicio');
 
-    await tela.abrirEdicao('/condominios', BOA_VISTA);
+    await tela.ir('/condominios');
+    await tela.page.getByRole('link', { name: 'Editar condomínio' }).click();
+    await expect(tela.page.getByText('Edição: ')).toBeVisible();
     await tela.preencher({ 'Número': 56 });
     await tela.salvar();
   });
@@ -200,5 +209,25 @@ test.describe('síndico', () => {
     });
 
     await tela.deveExcluir('/moradores', morador.nome);
+  });
+
+  test('funcionário: síndico gerencia zeladores do próprio condomínio, mas não síndicos', async ({ tela }) => {
+    const zelador = criarPessoa('Jorge Zelador', 25);
+
+    await tela.ir('/funcionarios');
+    await expect(tela.linhas('José Almeida').getByLabel('Editar')).toHaveCount(0);
+    await expect(tela.linhas('José Almeida').getByLabel('Excluir')).toHaveCount(0);
+
+    await tela.ir('/funcionarios/novo');
+    await tela.preencherPessoa(zelador);
+    await tela.escolher('Cargo', 'Zelador');
+    await tela.preencher({ 'Data de Admissão': '05/08/2026' });
+    await tela.salvar();
+
+    await tela.abrirEdicao('/funcionarios', zelador.nome);
+    await tela.preencher({ 'Telefone': '11970000099' });
+    await tela.salvar();
+
+    await tela.deveExcluir('/funcionarios', zelador.nome);
   });
 });

@@ -1,53 +1,91 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
   contentChild,
+  contentChildren,
   inject,
   input,
   linkedSignal,
   OnInit,
+  output,
   ResourceRef,
-  signal
+  signal,
+  TemplateRef
 } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import { EsqueletoLista } from '@app/shared/esqueleto/esqueleto-lista';
+import { EstadoVazio } from '@app/shared/estado-vazio/estado-vazio';
 import { AcoesDaLinha } from './acoes-da-linha';
+import { CelulaDaColuna } from './celula-da-coluna';
 import { Coluna, textoDaColuna } from './coluna';
 import { EstadoDaLista } from './estado-da-lista';
 import { criarPaginadorEmPortugues } from './paginador-em-portugues';
 import { comparar, corresponde } from './pesquisa';
 
-const TAMANHOS_DE_PAGINA = [5, 10, 20];
+const TAMANHOS_DE_PAGINA = [10, 25, 50];
 
-/** Lista com pesquisa, ordenação e paginação. O estado fica no endereço da página. */
+/** Lista responsiva (tabela no desktop, cards no mobile) com pesquisa, ordenação e paginação na URL. */
 @Component({
   selector: 'app-tabela',
   templateUrl: './tabela.html',
   styleUrl: './tabela.scss',
   providers: [{ provide: MatPaginatorIntl, useFactory: criarPaginadorEmPortugues }],
-  imports: [MatButton, MatPaginator, MatSort, MatSortHeader, MatTableModule, NgTemplateOutlet]
+  imports: [
+    EsqueletoLista,
+    EstadoVazio,
+    MatButton,
+    MatIcon,
+    MatIconButton,
+    MatPaginator,
+    MatSort,
+    MatSortHeader,
+    MatTableModule,
+    NgTemplateOutlet,
+    RouterLink
+  ]
 })
 export class Tabela<T extends { id: number }> implements OnInit {
   readonly colunas = input.required<readonly Coluna<T>[]>();
   readonly dados = input.required<ResourceRef<T[] | undefined>>();
-  /** Restrição que se soma à pesquisa, como a escolha de um condomínio. */
+  /** Restrição que se soma à pesquisa, como a escolha de um condomínio ou status. */
   readonly filtro = input<((item: T) => boolean) | null>(null);
+  readonly linhaInativa = input<((item: T) => boolean) | null>(null);
+  readonly vazioTitulo = input('Nenhum registro encontrado.');
+  readonly vazioDescricao = input('');
+  readonly vazioIcone = input('inbox');
+  readonly vazioRota = input<string | null>(null);
+  readonly vazioTextoAcao = input('');
+  readonly placeholderPesquisa = input('Pesquisar');
+  readonly cliqueNaLinha = input(false);
+  readonly abrirLinha = output<T>();
 
   protected readonly acoes = contentChild(AcoesDaLinha<T>);
+  private readonly celulas = contentChildren(CelulaDaColuna<T>);
 
   private readonly rota = inject(ActivatedRoute);
   private readonly estado = inject(EstadoDaLista);
   private readonly parametros = this.rota.snapshot.queryParamMap;
 
+  protected readonly ehMobile = toSignal(
+    inject(BreakpointObserver)
+      .observe('(max-width: 720px)')
+      .pipe(map(({ matches }) => matches)),
+    { requireSync: true }
+  );
+
   protected readonly pesquisa = signal(this.parametros.get('pesquisa') ?? '');
   protected readonly ordem = signal<Sort>(lerOrdem(this.parametros.get('ordem')));
   protected readonly tamanhos = TAMANHOS_DE_PAGINA;
   protected readonly tamanho = signal(lerTamanho(this.parametros.get('itens')));
-  /** Volta à primeira página quando o filtro muda. A primeira leitura vem do endereço. */
   private readonly paginaEscolhida = linkedSignal<unknown, number>({
     source: this.filtro,
     computation: (_, anterior) => (anterior ? 0 : lerPagina(this.parametros.get('pagina')))
@@ -57,6 +95,23 @@ export class Tabela<T extends { id: number }> implements OnInit {
     ...this.colunas().map(coluna => coluna.id),
     ...(this.acoes() ? ['acoes'] : [])
   ]);
+
+  protected readonly colunaDestaque = computed(
+    () => this.colunas().find(coluna => coluna.destaqueNoCard) ?? this.colunas()[0]
+  );
+
+  protected readonly colunasDoCard = computed(() => {
+    const destaque = this.colunaDestaque()?.id;
+    return this.colunas().filter(coluna => coluna.id !== destaque && !coluna.ocultarNoCard);
+  });
+
+  private readonly mapaDeTemplates = computed(() => {
+    const mapa = new Map<string, TemplateRef<{ $implicit: T }>>();
+    for (const celula of this.celulas()) mapa.set(celula.appCelulaDaColuna(), celula.template);
+    return mapa;
+  });
+
+  protected readonly carregando = computed(() => !this.dados().hasValue() && !this.dados().error());
 
   protected readonly encontrados = computed(() => {
     const dados = this.dados();
@@ -75,7 +130,6 @@ export class Tabela<T extends { id: number }> implements OnInit {
     return [...this.encontrados()].sort((a, b) => sentido * comparar(coluna.valor(a), coluna.valor(b)));
   });
 
-  /** A lista pode encolher, por exemplo depois de uma exclusão. */
   protected readonly pagina = computed(() => {
     const ultima = Math.max(0, Math.ceil(this.encontrados().length / this.tamanho()) - 1);
     return Math.min(this.paginaEscolhida(), ultima);
@@ -86,16 +140,21 @@ export class Tabela<T extends { id: number }> implements OnInit {
     return this.ordenados().slice(inicio, inicio + this.tamanho());
   });
 
-  /** Vazio enquanto carrega, para não dizer que não há registros antes de saber. */
-  protected readonly mensagem = computed(() =>
-    this.dados().hasValue() ? 'Nenhum registro encontrado.' : this.dados().error() ? '' : 'Carregando…'
-  );
+  protected readonly filtrando = computed(() => Boolean(this.pesquisa().trim() || this.filtro()));
 
   protected readonly texto = textoDaColuna;
   protected readonly identificar = (_: number, item: T) => item.id;
 
   ngOnInit(): void {
     this.estado.iniciar(this.rota);
+  }
+
+  protected templateDaColuna(id: string): TemplateRef<{ $implicit: T }> | null {
+    return this.mapaDeTemplates().get(id) ?? null;
+  }
+
+  protected estaInativa(item: T): boolean {
+    return this.linhaInativa()?.(item) ?? false;
   }
 
   protected pesquisar(texto: string): void {
@@ -118,9 +177,11 @@ export class Tabela<T extends { id: number }> implements OnInit {
       itens: pageSize === TAMANHOS_DE_PAGINA[0] ? null : pageSize
     });
   }
-}
 
-// O endereço pode ser editado à mão, então um valor estranho vira o padrão
+  protected aoClicarNaLinha(item: T): void {
+    if (this.cliqueNaLinha()) this.abrirLinha.emit(item);
+  }
+}
 
 function lerPagina(texto: string | null): number {
   const pagina = Number(texto);

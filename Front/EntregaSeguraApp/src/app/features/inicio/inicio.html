@@ -1,0 +1,271 @@
+<app-titulo [titulo]="saudacao()" [subtitulo]="subtitulo()">
+  @if (podeCriar) {
+    <a acoes matButton="filled" routerLink="/entregas/novo">
+      <mat-icon>add</mat-icon>
+      Nova Entrega
+    </a>
+  }
+</app-titulo>
+
+@if (erro()) {
+  <section class="es-card">
+    <app-estado-vazio
+      icone="cloud_off"
+      titulo="Não foi possível carregar o painel."
+      descricao="Tente atualizar os dados em instantes."
+    >
+      <button matButton="outlined" type="button" (click)="recarregar()">Tentar novamente</button>
+    </app-estado-vazio>
+  </section>
+} @else if (carregando()) {
+  <section class="es-card">
+    <app-esqueleto-lista [linhas]="4" />
+  </section>
+} @else if (ehMorador) {
+  @if (pendentes().length > 0) {
+    <div class="banner-morador" role="status">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      <span>
+        Você tem <strong>{{ pendentes().length }}</strong>
+        {{ pendentes().length === 1 ? 'encomenda aguardando retirada' : 'encomendas aguardando retirada' }} na portaria.
+      </span>
+    </div>
+
+    <div class="cards-morador">
+      @for (entrega of pendentes(); track entrega.id) {
+        <article class="es-card card-pacote">
+          <div class="card-pacote__topo">
+            <app-badge-status
+              [texto]="entrega.status"
+              [tom]="badgeDe(entrega.status).tom"
+              [icone]="badgeDe(entrega.status).icone"
+            />
+            <span class="es-subtle tempo es-tabular">{{ textoEspera(entrega.dataRecebimento) }}</span>
+          </div>
+
+          <h2>{{ entrega.descricao }}</h2>
+          <p class="es-muted card-pacote__meta">{{ entrega.nomeTransportadora }}</p>
+          <p class="es-subtle card-pacote__meta">Recebida por {{ entrega.nomeFuncionario }}</p>
+
+          @if (entrega.observacoes) {
+            <p class="card-pacote__obs">{{ entrega.observacoes }}</p>
+          }
+
+          @if (entrega.codigoRetirada) {
+            <div class="pin">
+              <div>
+                <small>Código de retirada</small>
+                <strong class="es-tabular">{{ entrega.codigoRetirada }}</strong>
+              </div>
+              <button
+                matIconButton
+                type="button"
+                aria-label="Copiar código de retirada"
+                matTooltip="Copiar código"
+                (click)="copiarPin(entrega.codigoRetirada)"
+              >
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          }
+
+          <div class="card-pacote__rodape">
+            <a matButton="outlined" [routerLink]="['/entregas', entrega.id]">Ver detalhes</a>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <section class="es-card">
+      <app-estado-vazio
+        icone="inventory_2"
+        titulo="Nenhuma encomenda pendente"
+        descricao="Quando chegar uma entrega para a sua unidade, ela aparecerá aqui com o código de retirada."
+      />
+    </section>
+  }
+
+  @if (retiradasRecentes().length > 0) {
+    <section class="es-card secao-lista">
+      <div class="secao-lista__topo">
+        <h2>Histórico recente</h2>
+        <a matButton routerLink="/entregas">Ver todas</a>
+      </div>
+      <ul class="lista-simples">
+        @for (entrega of retiradasRecentes(); track entrega.id) {
+          <li>
+            <a class="linha-link" [routerLink]="['/entregas', entrega.id]">
+              <div class="es-celula-dupla">
+                <span class="es-celula-dupla__principal">{{ entrega.descricao }}</span>
+                <span class="es-celula-dupla__secundaria">{{ entrega.nomeTransportadora }}</span>
+              </div>
+              <span class="es-muted es-tabular data-item">
+                {{ entrega.dataRetirada | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else {
+  <div class="es-kpi-grid">
+    <a class="es-kpi-card" routerLink="/entregas" [queryParams]="{ status: 'recebida' }">
+      <div class="es-kpi-card__topo">
+        <span class="es-kpi-card__rotulo">Aguardando aviso</span>
+        <app-badge-status texto="Recebida" tom="recebida" icone="inventory_2" />
+      </div>
+      <strong class="es-kpi-card__valor">{{ recebidas().length }}</strong>
+      <span class="es-kpi-card__detalhe">Morador ainda não notificado</span>
+    </a>
+
+    <a class="es-kpi-card" routerLink="/entregas" [queryParams]="{ status: 'notificada' }">
+      <div class="es-kpi-card__topo">
+        <span class="es-kpi-card__rotulo">Aguardando retirada</span>
+        <app-badge-status texto="Notificada" tom="notificada" icone="mark_email_read" />
+      </div>
+      <strong class="es-kpi-card__valor">{{ notificadas().length }}</strong>
+      <span class="es-kpi-card__detalhe">E-mail já enviado ao morador</span>
+    </a>
+
+    <a class="es-kpi-card" routerLink="/entregas" [queryParams]="{ status: 'retirada' }">
+      <div class="es-kpi-card__topo">
+        <span class="es-kpi-card__rotulo">Retiradas hoje</span>
+        <app-badge-status texto="Retirada" tom="retirada" icone="task_alt" />
+      </div>
+      <strong class="es-kpi-card__valor">{{ retiradasHoje() }}</strong>
+      <span class="es-kpi-card__detalhe">Concluídas no dia de hoje</span>
+    </a>
+
+    <a
+      class="es-kpi-card"
+      [class.es-kpi-card--alerta]="atrasadas().length > 0"
+      routerLink="/entregas"
+      [queryParams]="{ status: 'pendentes' }"
+    >
+      <div class="es-kpi-card__topo">
+        <span class="es-kpi-card__rotulo">Paradas há +3 dias</span>
+        <app-badge-status
+          [texto]="atrasadas().length > 0 ? 'Atenção' : 'Em dia'"
+          [tom]="atrasadas().length > 0 ? 'alerta' : 'neutro'"
+          icone="schedule"
+        />
+      </div>
+      <strong class="es-kpi-card__valor">{{ atrasadas().length }}</strong>
+      <span class="es-kpi-card__detalhe">Pendentes desde antes de 3 dias</span>
+    </a>
+  </div>
+
+  @if (ehAdmin && resumoCondominios().length > 0) {
+    <section class="es-card secao-lista">
+      <div class="secao-lista__topo">
+        <h2>Resumo por condomínio</h2>
+        <a matButton routerLink="/condominios">Gerenciar</a>
+      </div>
+      <ul class="lista-simples">
+        @for (cond of resumoCondominios(); track cond.id) {
+          <li>
+            <a class="linha-link" routerLink="/entregas" [queryParams]="{ condominio: cond.id }">
+              <div class="es-celula-dupla">
+                <span class="es-celula-dupla__principal">{{ cond.nome }}</span>
+                <span class="es-celula-dupla__secundaria">{{ cond.cidade }}</span>
+              </div>
+              <div class="badges-linha">
+                @if (cond.atrasadas > 0) {
+                  <app-badge-status [texto]="cond.atrasadas + ' atrasada(s)'" tom="alerta" icone="schedule" />
+                }
+                <app-badge-status [texto]="cond.pendentes + ' pendente(s)'" tom="info" icone="inventory_2" />
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="es-card secao-lista">
+    <div class="secao-lista__topo">
+      <h2>Fila da portaria</h2>
+      <a matButton routerLink="/entregas" [queryParams]="{ status: 'pendentes' }">Ver todas</a>
+    </div>
+
+    @if (filaUrgente().length === 0) {
+      <app-estado-vazio
+        icone="task_alt"
+        titulo="Tudo em dia na portaria"
+        descricao="Não há nenhuma encomenda pendente de aviso ou retirada."
+      />
+    } @else {
+      <ul class="lista-simples">
+        @for (entrega of filaUrgente(); track entrega.id) {
+          <li class="fila-item">
+            <div class="es-celula-dupla">
+              <a class="es-celula-dupla__principal link-titulo" [routerLink]="['/entregas', entrega.id]">
+                {{ entrega.descricao }}
+              </a>
+              <span class="es-celula-dupla__secundaria">
+                {{ entrega.nomeMorador }} · {{ entrega.descricaoUnidade }}
+                @if (ehAdmin) {
+                  · {{ entrega.nomeCondominio }}
+                }
+              </span>
+            </div>
+
+            <div class="fila-item__dir">
+              @if (ehAtrasada(entrega)) {
+                <app-badge-status [texto]="textoEspera(entrega.dataRecebimento)" tom="alerta" icone="schedule" />
+              } @else {
+                <span class="es-subtle es-tabular data-item">{{ formatar(entrega.dataRecebimento) }}</span>
+              }
+              <app-badge-status
+                [texto]="entrega.status"
+                [tom]="badgeDe(entrega.status).tom"
+                [icone]="badgeDe(entrega.status).icone"
+              />
+              <button
+                matIconButton
+                type="button"
+                class="botao-sucesso"
+                aria-label="Confirmar retirada"
+                matTooltip="Confirmar retirada"
+                (click)="confirmarRetirada(entrega)"
+              >
+                <mat-icon>task_alt</mat-icon>
+              </button>
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="entrega.status === Status.Notificada ? 'Reenviar notificação' : 'Notificar morador'"
+                [matTooltip]="entrega.status === Status.Notificada ? 'Reenviar notificação' : 'Notificar morador'"
+                (click)="notificar(entrega)"
+              >
+                <mat-icon>email</mat-icon>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (ehSindico) {
+    <div class="atalhos">
+      <a class="es-card atalho" routerLink="/moradores">
+        <mat-icon aria-hidden="true">people</mat-icon>
+        <span>Moradores</span>
+      </a>
+      <a class="es-card atalho" routerLink="/unidades">
+        <mat-icon aria-hidden="true">home</mat-icon>
+        <span>Unidades</span>
+      </a>
+      <a class="es-card atalho" routerLink="/funcionarios">
+        <mat-icon aria-hidden="true">badge</mat-icon>
+        <span>Funcionários</span>
+      </a>
+      <a class="es-card atalho" routerLink="/condominios">
+        <mat-icon aria-hidden="true">apartment</mat-icon>
+        <span>Meu condomínio</span>
+      </a>
+    </div>
+  }
+}

@@ -14,5 +14,5 @@ export const perfilGuard: CanActivateChildFn = rota => {
     return true;
 
   inject(Avisos).aviso('Você não tem permissão para acessar esta página!');
-  return inject(Router).parseUrl('/entregas');
+  return inject(Router).parseUrl('/inicio');
 };

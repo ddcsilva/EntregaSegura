@@ -1,49 +1,59 @@
-<app-moldura-de-formulario icone="apartment" [tela]="cadastro">
-  <h2>Informações Gerais</h2>
-  <div class="campos">
-    <app-campo-de-texto rotulo="Nome" icone="business" [campo]="formulario.nome" />
-    <app-campo-de-texto
-      rotulo="CNPJ"
-      icone="business_center"
-      maiusculas
-      [mascara]="mascaraDeCnpj"
-      [campo]="formulario.cnpj"
-    />
-    <app-campo-de-texto rotulo="E-mail" icone="mail" tipo="email" [campo]="formulario.email" />
-    <app-campo-de-texto rotulo="Telefone" icone="phone" [mascara]="mascaraDeTelefone" [campo]="formulario.telefone" />
-  </div>
-
-  <h2>Endereço</h2>
-  <div class="campos">
-    <div class="cep">
-      <app-campo-de-texto
-        rotulo="CEP"
-        [mascara]="mascaraDeCep"
-        [campo]="formulario.cep"
-        (focusout)="buscarCep('seMudou')"
-      />
-      <!-- Sem o mousedown, o clique também tiraria o foco do campo, o que já faz a busca -->
-      <button
-        matMiniFab
-        type="button"
-        aria-label="Buscar CEP"
-        (mousedown)="$event.preventDefault()"
-        (click)="buscarCep('sempre')"
-      >
-        <mat-icon>search</mat-icon>
-      </button>
+<app-moldura-de-formulario [tela]="cadastro">
+  <div class="es-secao">
+    <h2 class="es-secao-titulo">Informações Gerais</h2>
+    <div class="es-campos">
+      <app-campo-de-texto rotulo="Nome" [campo]="formulario.nome" />
+      <app-campo-de-texto rotulo="CNPJ" maiusculas [mascara]="mascaraDeCnpj" [campo]="formulario.cnpj" />
+      <app-campo-de-texto rotulo="E-mail" tipo="email" [campo]="formulario.email" />
+      <app-campo-de-texto rotulo="Telefone" [mascara]="mascaraDeTelefone" [campo]="formulario.telefone" />
     </div>
-    <app-campo-de-texto rotulo="Logradouro" icone="location_on" [campo]="formulario.logradouro" />
-    <app-campo-numerico rotulo="Número" icone="place" [campo]="formulario.numero" />
-    <app-campo-de-texto rotulo="Bairro" icone="place" [campo]="formulario.bairro" />
-    <app-campo-de-texto rotulo="Cidade" icone="place" [campo]="formulario.cidade" />
-    <app-campo-de-selecao rotulo="Estado" icone="place" [opcoes]="estados" [campo]="formulario.estado" />
   </div>
 
-  <h2>Detalhes do Condomínio</h2>
-  <div class="campos">
-    <app-campo-numerico rotulo="Quantidade de Blocos" icone="apartment" [campo]="formulario.quantidadeBlocos" />
-    <app-campo-numerico rotulo="Andares por Bloco" icone="apartment" [campo]="formulario.quantidadeAndares" />
-    <app-campo-numerico rotulo="Unidades por Andar" icone="apartment" [campo]="formulario.quantidadeUnidades" />
+  <div class="es-secao">
+    <h2 class="es-secao-titulo">Endereço</h2>
+    <div class="es-campos">
+      <div class="cep">
+        <app-campo-de-texto
+          rotulo="CEP"
+          [mascara]="mascaraDeCep"
+          [campo]="formulario.cep"
+          (focusout)="buscarCep('seMudou')"
+        />
+        <!-- Sem o mousedown, o clique também tiraria o foco do campo, o que já faz a busca -->
+        <button
+          matButton="outlined"
+          type="button"
+          class="botao-cep"
+          aria-label="Buscar CEP"
+          (mousedown)="$event.preventDefault()"
+          (click)="buscarCep('sempre')"
+        >
+          <mat-icon>search</mat-icon>
+          Buscar
+        </button>
+      </div>
+      <app-campo-de-texto rotulo="Logradouro" [campo]="formulario.logradouro" />
+      <app-campo-numerico rotulo="Número" [campo]="formulario.numero" />
+      <app-campo-de-texto rotulo="Bairro" [campo]="formulario.bairro" />
+      <app-campo-de-texto rotulo="Cidade" [campo]="formulario.cidade" />
+      <app-campo-de-selecao rotulo="Estado" [opcoes]="estados" [campo]="formulario.estado" />
+    </div>
+  </div>
+
+  <div class="es-secao">
+    <h2 class="es-secao-titulo">Detalhes do Condomínio</h2>
+    <div class="es-campos">
+      <app-campo-numerico rotulo="Quantidade de Blocos" [campo]="formulario.quantidadeBlocos" />
+      <app-campo-numerico rotulo="Andares por Bloco" [campo]="formulario.quantidadeAndares" />
+      <app-campo-numerico rotulo="Unidades por Andar" [campo]="formulario.quantidadeUnidades" />
+    </div>
+    @if (totalUnidades() > 0) {
+      <p class="previa-unidades es-tabular">
+        Capacidade estimada: <strong>{{ totalUnidades() }} unidades</strong> ({{
+          formulario.quantidadeBlocos().value()
+        }}
+        × {{ formulario.quantidadeAndares().value() }} × {{ formulario.quantidadeUnidades().value() }})
+      </p>
+    }
   </div>
 </app-moldura-de-formulario>

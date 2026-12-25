@@ -85,9 +85,9 @@ Quem decide é a API; o cliente só esconde o que o perfil não pode usar.
 |---|---|---|---|---|
 | Condomínios | tudo | ver e editar | – | – |
 | Unidades e moradores | tudo | tudo | lista resumida de moradores, sem CPF | – |
-| Funcionários | tudo | – | – | – |
+| Funcionários | tudo | porteiros e zeladores do seu condomínio | – | – |
 | Transportadoras | tudo | tudo | tudo | – |
-| Entregas | tudo, menos criar | tudo | tudo | ver as da sua unidade |
+| Entregas | tudo, menos criar | tudo | tudo | ver as da sua unidade e detalhes com PIN |
 
 Moradores e funcionários recebem por e-mail uma senha provisória, que precisa ser trocada no primeiro acesso.
 

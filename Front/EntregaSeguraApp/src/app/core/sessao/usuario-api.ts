@@ -1,5 +1,5 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { URL_API } from '@app/core/api/url-api';
 import { Sessao } from './sessao';
@@ -11,6 +11,11 @@ const URL = `${URL_API}/usuario`;
 export class UsuarioApi {
   private readonly http = inject(HttpClient);
   private readonly sessao = inject(Sessao);
+
+  /** Caminho da foto atualizado na sessão atual, compartilhado entre menu lateral e perfil. */
+  private readonly fotoSobrescrita = signal<string | null | undefined>(undefined);
+
+  public readonly fotoAtual = this.fotoSobrescrita.asReadonly();
 
   /** Chame em um contexto de injeção, como o campo de um componente. */
   public obterUsuarioLogado(): HttpResourceRef<UsuarioLogado | undefined> {
@@ -25,11 +30,26 @@ export class UsuarioApi {
     );
   }
 
+  public solicitarRecuperacaoDeSenha(email: string): Observable<void> {
+    return this.http.post<void>(`${URL}/esqueci-senha`, { email });
+  }
+
   /** @returns O caminho da nova foto. */
   public atualizarFoto(foto: File): Observable<string> {
     const formulario = new FormData();
     formulario.append('foto', foto);
 
-    return this.http.post<{ foto: string }>(`${URL}/foto`, formulario).pipe(map(resposta => resposta.foto));
+    return this.http.post<{ foto: string }>(`${URL}/foto`, formulario).pipe(
+      map(resposta => resposta.foto),
+      tap(caminho => this.fotoSobrescrita.set(caminho))
+    );
+  }
+
+  public removerFoto(): Observable<void> {
+    return this.http.delete<void>(`${URL}/foto`).pipe(tap(() => this.fotoSobrescrita.set(null)));
+  }
+
+  public limparEstadoLocal(): void {
+    this.fotoSobrescrita.set(undefined);
   }
 }

@@ -2,7 +2,10 @@ import { BOA_VISTA, LOGINS, NOVA_SENHA, SENHA_DE_DEMONSTRACAO, SENHA_PROVISORIA,
 import type { Tela } from '../apoio/tela';
 import { expect, test } from '../apoio/teste';
 
-test('entrega: o porteiro registra e avisa, o morador acompanha até a retirada', async ({ tela: sindico, abrirSessao }) => {
+test('entrega: fluxo manual, aviso com PIN, detalhes com timeline e conferência na retirada', async ({
+  tela: sindico,
+  abrirSessao
+}) => {
   const moradora = criarPessoa('Rita Rocha', 30);
 
   await sindico.entrarNoSistema(LOGINS.sindico, SENHA_DE_DEMONSTRACAO);
@@ -17,7 +20,7 @@ test('entrega: o porteiro registra e avisa, o morador acompanha até a retirada'
   await telaDaMoradora.entrar(moradora.email, SENHA_PROVISORIA);
   await telaDaMoradora.deveEstarEm('/alterar-senha');
   await telaDaMoradora.trocarSenha(SENHA_PROVISORIA, NOVA_SENHA);
-  await expect(telaDaMoradora.page.getByText('Nenhum registro encontrado.')).toBeVisible();
+  await expect(telaDaMoradora.page.getByText('Nenhuma encomenda pendente')).toBeVisible();
 
   const porteiro = await abrirSessao();
   await porteiro.entrarNoSistema(LOGINS.funcionario, SENHA_DE_DEMONSTRACAO);
@@ -25,18 +28,18 @@ test('entrega: o porteiro registra e avisa, o morador acompanha até a retirada'
   await test.step('só moradores do próprio condomínio aparecem para o porteiro', async () => {
     await porteiro.ir('/entregas/novo');
     await porteiro.campo('Morador').click();
-    await expect(porteiro.page.getByRole('option', { name: moradora.nome })).toBeVisible();
-    await expect(porteiro.page.getByRole('option', { name: 'Paulo Lima' })).toHaveCount(0);
+    await expect(porteiro.page.getByRole('option', { name: new RegExp(moradora.nome) })).toBeVisible();
+    await expect(porteiro.page.getByRole('option', { name: /Paulo Lima/ })).toHaveCount(0);
     await porteiro.page.keyboard.press('Escape');
   });
 
-  await registrarEntrega(porteiro, moradora.nome, 'Caixa grande');
+  await registrarEntrega(porteiro, moradora.nome, 'Caixa grande', false);
   await porteiro.pesquisar(moradora.nome);
   await expect(porteiro.linhas(moradora.nome)).toContainText('Recebida');
   await porteiro.fotografar('12-entrega-registrada-pelo-porteiro');
 
   await porteiro.abrirEdicao('/entregas', moradora.nome);
-  await expect(porteiro.campo('Recebida por')).toHaveValue('Carlos Pereira');
+  await expect(porteiro.page.getByRole('main').getByText('Carlos Pereira')).toBeVisible();
   await porteiro.preencher({ 'Descrição': 'Caixa grande e frágil' });
   await porteiro.salvar();
 
@@ -46,27 +49,56 @@ test('entrega: o porteiro registra e avisa, o morador acompanha até a retirada'
   await porteiro.deveAvisar('Notificação enviada para o morador com sucesso!');
   await expect(porteiro.acao(moradora.nome, 'Excluir')).toHaveCount(0);
 
-  await test.step('a moradora vê só a própria entrega, sem ações', async () => {
+  let pin = '';
+  await test.step('a moradora vê a encomenda com PIN no painel e detalhes com timeline', async () => {
+    await telaDaMoradora.ir('/inicio');
+    await expect(telaDaMoradora.page.getByText('Caixa grande e frágil')).toBeVisible();
+    const codigoTexto = await telaDaMoradora.page.locator('.pin strong').innerText();
+    pin = codigoTexto.trim();
+    expect(pin).toMatch(/^\d{6}$/);
+
     await telaDaMoradora.ir('/entregas');
     await expect(telaDaMoradora.linhas(moradora.nome)).toContainText('Notificada');
     await expect(telaDaMoradora.linhas('Ana Souza')).toHaveCount(0);
     await expect(telaDaMoradora.page.getByLabel(/Excluir|Editar|Confirmar retirada/)).toHaveCount(0);
     await expect(telaDaMoradora.page.getByRole('link', { name: 'Nova Entrega' })).toHaveCount(0);
     await telaDaMoradora.fotografar('13-morador-ve-a-entrega-notificada');
+
+    await telaDaMoradora.acao(moradora.nome, 'Ver detalhes').click();
+    await expect(telaDaMoradora.page.getByText('Linha do tempo')).toBeVisible();
+    await expect(telaDaMoradora.page.getByText(pin)).toBeVisible();
   });
 
-  await porteiro.acao(moradora.nome, 'Confirmar retirada').click();
-  await porteiro.confirmar();
-  await porteiro.deveAvisar('Retirada da entrega confirmada com sucesso!');
+  await test.step('retirada recusa PIN inválido e aceita PIN válido com nome de quem retirou', async () => {
+    await porteiro.acao(moradora.nome, 'Confirmar retirada').click();
+    await porteiro.preencher({ 'Código de retirada (opcional)': '000000' });
+    await porteiro.confirmar();
+    await porteiro.deveAvisar('O código de retirada informado não confere.');
+
+    await porteiro.acao(moradora.nome, 'Confirmar retirada').click();
+    await porteiro.preencher({ 'Retirado por': 'Familiar Autorizado', 'Código de retirada (opcional)': pin });
+    await porteiro.confirmar();
+    await porteiro.deveAvisar('Retirada da entrega confirmada com sucesso!');
+  });
 
   await porteiro.acao(moradora.nome, 'Ver detalhes').click();
-  await expect(porteiro.campo('Data de Retirada')).toHaveValue(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
-  await expect(porteiro.campo('Descrição')).toHaveValue('Caixa grande e frágil');
+  await expect(porteiro.page.getByText('Linha do tempo')).toBeVisible();
+  await expect(porteiro.page.getByText('Entrega retirada')).toBeVisible();
+  await expect(porteiro.page.getByText('Familiar Autorizado').first()).toBeVisible();
+  await expect(porteiro.page.getByText('Carlos Pereira').first()).toBeVisible();
   await expect(porteiro.botao('Salvar')).toHaveCount(0);
   await porteiro.fotografar('14-entrega-retirada');
 
   await telaDaMoradora.ir('/entregas');
   await expect(telaDaMoradora.linhas(moradora.nome)).toContainText('Retirada');
+});
+
+test('entrega: fluxo rápido notifica ao criar por padrão', async ({ tela }) => {
+  await tela.entrarNoSistema(LOGINS.funcionario, SENHA_DE_DEMONSTRACAO);
+  await registrarEntrega(tela, 'Ana Souza', 'Pacote rápido', true);
+
+  await tela.pesquisar('Pacote rápido');
+  await expect(tela.linhas('Pacote rápido')).toContainText('Notificada');
 });
 
 test('entrega: o síndico registra e exclui antes de avisar o morador', async ({ tela }) => {
@@ -80,7 +112,7 @@ test('entrega: o síndico registra e exclui antes de avisar o morador', async ({
   await tela.preencher({ 'Ramal': 126 });
   await tela.salvar();
 
-  await registrarEntrega(tela, morador.nome, 'Envelope');
+  await registrarEntrega(tela, morador.nome, 'Envelope', false);
 
   await tela.excluir('/moradores', morador.nome);
   await tela.deveAvisar('Este morador não pode ser removido');
@@ -91,6 +123,7 @@ test('entrega: o síndico registra e exclui antes de avisar o morador', async ({
 
 test('entrega: o administrador vê todos os condomínios, mas não registra', async ({ tela }) => {
   await tela.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO);
+  await tela.ir('/entregas');
   await expect(tela.page.getByRole('link', { name: 'Nova Entrega' })).toHaveCount(0);
 
   for (const morador of ['Ana Souza', 'Paulo Lima']) {
@@ -99,13 +132,16 @@ test('entrega: o administrador vê todos os condomínios, mas não registra', as
   }
 
   await tela.ir('/entregas/novo');
-  await tela.deveEstarEm('/entregas');
+  await tela.deveEstarEm('/inicio');
 });
 
-async function registrarEntrega(tela: Tela, morador: string, descricao: string): Promise<void> {
+async function registrarEntrega(tela: Tela, morador: string, descricao: string, notificarAoCriar: boolean): Promise<void> {
   await tela.ir('/entregas/novo');
   await tela.escolher('Transportadora', TRANSPORTADORA);
-  await tela.escolher('Morador', new RegExp(`^${morador} `));
+  await tela.escolher('Morador', new RegExp(morador));
   await tela.preencher({ 'Descrição': descricao });
+  if (!notificarAoCriar) {
+    await tela.page.getByRole('checkbox', { name: /Notificar morador/ }).uncheck();
+  }
   await tela.salvar();
 }

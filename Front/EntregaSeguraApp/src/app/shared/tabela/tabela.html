@@ -1,23 +1,105 @@
-<div class="barra-de-acoes">
-  <ng-content select="[filtros]" />
-  <input
-    #campo
-    type="search"
-    class="campo-pesquisa"
-    placeholder="Pesquisar"
-    aria-label="Pesquisar"
-    [value]="pesquisa()"
-    (input)="pesquisar(campo.value)"
-  />
-  <ng-content />
+<div class="barra">
+  <div class="filtros">
+    <ng-content select="[filtros]" />
+  </div>
+
+  <div class="barra__direita">
+    <div class="busca">
+      <mat-icon class="busca__icone" aria-hidden="true">search</mat-icon>
+      <input
+        #campo
+        type="search"
+        class="busca__campo"
+        [placeholder]="placeholderPesquisa()"
+        aria-label="Pesquisar"
+        [value]="pesquisa()"
+        (input)="pesquisar(campo.value)"
+      />
+      @if (pesquisa()) {
+        <button
+          matIconButton
+          type="button"
+          class="busca__limpar"
+          aria-label="Limpar pesquisa"
+          (click)="pesquisar(''); campo.focus()"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+    <ng-content />
+  </div>
 </div>
 
-<div class="moldura elevado">
+<div class="es-card moldura">
   @if (dados().error()) {
     <div class="falha" role="alert">
-      <p>Não foi possível carregar a lista.</p>
-      <button matButton="outlined" type="button" (click)="dados().reload()">Tentar novamente</button>
+      <app-estado-vazio
+        icone="cloud_off"
+        titulo="Não foi possível carregar a lista."
+        descricao="Verifique sua conexão e tente novamente."
+      >
+        <button matButton="outlined" type="button" (click)="dados().reload()">Tentar novamente</button>
+      </app-estado-vazio>
     </div>
+  } @else if (carregando()) {
+    <app-esqueleto-lista [linhas]="5" />
+  } @else if (visiveis().length === 0) {
+    <app-estado-vazio
+      [icone]="filtrando() ? 'search_off' : vazioIcone()"
+      [titulo]="filtrando() ? 'Nenhum registro encontrado.' : vazioTitulo()"
+      [descricao]="filtrando() ? 'Tente ajustar os filtros ou o termo pesquisado.' : vazioDescricao()"
+    >
+      @if (!filtrando() && vazioRota() && vazioTextoAcao()) {
+        <a matButton="filled" [routerLink]="vazioRota()">{{ vazioTextoAcao() }}</a>
+      }
+    </app-estado-vazio>
+  } @else if (ehMobile()) {
+    <ul class="cards" aria-label="Registros">
+      @for (item of visiveis(); track item.id) {
+        <li class="card" [class.inativa]="estaInativa(item)">
+          @if (colunaDestaque(); as destaque) {
+            <div class="card__topo">
+              @if (templateDaColuna(destaque.id); as tmpl) {
+                <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
+              } @else {
+                <strong>{{ texto(destaque, item) }}</strong>
+              }
+            </div>
+          }
+
+          <dl class="card__dados">
+            @for (coluna of colunasDoCard(); track coluna.id) {
+              <div class="card__par">
+                <dt>{{ coluna.titulo }}</dt>
+                <dd [class.es-tabular]="coluna.numerica">
+                  @if (templateDaColuna(coluna.id); as tmpl) {
+                    <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
+                  } @else {
+                    {{ texto(coluna, item) }}
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+
+          @if (acoes(); as acoes) {
+            <div class="card__acoes">
+              <ng-container [ngTemplateOutlet]="acoes.template" [ngTemplateOutletContext]="{ $implicit: item }" />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+
+    <mat-paginator
+      showFirstLastButtons
+      [length]="encontrados().length"
+      [pageIndex]="pagina()"
+      [pageSize]="tamanho()"
+      [pageSizeOptions]="tamanhos"
+      (page)="paginar($event)"
+    />
   } @else {
     <div class="rolagem">
       <table
@@ -31,8 +113,16 @@
       >
         @for (coluna of colunas(); track coluna.id) {
           <ng-container [matColumnDef]="coluna.id">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ coluna.titulo }}</th>
-            <td mat-cell *matCellDef="let item">{{ texto(coluna, item) }}</td>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header [class.direita]="coluna.numerica">
+              {{ coluna.titulo }}
+            </th>
+            <td mat-cell *matCellDef="let item" [class.direita]="coluna.numerica" [class.es-tabular]="coluna.numerica">
+              @if (templateDaColuna(coluna.id); as tmpl) {
+                <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
+              } @else {
+                {{ texto(coluna, item) }}
+              }
+            </td>
           </ng-container>
         }
 
@@ -47,11 +137,15 @@
           </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="idsDasColunas()"></tr>
-        <tr mat-row *matRowDef="let item; columns: idsDasColunas()"></tr>
-        <tr *matNoDataRow>
-          <td class="sem-registros" [attr.colspan]="idsDasColunas().length">{{ mensagem() }}</td>
-        </tr>
+        <tr mat-header-row *matHeaderRowDef="idsDasColunas(); sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let item; columns: idsDasColunas()"
+          class="linha"
+          [class.inativa]="estaInativa(item)"
+          [class.clicavel]="cliqueNaLinha()"
+          (click)="aoClicarNaLinha(item)"
+        ></tr>
       </table>
     </div>
 

@@ -1,30 +1,84 @@
-<main>
-  <mat-card appearance="outlined">
-    <mat-card-content>
-      <h1>Acesse sua conta</h1>
+<main class="acesso">
+  <section class="acesso__institucional" aria-label="Sobre o EntregaSegura">
+    <div class="acesso__marca">
+      <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="acesso__logo" />
+      <span class="acesso__nome">EntregaSegura</span>
+    </div>
 
-      <form [formRoot]="formulario">
-        <mat-form-field appearance="outline">
+    <div class="acesso__destaque">
+      <h2 class="acesso__headline">Controle de entregas com rastreabilidade para o seu condomínio.</h2>
+      <p class="acesso__descricao">
+        Centralize o recebimento na portaria, avise os moradores em segundos e mantenha o histórico completo de cada
+        retirada.
+      </p>
+
+      <ul class="acesso__lista">
+        <li>
+          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+          <span>Registro rápido com aviso imediato por e-mail</span>
+        </li>
+        <li>
+          <mat-icon aria-hidden="true">pin</mat-icon>
+          <span>Código de retirada para conferência na portaria</span>
+        </li>
+        <li>
+          <mat-icon aria-hidden="true">history</mat-icon>
+          <span>Linha do tempo auditável de cada encomenda</span>
+        </li>
+      </ul>
+    </div>
+
+    <p class="acesso__rodape">Portaria · Síndico · Morador · Administração</p>
+  </section>
+
+  <section class="acesso__painel">
+    <div class="acesso__card">
+      <div class="acesso__marca-mobile">
+        <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="acesso__logo" />
+        <span class="acesso__nome-escuro">EntregaSegura</span>
+      </div>
+
+      <h1 class="acesso__titulo">Acesse sua conta</h1>
+      <p class="acesso__subtitulo">Entre com seu e-mail ou usuário cadastrado pela administração.</p>
+
+      <form class="acesso__form" [formRoot]="formulario">
+        <mat-form-field>
           <mat-label>E-mail ou usuário</mat-label>
           <input matInput autocomplete="username" [formField]="formulario.login" />
-          <mat-icon matSuffix>mail_outline</mat-icon>
           <mat-error>{{ formulario.login().errors()[0]?.message }}</mat-error>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field>
           <mat-label>Senha</mat-label>
-          <input matInput type="password" autocomplete="current-password" [formField]="formulario.senha" />
-          <mat-icon matSuffix>lock</mat-icon>
+          <input
+            matInput
+            autocomplete="current-password"
+            [type]="mostrarSenha() ? 'text' : 'password'"
+            [formField]="formulario.senha"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+            (click)="mostrarSenha.set(!mostrarSenha())"
+          >
+            <mat-icon>{{ mostrarSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
           <mat-error>{{ formulario.senha().errors()[0]?.message }}</mat-error>
         </mat-form-field>
 
-        <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+        <div class="acesso__ajuda">
+          <a routerLink="/esqueci-senha" class="acesso__link">Esqueci minha senha</a>
+        </div>
+
+        <button class="acesso__botao" matButton="filled" type="submit" [disabled]="formulario().submitting()">
           @if (formulario().submitting()) {
             <mat-spinner matButtonIcon diameter="20" aria-label="Entrando" />
           }
           Entrar
         </button>
       </form>
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </section>
 </main>

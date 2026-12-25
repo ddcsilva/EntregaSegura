@@ -11,7 +11,12 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
     <mat-form-field>
       <mat-label>{{ rotulo() }}</mat-label>
       <input matInput type="number" [formField]="campo()" />
-      <mat-icon matSuffix>{{ icone() }}</mat-icon>
+      @if (icone()) {
+        <mat-icon matSuffix aria-hidden="true">{{ icone() }}</mat-icon>
+      }
+      @if (dica()) {
+        <mat-hint>{{ dica() }}</mat-hint>
+      }
       <mat-error>{{ erro(campo()) }}</mat-error>
     </mat-form-field>
   `,
@@ -20,7 +25,8 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
 export class CampoNumerico {
   readonly campo = input.required<FieldTree<number | null>>();
   readonly rotulo = input.required<string>();
-  readonly icone = input.required<string>();
+  readonly icone = input('');
+  readonly dica = input('');
 
   protected readonly erro = obterMensagemDeErro;
 }

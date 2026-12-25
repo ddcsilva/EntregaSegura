@@ -16,6 +16,8 @@ public class UsuarioService : BaseService, IUsuarioService
     private readonly IUsuarioRepository _usuarioRepository;
     private readonly IHashDeSenha _hashDeSenha;
     private readonly IGeradorDeToken _geradorDeToken;
+    private readonly IGeradorDeSenha _geradorDeSenha;
+    private readonly IEmailService _emailService;
     private readonly IArmazenamentoDeFotos _armazenamentoDeFotos;
     private readonly IUsuarioAtual _usuarioAtual;
     private readonly TimeProvider _relogio;
@@ -23,6 +25,8 @@ public class UsuarioService : BaseService, IUsuarioService
     public UsuarioService(IUsuarioRepository usuarioRepository,
                           IHashDeSenha hashDeSenha,
                           IGeradorDeToken geradorDeToken,
+                          IGeradorDeSenha geradorDeSenha,
+                          IEmailService emailService,
                           IArmazenamentoDeFotos armazenamentoDeFotos,
                           IUsuarioAtual usuarioAtual,
                           TimeProvider relogio,
@@ -31,6 +35,8 @@ public class UsuarioService : BaseService, IUsuarioService
         _usuarioRepository = usuarioRepository;
         _hashDeSenha = hashDeSenha;
         _geradorDeToken = geradorDeToken;
+        _geradorDeSenha = geradorDeSenha;
+        _emailService = emailService;
         _armazenamentoDeFotos = armazenamentoDeFotos;
         _usuarioAtual = usuarioAtual;
         _relogio = relogio;
@@ -69,8 +75,8 @@ public class UsuarioService : BaseService, IUsuarioService
 
     public async Task<UsuarioLogadoDTO> ObterUsuarioLogadoAsync()
     {
-        var usuario = await _usuarioRepository.ObterComPessoaAsync(_usuarioAtual.Id);
-        return usuario.ParaDTO();
+        var contexto = await _usuarioRepository.ObterContextoDoUsuarioAsync(_usuarioAtual.Id);
+        return contexto.ParaDTO();
     }
 
     public async Task<TokenDTO> AlterarSenhaAsync(AlterarSenhaDTO dto)
@@ -120,5 +126,42 @@ public class UsuarioService : BaseService, IUsuarioService
         _armazenamentoDeFotos.Remover(fotoAnterior);
 
         return usuario.Foto;
+    }
+
+    public async Task RemoverFotoAsync()
+    {
+        var usuario = await _usuarioRepository.ObterComPessoaAsync(_usuarioAtual.Id);
+        var fotoAnterior = usuario.Foto;
+
+        if (fotoAnterior is null) return;
+
+        usuario.AtualizarFoto(null);
+        await _usuarioRepository.SalvarAlteracoesAsync();
+
+        _armazenamentoDeFotos.Remover(fotoAnterior);
+    }
+
+    public async Task SolicitarRecuperacaoDeSenhaAsync(EsqueciSenhaDTO dto)
+    {
+        var email = dto?.Email.NormalizarEmail();
+        if (string.IsNullOrWhiteSpace(email)) return;
+
+        var usuario = await _usuarioRepository.ObterPorLoginAsync(email);
+
+        // Sempre responde da mesma forma para não revelar quais e-mails existem;
+        // administradores usam redefinição controlada fora deste fluxo público
+        if (usuario is null || usuario.Perfil == PerfilUsuario.Administrador) return;
+
+        var dadosDeAcesso = await _usuarioRepository.ObterDadosDeAcessoAsync(usuario.Id);
+        if (!dadosDeAcesso.EstaAtivo(_relogio.ObterDataDeHoje())) return;
+
+        var senhaProvisoria = _geradorDeSenha.Gerar();
+        var (assunto, mensagem) = MensagensDeEmail.RecuperacaoDeSenha(usuario.Pessoa, senhaProvisoria);
+
+        // Envia antes de salvar: se o servidor de e-mail falhar, a senha atual continua valendo
+        if (!await _emailService.EnviarEmailAsync(usuario.Pessoa.Email, assunto, mensagem)) return;
+
+        usuario.DefinirSenhaProvisoria(_hashDeSenha.Gerar(senhaProvisoria));
+        await _usuarioRepository.SalvarAlteracoesAsync();
     }
 }

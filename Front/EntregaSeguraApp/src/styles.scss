@@ -1,120 +1,32 @@
-@use '@angular/material' as mat;
+@use 'styles/tokens';
+@use 'styles/material-overrides';
+@use 'styles/surfaces';
+@use 'styles/shell';
 
-// Tema: azul do EntregaSegura sobre o Material 3
-html {
-  color-scheme: light;
-
-  @include mat.theme(
-    (
-      color: mat.$azure-palette,
-      typography: Roboto,
-      density: 0
-    ),
-    $overrides: (primary: #004a9f, on-primary: white, surface: white, background: white, error: #b3261e)
-  );
-
-  // Os botões mantêm os cantos pouco arredondados
-  @include mat.button-overrides(
-    (
-      filled-container-shape: 4px,
-      outlined-container-shape: 4px,
-      text-container-shape: 4px
-    )
-  );
-
-  // Campos só com a linha inferior
-  @include mat.form-field-overrides(
-    (
-      filled-container-color: transparent,
-      filled-disabled-container-color: transparent
-    )
-  );
-
-  @include mat.fab-overrides(
-    (
-      small-container-color: #004a9f,
-      small-foreground-color: white,
-      small-container-shape: 50%
-    )
-  );
-
-  @include mat.table-overrides(
-    (
-      row-item-outline-color: var(--mat-sys-outline-variant)
-    )
-  );
-
-  @include mat.toolbar-overrides(
-    (
-      container-background-color: #004a9f,
-      container-text-color: white
-    )
-  );
-}
-
+html,
 body {
   height: 100%;
   margin: 0;
-  font: var(--mat-sys-body-large);
-}
-
-html {
-  height: 100%;
+  background: var(--es-bg-canvas);
+  color: var(--es-text);
+  font-family:
+    'Plus Jakarta Sans',
+    Roboto,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
 h2 {
-  font: var(--mat-sys-title-large);
-}
-
-.elevado {
-  box-shadow: var(--mat-sys-level3);
-}
-
-// Botões de ícone e de texto com significado próprio
-.botao-principal {
-  --mat-icon-button-icon-color: var(--mat-sys-primary);
-}
-
-.botao-sucesso {
-  --mat-icon-button-icon-color: #1b7a24;
-}
-
-.botao-perigo {
-  --mat-icon-button-icon-color: var(--mat-sys-error);
-  --mat-button-text-label-text-color: var(--mat-sys-error);
-}
-
-// Campos de um formulário, em quantas colunas couberem
-.campos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  column-gap: 16px;
-}
-
-form .mat-mdc-form-field {
-  width: 100%;
-}
-
-// Mensagens no canto da tela. Ficam fora dos componentes, por isso o estilo é global
-.aviso-flutuante {
-  --mat-snack-bar-supporting-text-color: white;
-  --mat-icon-button-icon-color: white;
-
-  &.aviso-sucesso {
-    --mat-snack-bar-container-color: #2e7d32;
-  }
-
-  &.aviso-atencao {
-    --mat-snack-bar-container-color: #a34a08;
-  }
-
-  &.aviso-erro {
-    --mat-snack-bar-container-color: #b3261e;
-  }
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }

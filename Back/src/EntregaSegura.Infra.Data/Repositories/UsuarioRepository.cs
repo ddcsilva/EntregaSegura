@@ -48,4 +48,36 @@ public class UsuarioRepository : RepositoryBase<Usuario>, IUsuarioRepository
 
         return consulta.AsNoTracking().FirstOrDefaultAsync();
     }
+
+    public Task<ContextoDoUsuario> ObterContextoDoUsuarioAsync(int usuarioId)
+    {
+        var consulta =
+            from usuario in _context.Usuarios
+            where usuario.Id == usuarioId
+            from funcionario in _context.Funcionarios.Where(f => f.PessoaId == usuario.PessoaId).DefaultIfEmpty()
+            from morador in _context.Moradores.Where(m => m.PessoaId == usuario.PessoaId).DefaultIfEmpty()
+            select new ContextoDoUsuario
+            {
+                Nome = usuario.Pessoa.Nome,
+                Email = usuario.Pessoa.Email,
+                Telefone = usuario.Pessoa.Telefone,
+                Perfil = usuario.Perfil,
+                Foto = usuario.Foto,
+                DeveTrocarSenha = usuario.DeveTrocarSenha,
+                CondominioId = funcionario != null
+                    ? funcionario.CondominioId
+                    : morador != null ? morador.Unidade.CondominioId : null,
+                NomeCondominio = funcionario != null
+                    ? funcionario.Condominio.Nome
+                    : morador != null ? morador.Unidade.Condominio.Nome : null,
+                DescricaoUnidade = morador == null
+                    ? null
+                    : $"Unidade {morador.Unidade.Numero}, Bloco {morador.Unidade.Bloco}, {morador.Unidade.Andar}º andar",
+                Ramal = morador == null ? null : morador.Ramal,
+                Cargo = funcionario == null ? null : funcionario.Cargo,
+                DataAdmissao = funcionario == null ? null : funcionario.DataAdmissao
+            };
+
+        return consulta.AsNoTracking().FirstOrDefaultAsync();
+    }
 }

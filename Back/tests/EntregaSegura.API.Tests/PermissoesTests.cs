@@ -47,12 +47,12 @@ public class PermissoesTests : IClassFixture<PermissoesTests.ApiComLogins>
         { "PUT", "api/moradores/999", [A, S] },
         { "DELETE", "api/moradores/999", [A, S] },
 
-        { "GET", "api/funcionarios", [A] },
-        { "GET", "api/funcionarios/999", [A] },
-        { "POST", "api/funcionarios", [A] },
-        { "POST", "api/funcionarios/999/reenviar-acesso", [A] },
-        { "PUT", "api/funcionarios/999", [A] },
-        { "DELETE", "api/funcionarios/999", [A] },
+        { "GET", "api/funcionarios", [A, S] },
+        { "GET", "api/funcionarios/999", [A, S] },
+        { "POST", "api/funcionarios", [A, S] },
+        { "POST", "api/funcionarios/999/reenviar-acesso", [A, S] },
+        { "PUT", "api/funcionarios/999", [A, S] },
+        { "DELETE", "api/funcionarios/999", [A, S] },
 
         { "GET", "api/transportadoras", [A, S, F] },
         { "GET", "api/transportadoras/999", [A, S, F] },
@@ -71,7 +71,8 @@ public class PermissoesTests : IClassFixture<PermissoesTests.ApiComLogins>
 
         { "GET", "api/usuario/me", [A, S, F, M] },
         { "PUT", "api/usuario/senha", [A, S, F, M] },
-        { "POST", "api/usuario/foto", [A, S, F, M] }
+        { "POST", "api/usuario/foto", [A, S, F, M] },
+        { "DELETE", "api/usuario/foto", [A, S, F, M] }
     };
 
     [Theory]
@@ -103,7 +104,7 @@ public class PermissoesTests : IClassFixture<PermissoesTests.ApiComLogins>
     {
         var requisicao = new HttpRequestMessage(new HttpMethod(metodo), rota);
 
-        if (rota.EndsWith("foto"))
+        if (metodo == "POST" && rota.EndsWith("foto"))
             requisicao.Content = new MultipartFormDataContent { { new StringContent("x"), "outro" } };
         else if (metodo is "POST" or "PUT")
             requisicao.Content = JsonContent.Create(new { id = 999 });

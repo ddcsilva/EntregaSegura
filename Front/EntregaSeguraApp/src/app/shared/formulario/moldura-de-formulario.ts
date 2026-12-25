@@ -1,9 +1,7 @@
 import { Component, computed, inject, input, Signal } from '@angular/core';
 import { FieldTree, FormRoot } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatIcon } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
 import { Titulo } from '@app/shared/titulo/titulo';
 
@@ -18,18 +16,19 @@ export interface TelaDeFormulario<M> {
   limpar(): void;
 }
 
-/** Título, botão de voltar, cartão com os campos e botões de limpar e salvar. */
+/** Cabeçalho com link discreto de voltar, cartão limpo com os campos e rodapé alinhado à direita. */
 @Component({
   selector: 'app-moldura-de-formulario',
   templateUrl: './moldura-de-formulario.html',
   styleUrl: './moldura-de-formulario.scss',
-  imports: [FormRoot, MatButton, MatCard, MatCardContent, MatIcon, RouterLink, Titulo],
-  // Fechar a aba ou recarregar a página não passa pelo guard da rota
+  imports: [FormRoot, MatButton, MatProgressSpinner, Titulo],
   host: { '(window:beforeunload)': 'tela().alterado() && $event.preventDefault()' }
 })
 export class MolduraDeFormulario<M> {
   readonly tela = input.required<TelaDeFormulario<M>>();
-  readonly icone = input.required<string>();
+  readonly icone = input('');
+  readonly subtitulo = input('');
+  readonly mostrarVoltar = input(true);
 
   private readonly estado = inject(EstadoDaLista);
 

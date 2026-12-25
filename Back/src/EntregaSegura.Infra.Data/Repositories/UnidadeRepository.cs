@@ -13,6 +13,7 @@ public class UnidadeRepository : RepositoryBase<Unidade>, IUnidadeRepository
     {
         return await Consultar(rastrearAlteracoes: false)
             .Include(u => u.Condominio)
+            .Include(u => u.Moradores)
             .Where(u => condominioId == null || u.CondominioId == condominioId)
             .OrderBy(u => u.Condominio.Nome)
             .ThenBy(u => u.Bloco)
@@ -25,6 +26,7 @@ public class UnidadeRepository : RepositoryBase<Unidade>, IUnidadeRepository
     {
         return Consultar(rastrearAlteracoes)
             .Include(u => u.Condominio)
+            .Include(u => u.Moradores)
             .FirstOrDefaultAsync(u => u.Id == id);
     }
 }

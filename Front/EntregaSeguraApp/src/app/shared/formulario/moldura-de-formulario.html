@@ -1,24 +1,26 @@
-<app-titulo [icone]="icone()" [titulo]="tela().titulo()" />
+<app-titulo
+  [titulo]="tela().titulo()"
+  [subtitulo]="subtitulo()"
+  [voltarPara]="mostrarVoltar() ? tela().rotaDeVolta : null"
+  [voltarParams]="parametrosDeVolta()"
+>
+  <ng-content select="[acoes]" acoes />
+</app-titulo>
 
-<div class="barra-de-acoes">
-  <ng-content select="[acoes]" />
-  <a matButton="filled" [routerLink]="tela().rotaDeVolta" [queryParams]="parametrosDeVolta()">
-    <mat-icon>chevron_left</mat-icon>
-    Voltar
-  </a>
-</div>
+<section class="es-card moldura">
+  <form [formRoot]="tela().formulario">
+    <ng-content />
 
-<mat-card appearance="outlined">
-  <mat-card-content>
-    <form [formRoot]="tela().formulario">
-      <ng-content />
-
-      @if (!tela().somenteLeitura()) {
-        <div class="botoes">
-          <button matButton type="button" (click)="tela().limpar()">Limpar</button>
-          <button matButton="filled" type="submit" [disabled]="tela().formulario().submitting()">Salvar</button>
-        </div>
-      }
-    </form>
-  </mat-card-content>
-</mat-card>
+    @if (!tela().somenteLeitura()) {
+      <div class="botoes">
+        <button matButton="outlined" type="button" (click)="tela().limpar()">Limpar</button>
+        <button matButton="filled" type="submit" [disabled]="tela().formulario().submitting()">
+          @if (tela().formulario().submitting()) {
+            <mat-spinner matButtonIcon diameter="18" aria-label="Salvando" />
+          }
+          Salvar
+        </button>
+      </div>
+    }
+  </form>
+</section>

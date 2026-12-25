@@ -3,7 +3,20 @@ import rotas from './transportadoras.routes';
 
 /** Confere aqui, na lista mais simples, o que a tabela compartilhada faz em todas. */
 describe('Lista de transportadoras', () => {
-  const NOMES = ['Zeta', 'Ágil 10', 'Ágil 2', 'Beta', 'Correios', 'Delta', 'Expressa'];
+  const NOMES = [
+    'Zeta',
+    'Ágil 10',
+    'Ágil 2',
+    'Beta',
+    'Correios',
+    'Delta',
+    'Expressa',
+    'Fácil',
+    'Gama',
+    'Helio',
+    'Ícaro',
+    'Jato'
+  ];
   const TRANSPORTADORAS = NOMES.map((nome, i) => ({ id: i + 1, nome, cnpj: null, email: null, telefone: null }));
 
   async function abrir(endereco = '/transportadoras', dados: object[] = TRANSPORTADORAS): Promise<TelaDeTeste> {
@@ -22,12 +35,12 @@ describe('Lista de transportadoras', () => {
 
     await tela.clicar('Tentar novamente');
     await tela.responder('transportadoras', TRANSPORTADORAS);
-    expect(tela.linhas().length).toBe(5);
+    expect(tela.linhas().length).toBe(10);
     expect(tela.texto).not.toContain('Não foi possível carregar a lista.');
   });
 
   it('avisa quando não há registros', async () => {
-    expect((await abrir('/transportadoras', [])).texto).toContain('Nenhum registro encontrado.');
+    expect((await abrir('/transportadoras', [])).texto).toContain('Nenhuma transportadora cadastrada');
   });
 
   it('exibe registros com campos opcionais vazios', async () => {
@@ -81,7 +94,7 @@ describe('Lista de transportadoras', () => {
 
   it('ignora valores estranhos no endereço', async () => {
     const tela = await abrir('/transportadoras?pagina=-3&itens=abc&ordem=naoExiste');
-    expect(tela.linhas().length).toBe(5);
+    expect(tela.linhas().length).toBe(10);
     expect(tela.linhas()[0]).toContain('Zeta');
   });
 

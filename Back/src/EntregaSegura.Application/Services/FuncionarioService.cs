@@ -9,7 +9,7 @@ using EntregaSegura.Domain.Validations;
 
 namespace EntregaSegura.Application.Services;
 
-/// <summary>Usado somente pelo administrador, por isso não há restrição por condomínio.</summary>
+/// <summary>Administradores gerenciam todos os funcionários; síndicos gerenciam porteiros e zeladores do próprio condomínio.</summary>
 public class FuncionarioService : BaseService, IFuncionarioService
 {
     private readonly IFuncionarioRepository _funcionarioRepository;
@@ -17,6 +17,7 @@ public class FuncionarioService : BaseService, IFuncionarioService
     private readonly IEntregaRepository _entregaRepository;
     private readonly IContaDeAcessoService _contaDeAcesso;
     private readonly IArmazenamentoDeFotos _armazenamentoDeFotos;
+    private readonly IUsuarioAtual _usuarioAtual;
     private readonly TimeProvider _relogio;
 
     public FuncionarioService(IFuncionarioRepository funcionarioRepository,
@@ -24,6 +25,7 @@ public class FuncionarioService : BaseService, IFuncionarioService
                               IEntregaRepository entregaRepository,
                               IContaDeAcessoService contaDeAcesso,
                               IArmazenamentoDeFotos armazenamentoDeFotos,
+                              IUsuarioAtual usuarioAtual,
                               TimeProvider relogio,
                               INotificadorErros notificadorErros) : base(notificadorErros)
     {
@@ -32,12 +34,13 @@ public class FuncionarioService : BaseService, IFuncionarioService
         _entregaRepository = entregaRepository;
         _contaDeAcesso = contaDeAcesso;
         _armazenamentoDeFotos = armazenamentoDeFotos;
+        _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
 
     public async Task<IEnumerable<FuncionarioDTO>> ObterTodosAsync()
     {
-        var funcionarios = await _funcionarioRepository.ObterTodosComDetalhesAsync();
+        var funcionarios = await _funcionarioRepository.ObterTodosComDetalhesAsync(_usuarioAtual.ObterFiltroDeCondominio());
         return funcionarios.Select(f => f.ParaDTO());
     }
 
@@ -49,8 +52,12 @@ public class FuncionarioService : BaseService, IFuncionarioService
 
     public async Task<FuncionarioDTO> AdicionarAsync(FuncionarioDTO dto)
     {
+        var cargo = dto.Cargo.GetValueOrDefault();
+
+        if (!PodeGerenciarCargo(cargo, dto.CondominioId)) return null;
+
         var pessoa = new Pessoa(dto.Pessoa?.Nome, dto.Pessoa?.Cpf, dto.Pessoa?.Telefone, dto.Pessoa?.Email);
-        var funcionario = new Funcionario(dto.Cargo.GetValueOrDefault(), dto.DataAdmissao.GetValueOrDefault(),
+        var funcionario = new Funcionario(cargo, dto.DataAdmissao.GetValueOrDefault(),
             dto.DataDemissao, dto.CondominioId, pessoa);
 
         if (!await ValidarAsync(funcionario)) return null;
@@ -74,7 +81,12 @@ public class FuncionarioService : BaseService, IFuncionarioService
 
         if (funcionario is null) return null;
 
-        funcionario.Atualizar(dto.Cargo.GetValueOrDefault(), dto.DataAdmissao.GetValueOrDefault(), dto.DataDemissao, dto.CondominioId);
+        if (!PodeAlterarFuncionarioExistente(funcionario)) return null;
+
+        var novoCargo = dto.Cargo.GetValueOrDefault();
+        if (!PodeGerenciarCargo(novoCargo, dto.CondominioId)) return null;
+
+        funcionario.Atualizar(novoCargo, dto.DataAdmissao.GetValueOrDefault(), dto.DataDemissao, dto.CondominioId);
         funcionario.Pessoa.Atualizar(dto.Pessoa?.Nome, dto.Pessoa?.Cpf, dto.Pessoa?.Telefone, dto.Pessoa?.Email);
 
         if (!await ValidarAsync(funcionario)) return null;
@@ -91,7 +103,9 @@ public class FuncionarioService : BaseService, IFuncionarioService
 
         if (funcionario is null) return false;
 
-        if (await _entregaRepository.ExisteAsync(e => e.FuncionarioId == id))
+        if (!PodeAlterarFuncionarioExistente(funcionario)) return false;
+
+        if (await _entregaRepository.ExisteAsync(e => e.FuncionarioId == id || e.FuncionarioRetiradaId == id))
         {
             Notificar("Este funcionário não pode ser removido pois existem entregas registradas por ele. " +
                       "Para encerrar o acesso, informe a data de demissão.", TipoErro.Conflito);
@@ -113,6 +127,8 @@ public class FuncionarioService : BaseService, IFuncionarioService
 
         if (funcionario is null) return false;
 
+        if (!PodeAlterarFuncionarioExistente(funcionario)) return false;
+
         var senhaProvisoria = await _contaDeAcesso.RedefinirSenhaAsync(funcionario.Pessoa);
 
         if (senhaProvisoria is null) return false;
@@ -133,9 +149,41 @@ public class FuncionarioService : BaseService, IFuncionarioService
     {
         var funcionario = await _funcionarioRepository.ObterComDetalhesAsync(id, rastrearAlteracoes);
 
-        if (funcionario is null) Notificar("Funcionário não encontrado.", TipoErro.NaoEncontrado);
+        if (funcionario is not null && _usuarioAtual.PodeAcessarCondominio(funcionario.CondominioId))
+            return funcionario;
 
-        return funcionario;
+        Notificar("Funcionário não encontrado.", TipoErro.NaoEncontrado);
+        return null;
+    }
+
+    private bool PodeAlterarFuncionarioExistente(Funcionario funcionario)
+    {
+        if (_usuarioAtual.Perfil == PerfilUsuario.Sindico && funcionario.Cargo == CargoFuncionario.Sindico)
+        {
+            Notificar("Apenas administradores podem gerenciar síndicos.", TipoErro.AcessoNegado);
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool PodeGerenciarCargo(CargoFuncionario cargo, int condominioId)
+    {
+        if (_usuarioAtual.Perfil != PerfilUsuario.Sindico) return true;
+
+        if (cargo == CargoFuncionario.Sindico)
+        {
+            Notificar("Apenas administradores podem cadastrar ou promover síndicos.", TipoErro.AcessoNegado);
+            return false;
+        }
+
+        if (condominioId > 0 && !_usuarioAtual.PodeAcessarCondominio(condominioId))
+        {
+            Notificar("Você só pode gerenciar funcionários do seu condomínio.", TipoErro.AcessoNegado);
+            return false;
+        }
+
+        return true;
     }
 
     private async Task<bool> ValidarAsync(Funcionario funcionario)

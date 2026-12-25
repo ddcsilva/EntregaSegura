@@ -1,7 +1,9 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { minDate } from '@angular/forms/signals';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
+import { Perfil } from '@app/core/sessao/perfil';
+import { Sessao } from '@app/core/sessao/sessao';
 import { CondominiosApi } from '@app/features/condominios';
 import {
   avisarAcessoNaoEnviado,
@@ -30,27 +32,26 @@ interface FormularioDeFuncionario {
 @Component({
   selector: 'app-cadastro-de-funcionario',
   template: `
-    <app-moldura-de-formulario icone="work" [tela]="cadastro">
+    <app-moldura-de-formulario [tela]="cadastro">
       @if (id(); as id) {
         <app-reenviar-acesso acoes cadastro="funcionarios" [id]="id" />
       }
 
-      <h2>Informações do Funcionário</h2>
-      <app-campos-de-pessoa [campos]="formulario.pessoa" />
+      <div class="es-secao">
+        <h2 class="es-secao-titulo">Informações do Funcionário</h2>
+        <app-campos-de-pessoa [campos]="formulario.pessoa" />
+      </div>
 
-      <h2>Contrato</h2>
-      <div class="campos">
-        <app-campo-de-selecao
-          rotulo="Condomínio"
-          icone="business"
-          [opcoes]="condominios()"
-          [campo]="formulario.condominioId"
-        />
-        <app-campo-de-selecao rotulo="Cargo" icone="badge" [opcoes]="cargos" [campo]="formulario.cargo" />
-        <app-campo-de-data rotulo="Data de Admissão" [campo]="formulario.dataAdmissao" />
-        @if (!cadastro.novo()) {
-          <app-campo-de-data rotulo="Data de Demissão" [campo]="formulario.dataDemissao" />
-        }
+      <div class="es-secao">
+        <h2 class="es-secao-titulo">Contrato</h2>
+        <div class="es-campos">
+          <app-campo-de-selecao rotulo="Condomínio" [opcoes]="condominios()" [campo]="formulario.condominioId" />
+          <app-campo-de-selecao rotulo="Cargo" [opcoes]="cargos" [campo]="formulario.cargo" />
+          <app-campo-de-data rotulo="Data de Admissão" [campo]="formulario.dataAdmissao" />
+          @if (!cadastro.novo()) {
+            <app-campo-de-data rotulo="Data de Demissão" [campo]="formulario.dataDemissao" />
+          }
+        </div>
       </div>
     </app-moldura-de-formulario>
   `,
@@ -58,6 +59,8 @@ interface FormularioDeFuncionario {
 })
 export class CadastroDeFuncionario {
   readonly id = input(null, { transform: lerId });
+
+  private readonly ehSindico = inject(Sessao).possuiPerfil(Perfil.Sindico);
 
   readonly cadastro = criarCadastro({
     api: inject(FuncionariosApi),
@@ -103,12 +106,21 @@ export class CadastroDeFuncionario {
   private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
 
   protected readonly formulario = this.cadastro.formulario;
-  protected readonly cargos = Object.values(Cargo).map(cargo => ({ valor: cargo, texto: NOME_DO_CARGO[cargo] }));
+  protected readonly cargos = Object.values(Cargo)
+    .filter(cargo => !this.ehSindico || cargo !== Cargo.Sindico)
+    .map(cargo => ({ valor: cargo, texto: NOME_DO_CARGO[cargo] }));
   protected readonly condominios = computed(() =>
     itensDe(this.consultaDeCondominios).map(({ id, nome }) => ({ valor: id, texto: nome }))
   );
 
   constructor() {
     avisarFalhas(this.consultaDeCondominios);
+
+    effect(() => {
+      const lista = this.condominios();
+      if (this.cadastro.novo() && lista.length === 1 && this.formulario.condominioId().value() === null) {
+        this.formulario.condominioId().value.set(lista[0].valor);
+      }
+    });
   }
 }

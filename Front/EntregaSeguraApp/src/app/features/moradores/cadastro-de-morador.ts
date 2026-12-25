@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
 import { CondominiosApi } from '@app/features/condominios';
@@ -11,6 +11,7 @@ import {
   regrasDePessoa
 } from '@app/features/pessoas';
 import { UnidadesApi } from '@app/features/unidades';
+import { CampoAutocomplete } from '@app/shared/formulario/campo-autocomplete';
 import { CampoDeSelecao } from '@app/shared/formulario/campo-de-selecao';
 import { CampoNumerico } from '@app/shared/formulario/campo-numerico';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
@@ -27,29 +28,37 @@ interface FormularioDeMorador {
 @Component({
   selector: 'app-cadastro-de-morador',
   template: `
-    <app-moldura-de-formulario icone="people" [tela]="cadastro">
+    <app-moldura-de-formulario [tela]="cadastro">
       @if (id(); as id) {
         <app-reenviar-acesso acoes cadastro="moradores" [id]="id" />
       }
 
-      <h2>Informações do Morador</h2>
-      <app-campos-de-pessoa [campos]="formulario.pessoa" />
+      <div class="es-secao">
+        <h2 class="es-secao-titulo">Informações do Morador</h2>
+        <app-campos-de-pessoa [campos]="formulario.pessoa" />
+      </div>
 
-      <h2>Moradia</h2>
-      <div class="campos">
-        <app-campo-de-selecao
-          rotulo="Condomínio"
-          icone="business"
-          [opcoes]="condominios()"
-          [campo]="formulario.condominioId"
-          (escolhida)="limparUnidade()"
-        />
-        <app-campo-de-selecao rotulo="Unidade" icone="home" [opcoes]="unidades()" [campo]="formulario.unidadeId" />
-        <app-campo-numerico rotulo="Ramal" icone="phone_in_talk" [campo]="formulario.ramal" />
+      <div class="es-secao">
+        <h2 class="es-secao-titulo">Moradia</h2>
+        <div class="es-campos">
+          <app-campo-de-selecao
+            rotulo="Condomínio"
+            [opcoes]="condominios()"
+            [campo]="formulario.condominioId"
+            (escolhida)="limparUnidade()"
+          />
+          <app-campo-autocomplete
+            rotulo="Unidade"
+            placeholder="Buscar bloco, andar ou número…"
+            [opcoes]="unidades()"
+            [campo]="formulario.unidadeId"
+          />
+          <app-campo-numerico rotulo="Ramal" [campo]="formulario.ramal" />
+        </div>
       </div>
     </app-moldura-de-formulario>
   `,
-  imports: [CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, ReenviarAcesso]
+  imports: [CampoAutocomplete, CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, ReenviarAcesso]
 })
 export class CadastroDeMorador {
   readonly id = input(null, { transform: lerId });
@@ -93,6 +102,13 @@ export class CadastroDeMorador {
 
   constructor() {
     avisarFalhas(this.consultaDeCondominios, this.consultaDeUnidades);
+
+    effect(() => {
+      const lista = this.condominios();
+      if (this.cadastro.novo() && lista.length === 1 && this.formulario.condominioId().value() === null) {
+        this.formulario.condominioId().value.set(lista[0].valor);
+      }
+    });
   }
 
   /** A unidade escolhida é do condomínio anterior. */

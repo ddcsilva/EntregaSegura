@@ -13,5 +13,5 @@ public interface IEntregaService
     Task<bool> RemoverAsync(int id);
 
     Task<bool> NotificarAsync(int id);
-    Task<bool> ConfirmarRetiradaAsync(int id);
+    Task<bool> ConfirmarRetiradaAsync(int id, ConfirmarRetiradaDTO dados = null);
 }

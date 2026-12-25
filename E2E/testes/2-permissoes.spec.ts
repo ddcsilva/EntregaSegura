@@ -17,7 +17,7 @@ for (const [indice, perfil] of (Object.keys(LOGINS) as Perfil[]).entries()) {
     await test.step('endereço digitado direto no navegador', async () => {
       for (const { caminho, perfis } of AREAS) {
         await tela.ir(caminho);
-        await tela.deveEstarEm(perfis.includes(perfil) ? caminho : '/entregas');
+        await tela.deveEstarEm(perfis.includes(perfil) ? caminho : '/inicio');
       }
     });
 

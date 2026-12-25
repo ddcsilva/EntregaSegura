@@ -22,8 +22,17 @@ test('acessibilidade das telas', async ({ tela }) => {
   await tela.botao('Entrar').click();
   await conferir(tela, 'login com erros');
 
+  await tela.ir('/esqueci-senha');
+  await conferir(tela, '/esqueci-senha');
+
   await tela.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO);
+  await conferir(tela, '/inicio');
+
+  await tela.ir('/entregas');
   await conferir(tela, '/entregas');
+
+  await tela.ir('/perfil');
+  await conferir(tela, '/perfil');
 
   for (const area of ['condominios', 'unidades', 'moradores', 'funcionarios', 'transportadoras']) {
     await tela.ir(`/${area}`);
@@ -42,6 +51,13 @@ test('acessibilidade das telas', async ({ tela }) => {
   await tela.ir('/transportadoras');
   await tela.page.getByLabel('Excluir', { exact: true }).first().click();
   await conferir(tela, 'pergunta');
+
+  await tela.page.keyboard.press('Escape');
+  await tela.botao('Ativar modo escuro').click();
+  await tela.ir('/inicio');
+  await conferir(tela, '/inicio modo escuro');
+  await tela.ir('/entregas');
+  await conferir(tela, '/entregas modo escuro');
 });
 
 test('acessibilidade e largura em um celular', async ({ tela }) => {
@@ -49,6 +65,8 @@ test('acessibilidade e largura em um celular', async ({ tela }) => {
   await tela.ir('/login');
   await tela.fotografar('19-celular-login');
   await tela.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO);
+  await tela.ir('/entregas');
+  await conferir(tela, 'lista celular');
   await tela.fotografar('20-celular-lista');
 
   await tela.botao('Abrir ou fechar o menu').click();

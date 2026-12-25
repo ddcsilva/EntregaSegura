@@ -19,17 +19,70 @@ public class EntregasTests : TesteDeApi
         var entrega = await LerAsync<EntregaDTO>(await cliente.PostAsJsonAsync("api/entregas", await NovaEntregaAsync()), HttpStatusCode.Created);
         entrega.Status.Should().Be(StatusEntrega.Recebida);
         entrega.NomeFuncionario.Should().Be("Carlos Pereira");
+        entrega.NomeCondominio.Should().Be("Condomínio Boa Vista");
+        entrega.CodigoRetirada.Should().BeNull();
         entrega.DataRecebimento.Should().Be(TimeProvider.System.ObterDataDeHoje());
 
         (await cliente.PutAsync($"api/entregas/notificar-entrega/{entrega.Id}", null)).StatusCode.Should().Be(HttpStatusCode.NoContent);
-        Api.Email.Enviados.Should().ContainSingle(e => e.Para == Morador && e.Mensagem.Contains("Transportadora Exemplo"));
+        Api.Email.Enviados.Should().ContainSingle(e =>
+            e.Para == Morador
+            && e.Mensagem.Contains("Transportadora Exemplo")
+            && e.Mensagem.Contains("Caixa grande")
+            && e.Mensagem.Contains("PIN"));
 
-        (await cliente.PutAsync($"api/entregas/confirmar-retirada/{entrega.Id}", null)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var moradorCliente = await Api.EntrarAsync(Morador);
+        var entregaDoMorador = await moradorCliente.GetFromJsonAsync<EntregaDTO>($"api/entregas/{entrega.Id}", Json);
+        entregaDoMorador.CodigoRetirada.Should().MatchRegex(@"^\d{6}$");
+        entregaDoMorador.DataNotificacao.Should().NotBeNull();
+
+        await DeveFalharAsync(
+            await cliente.PutAsJsonAsync($"api/entregas/confirmar-retirada/{entrega.Id}", new { codigoRetirada = "000000" }),
+            HttpStatusCode.BadRequest);
+
+        (await cliente.PutAsJsonAsync($"api/entregas/confirmar-retirada/{entrega.Id}", new
+        {
+            retiradoPor = "Familiar Autorizado",
+            codigoRetirada = entregaDoMorador.CodigoRetirada
+        })).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var retirada = await cliente.GetFromJsonAsync<EntregaDTO>($"api/entregas/{entrega.Id}", Json);
         retirada.Status.Should().Be(StatusEntrega.Retirada);
         retirada.DataRetirada.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         retirada.DataRetirada.Value.Kind.Should().Be(DateTimeKind.Utc);
+        retirada.RetiradoPor.Should().Be("Familiar Autorizado");
+        retirada.NomeFuncionarioRetirada.Should().Be("Carlos Pereira");
+    }
+
+    [Fact]
+    public async Task Notificar_Ao_Criar_Deve_Enviar_Email_E_Marcar_Como_Notificada()
+    {
+        var cliente = await Api.EntrarAsync(Porteiro);
+        var nova = await NovaEntregaAsync();
+        nova.Observacoes = "Caixa molhada na lateral";
+        nova.NotificarAoCriar = true;
+
+        var criada = await LerAsync<EntregaDTO>(await cliente.PostAsJsonAsync("api/entregas", nova, Json), HttpStatusCode.Created);
+
+        criada.Status.Should().Be(StatusEntrega.Notificada);
+        criada.NotificacaoEnviada.Should().BeTrue();
+        criada.DataNotificacao.Should().NotBeNull();
+        criada.Observacoes.Should().Be("Caixa molhada na lateral");
+        Api.Email.Enviados.Should().ContainSingle(e => e.Para == Morador && e.Mensagem.Contains("Caixa molhada na lateral"));
+    }
+
+    [Fact]
+    public async Task Falha_No_Email_Ao_Criar_Deve_Salvar_Entrega_Como_Recebida()
+    {
+        var cliente = await Api.EntrarAsync(Porteiro);
+        var nova = await NovaEntregaAsync();
+        nova.NotificarAoCriar = true;
+        Api.Email.Falhar = true;
+
+        var criada = await LerAsync<EntregaDTO>(await cliente.PostAsJsonAsync("api/entregas", nova, Json), HttpStatusCode.Created);
+
+        criada.Status.Should().Be(StatusEntrega.Recebida);
+        criada.NotificacaoEnviada.Should().BeFalse();
+        criada.DataNotificacao.Should().BeNull();
     }
 
     [Fact]

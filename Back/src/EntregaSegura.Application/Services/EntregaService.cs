@@ -37,17 +37,18 @@ public class EntregaService : BaseService, IEntregaService
 
     public async Task<IEnumerable<EntregaDTO>> ObterTodasAsync()
     {
-        var entregas = _usuarioAtual.Perfil == PerfilUsuario.Morador
+        var ehMorador = _usuarioAtual.Perfil == PerfilUsuario.Morador;
+        var entregas = ehMorador
             ? await ObterEntregasDaUnidadeAsync(_usuarioAtual.ObterFiltroDeUnidade())
             : await ObterEntregasDoCondominioAsync(_usuarioAtual.ObterFiltroDeCondominio());
 
-        return entregas.Select(e => e.ParaDTO());
+        return entregas.Select(e => e.ParaDTO(incluirCodigoRetirada: ehMorador));
     }
 
     public async Task<EntregaDTO> ObterPorIdAsync(int id)
     {
         var entrega = await BuscarPermitidaAsync(id);
-        return entrega?.ParaDTO();
+        return entrega?.ParaDTO(incluirCodigoRetirada: _usuarioAtual.Perfil == PerfilUsuario.Morador);
     }
 
     public async Task<EntregaDTO> AdicionarAsync(EntregaDTO dto)
@@ -59,14 +60,25 @@ public class EntregaService : BaseService, IEntregaService
         }
 
         var entrega = new Entrega(dto.Descricao, dto.DataRecebimento ?? _relogio.ObterDataDeHoje(),
-            dto.TransportadoraId, dto.MoradorId, funcionarioId);
+            dto.TransportadoraId, dto.MoradorId, funcionarioId, dto.Observacoes);
 
         if (!await ValidarAsync(entrega)) return null;
 
         _entregaRepository.Adicionar(entrega);
         await _entregaRepository.SalvarAlteracoesAsync();
 
-        return await ObterPorIdAsync(entrega.Id);
+        bool? notificacaoEnviada = null;
+
+        if (dto.NotificarAoCriar)
+        {
+            var salva = await BuscarPermitidaAsync(entrega.Id, rastrearAlteracoes: true);
+            notificacaoEnviada = await TentarNotificarAsync(salva);
+        }
+
+        var resultado = await ObterPorIdAsync(entrega.Id);
+        resultado.NotificacaoEnviada = notificacaoEnviada;
+
+        return resultado;
     }
 
     public async Task<EntregaDTO> AtualizarAsync(int id, EntregaDTO dto)
@@ -75,7 +87,8 @@ public class EntregaService : BaseService, IEntregaService
 
         if (entrega is null) return null;
 
-        entrega.Atualizar(dto.Descricao, dto.DataRecebimento ?? entrega.DataRecebimento, dto.TransportadoraId, dto.MoradorId);
+        entrega.Atualizar(dto.Descricao, dto.DataRecebimento ?? entrega.DataRecebimento,
+            dto.TransportadoraId, dto.MoradorId, dto.Observacoes);
 
         if (!await ValidarAsync(entrega)) return null;
 
@@ -108,29 +121,52 @@ public class EntregaService : BaseService, IEntregaService
 
         if (entrega is null) return false;
 
-        var (assunto, mensagem) = MensagensDeEmail.EntregaDisponivel(entrega);
-
-        if (!await _emailService.EnviarEmailAsync(entrega.Morador.Pessoa.Email, assunto, mensagem))
+        if (!await TentarNotificarAsync(entrega))
         {
             Notificar("Não foi possível enviar o e-mail de notificação da entrega.", TipoErro.ServicoExterno);
             return false;
         }
 
-        entrega.MarcarComoNotificada();
-        await _entregaRepository.SalvarAlteracoesAsync();
-
         return true;
     }
 
-    public async Task<bool> ConfirmarRetiradaAsync(int id)
+    public async Task<bool> ConfirmarRetiradaAsync(int id, ConfirmarRetiradaDTO dados = null)
     {
         var entrega = await BuscarNaoRetiradaAsync(id);
 
         if (entrega is null) return false;
 
-        entrega.ConfirmarRetirada(_relogio.GetUtcNow().UtcDateTime);
+        if (!entrega.CodigoConferido(dados?.CodigoRetirada))
+        {
+            Notificar("O código de retirada informado não confere.");
+            return false;
+        }
+
+        var retiradoPor = string.IsNullOrWhiteSpace(dados?.RetiradoPor)
+            ? entrega.Morador.Pessoa.Nome
+            : dados.RetiradoPor.Aparar();
+
+        if (retiradoPor.Length > 100)
+        {
+            Notificar("O nome de quem retirou deve ter no máximo 100 caracteres.");
+            return false;
+        }
+
+        entrega.ConfirmarRetirada(_relogio.GetUtcNow().UtcDateTime, retiradoPor, _usuarioAtual.FuncionarioId);
         await _entregaRepository.SalvarAlteracoesAsync();
 
+        return true;
+    }
+
+    private async Task<bool> TentarNotificarAsync(Entrega entrega)
+    {
+        var (assunto, mensagem) = MensagensDeEmail.EntregaDisponivel(entrega);
+
+        if (!await _emailService.EnviarEmailAsync(entrega.Morador.Pessoa.Email, assunto, mensagem))
+            return false;
+
+        entrega.MarcarComoNotificada(_relogio.GetUtcNow().UtcDateTime);
+        await _entregaRepository.SalvarAlteracoesAsync();
         return true;
     }
 

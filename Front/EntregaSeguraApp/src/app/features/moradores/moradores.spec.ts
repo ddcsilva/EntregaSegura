@@ -1,4 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { Perfil } from '@app/core/sessao/perfil';
@@ -47,6 +48,13 @@ describe('Moradores', () => {
       return (await campo.getControl(MatSelectHarness))!;
     };
 
+    const autoUnidade = async (): Promise<MatAutocompleteHarness> => {
+      const campo = await TestbedHarnessEnvironment.loader(tela.harness.fixture).getHarness(
+        MatFormFieldHarness.with({ floatingLabelText: /^Unidade/ })
+      );
+      return (await campo.getControl(MatAutocompleteHarness))!;
+    };
+
     beforeEach(async () => {
       tela = await abrir('/moradores/1');
       await tela.responder('moradores/1', ZELIA);
@@ -58,7 +66,7 @@ describe('Moradores', () => {
     });
 
     it('abre com a unidade do condomínio', async () => {
-      expect(await (await selecao('Unidade')).getValueText()).toBe('Unidade 5');
+      expect(await (await autoUnidade()).getValue()).toBe('Unidade 5');
     });
 
     it('trocar o condomínio exige escolher outra unidade, entre as do novo condomínio', async () => {
@@ -68,13 +76,13 @@ describe('Moradores', () => {
       await tela.responder('unidades/por-condominio/3', [{ id: 9, descricaoUnidade: 'Unidade 9' }]);
       await escolha;
 
-      const unidade = await selecao('Unidade');
-      expect(await unidade.getValueText()).toBe('');
+      const unidade = await autoUnidade();
+      expect(await unidade.getValue()).toBe('');
 
       await tela.clicar('Salvar');
       tela.api.expectNone({ method: 'PUT' });
 
-      await unidade.open();
+      await unidade.focus();
       expect(await Promise.all((await unidade.getOptions()).map(opcao => opcao.getText()))).toEqual(['Unidade 9']);
     });
 
@@ -84,7 +92,7 @@ describe('Moradores', () => {
 
       expect(tela.campo('Nome').value).toBe('Zélia Souza');
       expect(tela.campo('Ramal').value).toBe('101');
-      expect(await (await selecao('Unidade')).getValueText()).toBe('Unidade 5');
+      expect(await (await autoUnidade()).getValue()).toBe('Unidade 5');
     });
 
     it('reenviar o acesso pede confirmação e avisa', async () => {

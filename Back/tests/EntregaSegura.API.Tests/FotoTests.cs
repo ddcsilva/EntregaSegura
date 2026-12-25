@@ -57,6 +57,18 @@ public class FotoTests : TesteDeApi
         (await DeveFalharAsync(await EnviarAsync(cliente, grande), HttpStatusCode.BadRequest)).Should().Contain("2 MB");
     }
 
+    [Fact]
+    public async Task Remover_Foto_Deve_Apagar_Arquivo_E_Limpar_Usuario()
+    {
+        var cliente = await Api.EntrarAsync(Morador);
+        await LerAsync<object>(await EnviarAsync(cliente, Png));
+
+        (await cliente.DeleteAsync("api/usuario/foto")).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        Directory.GetFiles(Api.PastaDasFotos).Should().BeEmpty();
+        (await cliente.GetFromJsonAsync<UsuarioLogadoDTO>("api/usuario/me", Json)).Foto.Should().BeNull();
+    }
+
     private static Task<HttpResponseMessage> EnviarAsync(HttpClient cliente, byte[] conteudo, string nome = "foto.png")
     {
         var arquivo = new ByteArrayContent(conteudo);

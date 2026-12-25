@@ -1,22 +1,57 @@
 import { Component, input } from '@angular/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatInput } from '@angular/material/input';
 
-/** Informação que a pessoa só consulta, com a mesma aparência dos campos. */
+/** Informação somente leitura para telas de detalhe ou resumo de formulários. */
 @Component({
   selector: 'app-campo-fixo',
   template: `
-    <mat-form-field>
-      <mat-label>{{ rotulo() }}</mat-label>
-      <input matInput disabled [value]="valor()" />
-      <mat-icon matSuffix>{{ icone() }}</mat-icon>
-    </mat-form-field>
+    <div class="fixo">
+      <span class="fixo__rotulo">{{ rotulo() }}</span>
+      <span class="fixo__valor">
+        @if (icone()) {
+          <mat-icon aria-hidden="true">{{ icone() }}</mat-icon>
+        }
+        {{ valor() || '—' }}
+      </span>
+    </div>
   `,
-  imports: [MatFormFieldModule, MatIcon, MatInput]
+  styles: `
+    .fixo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--es-radius-md);
+      background: var(--es-bg-surface-subtle);
+      border: 1px solid var(--es-border);
+    }
+
+    .fixo__rotulo {
+      color: var(--es-text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .fixo__valor {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--es-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+
+      .mat-icon {
+        font-size: 17px;
+        width: 17px;
+        height: 17px;
+        color: var(--es-text-muted);
+      }
+    }
+  `,
+  imports: [MatIcon]
 })
 export class CampoFixo {
   readonly rotulo = input.required<string>();
-  readonly icone = input.required<string>();
+  readonly icone = input('');
   readonly valor = input.required<string>();
 }

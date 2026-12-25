@@ -9,4 +9,5 @@ public interface IUsuarioRepository : IRepositoryBase<Usuario>
     Task<Usuario> ObterComPessoaAsync(int id);
     Task<Usuario> ObterPorPessoaAsync(int pessoaId);
     Task<DadosDeAcesso> ObterDadosDeAcessoAsync(int usuarioId);
+    Task<ContextoDoUsuario> ObterContextoDoUsuarioAsync(int usuarioId);
 }

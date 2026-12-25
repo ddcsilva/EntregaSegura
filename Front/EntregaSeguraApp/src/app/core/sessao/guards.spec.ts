@@ -89,10 +89,10 @@ describe('Guards', () => {
     expect(verificarPerfil()).toBe('true');
   });
 
-  it('avisa e volta para as entregas quando o perfil não é permitido', () => {
+  it('avisa e volta para o início quando o perfil não é permitido', () => {
     preparar(criarToken(Perfil.Morador));
 
-    expect(verificarPerfil([Perfil.Administrador])).toBe('/entregas');
+    expect(verificarPerfil([Perfil.Administrador])).toBe('/inicio');
     expect(mensagens.aviso).toHaveBeenCalledTimes(1);
   });
 

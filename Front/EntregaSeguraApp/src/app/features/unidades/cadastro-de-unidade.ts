@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
 import { CondominiosApi, LIMITES_DO_CONDOMINIO } from '@app/features/condominios';
@@ -18,19 +18,14 @@ interface FormularioDeUnidade {
 @Component({
   selector: 'app-cadastro-de-unidade',
   template: `
-    <app-moldura-de-formulario icone="home" [tela]="cadastro">
-      <h2>Informações da Unidade</h2>
+    <app-moldura-de-formulario [tela]="cadastro">
+      <h2 class="es-secao-titulo">Informações da Unidade</h2>
 
-      <div class="campos">
-        <app-campo-de-selecao
-          rotulo="Condomínio"
-          icone="business"
-          [opcoes]="condominios()"
-          [campo]="formulario.condominioId"
-        />
-        <app-campo-numerico rotulo="Bloco" icone="view_quilt" [campo]="formulario.bloco" />
-        <app-campo-numerico rotulo="Andar" icone="stairs" [campo]="formulario.andar" />
-        <app-campo-numerico rotulo="Número" icone="filter_1" [campo]="formulario.numero" />
+      <div class="es-campos">
+        <app-campo-de-selecao rotulo="Condomínio" [opcoes]="condominios()" [campo]="formulario.condominioId" />
+        <app-campo-numerico rotulo="Bloco" [campo]="formulario.bloco" />
+        <app-campo-numerico rotulo="Andar" [campo]="formulario.andar" />
+        <app-campo-numerico rotulo="Número" [campo]="formulario.numero" />
       </div>
     </app-moldura-de-formulario>
   `,
@@ -70,5 +65,12 @@ export class CadastroDeUnidade {
 
   constructor() {
     avisarFalhas(this.consultaDeCondominios);
+
+    effect(() => {
+      const lista = this.condominios();
+      if (this.cadastro.novo() && lista.length === 1 && this.formulario.condominioId().value() === null) {
+        this.formulario.condominioId().value.set(lista[0].valor);
+      }
+    });
   }
 }

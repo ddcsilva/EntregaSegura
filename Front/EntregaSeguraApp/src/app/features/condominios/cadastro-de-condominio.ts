@@ -1,5 +1,5 @@
-import { Component, effect, inject, input } from '@angular/core';
-import { MatMiniFabButton } from '@angular/material/button';
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { switchMap } from 'rxjs';
 import { Avisos } from '@app/core/avisos/avisos';
@@ -52,10 +52,25 @@ const CONDOMINIO_VAZIO: FormularioDeCondominio = {
     .cep {
       display: grid;
       grid-template-columns: 1fr auto;
+      align-items: start;
       gap: 8px;
     }
+
+    .botao-cep {
+      height: 48px;
+    }
+
+    .previa-unidades {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--es-radius-md);
+      background: var(--es-bg-surface-subtle);
+      border: 1px solid var(--es-border);
+      color: var(--es-text-muted);
+      font-size: 0.875rem;
+    }
   `,
-  imports: [CampoDeSelecao, CampoDeTexto, CampoNumerico, MatIcon, MatMiniFabButton, MolduraDeFormulario]
+  imports: [CampoDeSelecao, CampoDeTexto, CampoNumerico, MatButton, MatIcon, MolduraDeFormulario]
 })
 export class CadastroDeCondominio {
   readonly id = input(null, { transform: lerId });
@@ -100,6 +115,12 @@ export class CadastroDeCondominio {
   protected readonly mascaraDeCep = MASCARA_DE_CEP;
   protected readonly mascaraDeCnpj = MASCARA_DE_CNPJ;
   protected readonly mascaraDeTelefone = MASCARA_DE_TELEFONE;
+  protected readonly totalUnidades = computed(() => {
+    const blocos = this.formulario.quantidadeBlocos().value() ?? 0;
+    const andares = this.formulario.quantidadeAndares().value() ?? 0;
+    const unidades = this.formulario.quantidadeUnidades().value() ?? 0;
+    return blocos > 0 && andares > 0 && unidades > 0 ? blocos * andares * unidades : 0;
+  });
 
   private readonly buscaDeCep = criarBuscaDeCep(endereco => this.preencherEndereco(endereco));
 

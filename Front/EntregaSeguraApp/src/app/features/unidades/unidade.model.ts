@@ -6,4 +6,5 @@ export interface Unidade {
   descricaoUnidade: string;
   condominioId: number;
   nomeCondominio: string;
+  quantidadeMoradores: number;
 }

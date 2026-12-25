@@ -90,4 +90,39 @@ public class IsolamentoTests : TesteDeApi
         corpo.Should().Contain("Ana Souza").And.NotContain("Paulo Lima");
         corpo.Should().NotContain("05245246023").And.NotContain("morador@exemplo.com.br").And.NotContain("11932567890");
     }
+
+    [Fact]
+    public async Task Sindico_Deve_Gerenciar_Apenas_Porteiros_E_Zeladores_Do_Proprio_Condominio()
+    {
+        var sindico = await Api.EntrarAsync(Sindico);
+        var funcionarios = await sindico.GetFromJsonAsync<List<FuncionarioDTO>>("api/funcionarios", Json);
+
+        funcionarios.Should().OnlyContain(f => f.NomeCondominio == "Condomínio Boa Vista");
+
+        var outroSindicoId = await Api.ConsultarAsync(c => c.Funcionarios.Where(f => f.Pessoa.Email == SindicoDeOutroCondominio).Select(f => f.Id).SingleAsync());
+        await DeveFalharAsync(await sindico.GetAsync($"api/funcionarios/{outroSindicoId}"), HttpStatusCode.NotFound);
+
+        var proprioSindico = funcionarios.Single(f => f.Pessoa.Email == Sindico);
+        await DeveFalharAsync(await sindico.DeleteAsync($"api/funcionarios/{proprioSindico.Id}"), HttpStatusCode.Forbidden);
+
+        var boaVistaId = proprioSindico.CondominioId;
+        var novoSindico = new
+        {
+            cargo = "Sindico",
+            dataAdmissao = "2026-01-10",
+            condominioId = boaVistaId,
+            pessoa = new { nome = "Tentativa Síndico", cpf = "39053344705", telefone = "11977776666", email = "tentativa.sindico@exemplo.com.br" }
+        };
+        await DeveFalharAsync(await sindico.PostAsJsonAsync("api/funcionarios", novoSindico), HttpStatusCode.Forbidden);
+
+        var novoZelador = new
+        {
+            cargo = "Zelador",
+            dataAdmissao = "2026-01-10",
+            condominioId = boaVistaId,
+            pessoa = new { nome = "Zelador Local", cpf = "39053344705", telefone = "11977776666", email = "zelador.local@exemplo.com.br" }
+        };
+        var criado = await LerAsync<FuncionarioDTO>(await sindico.PostAsJsonAsync("api/funcionarios", novoZelador), HttpStatusCode.Created);
+        criado.NomeCondominio.Should().Be("Condomínio Boa Vista");
+    }
 }

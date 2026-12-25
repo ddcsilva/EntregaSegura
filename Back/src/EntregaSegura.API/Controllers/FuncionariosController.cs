@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EntregaSegura.API.Controllers;
 
 [Route("api/funcionarios")]
-[Authorize(Roles = PerfisDeAcesso.Administrador)]
+[Authorize(Roles = PerfisDeAcesso.Gestao)]
 public class FuncionariosController : MainController
 {
     private readonly IFuncionarioService _funcionarioService;

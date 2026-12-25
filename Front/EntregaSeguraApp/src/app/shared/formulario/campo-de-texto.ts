@@ -1,5 +1,6 @@
-import { booleanAttribute, Component, input } from '@angular/core';
+import { booleanAttribute, Component, input, signal } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
+import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -11,15 +12,37 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
   template: `
     <mat-form-field>
       <mat-label>{{ rotulo() }}</mat-label>
-      @if (mascara()) {
+      @if (multiline()) {
+        <textarea matInput [rows]="linhas()" [formField]="campo()"></textarea>
+      } @else if (mascara()) {
         <input matInput [formField]="campo()" [mask]="mascara()" [class.maiusculas]="maiusculas()" />
+      } @else if (tipo() === 'password') {
+        <input
+          matInput
+          [formField]="campo()"
+          [type]="mostrarSenha() ? 'text' : 'password'"
+          [attr.autocomplete]="autocomplete()"
+        />
       } @else {
         <input matInput [formField]="campo()" [type]="tipo()" [attr.autocomplete]="autocomplete()" />
       }
-      @if (icone()) {
-        <mat-icon matSuffix>{{ icone() }}</mat-icon>
+      @if (tipo() === 'password') {
+        <button
+          matIconButton
+          matSuffix
+          type="button"
+          [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+          (click)="mostrarSenha.set(!mostrarSenha())"
+        >
+          <mat-icon>{{ mostrarSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
       }
-      <mat-hint>{{ dica() }}</mat-hint>
+      @if (icone() && tipo() !== 'password') {
+        <mat-icon matSuffix aria-hidden="true">{{ icone() }}</mat-icon>
+      }
+      @if (dica()) {
+        <mat-hint>{{ dica() }}</mat-hint>
+      }
       <mat-error>{{ erro(campo()) }}</mat-error>
     </mat-form-field>
   `,
@@ -29,7 +52,7 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
     }
   `,
   providers: [provideNgxMask()],
-  imports: [FormField, MatFormFieldModule, MatIcon, MatInput, NgxMaskDirective]
+  imports: [FormField, MatFormFieldModule, MatIcon, MatIconButton, MatInput, NgxMaskDirective]
 })
 export class CampoDeTexto {
   readonly campo = input.required<FieldTree<string>>();
@@ -40,6 +63,9 @@ export class CampoDeTexto {
   readonly dica = input('');
   readonly mascara = input('');
   readonly maiusculas = input(false, { transform: booleanAttribute });
+  readonly multiline = input(false, { transform: booleanAttribute });
+  readonly linhas = input(3);
 
+  protected readonly mostrarSenha = signal(false);
   protected readonly erro = obterMensagemDeErro;
 }

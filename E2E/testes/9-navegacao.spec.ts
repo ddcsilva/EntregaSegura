@@ -19,7 +19,7 @@ test('sessão expirada: avisa, pede o login e volta à página em que a pessoa e
 test('sair em uma aba encerra a outra', async ({ tela }) => {
   const outraAba = await tela.page.context().newPage();
   await outraAba.goto('/moradores');
-  await expect(outraAba.getByRole('heading', { name: 'Lista de Moradores' })).toBeVisible();
+  await expect(outraAba.getByRole('heading', { name: 'Moradores' })).toBeVisible();
 
   await tela.sair();
   await expect(outraAba).toHaveURL('/login');
@@ -54,13 +54,13 @@ test('endereço que não existe mostra a página não encontrada', async ({ tela
   }
 
   await tela.fotografar('17-pagina-nao-encontrada');
-  await tela.page.getByRole('link', { name: 'Ir para as entregas' }).click();
-  await tela.deveEstarEm('/entregas');
+  await tela.page.getByRole('link', { name: 'Ir para o início' }).click();
+  await tela.deveEstarEm('/inicio');
 });
 
 test('quem já entrou não vê a tela de login', async ({ tela }) => {
   await tela.ir('/login');
-  await tela.deveEstarEm('/entregas');
+  await tela.deveEstarEm('/inicio');
 });
 
 test('falha ao carregar: a lista diz que falhou e permite tentar de novo', async ({ tela }) => {
@@ -80,7 +80,7 @@ test('voltar da edição devolve a lista como estava', async ({ tela }) => {
   await tela.ir('/unidades');
   await tela.page.getByRole('button', { name: 'Bloco', exact: true }).click();
   await tela.botao('Próxima página').click();
-  await expect(tela.page.getByText('6 - 10 de')).toBeVisible();
+  await expect(tela.page.getByText('11 - 20 de')).toBeVisible();
   const linha = await tela.page.getByRole('row').nth(1).innerText();
 
   await tela.page.getByRole('link', { name: 'Editar' }).first().click();
@@ -88,7 +88,7 @@ test('voltar da edição devolve a lista como estava', async ({ tela }) => {
   await tela.page.getByRole('link', { name: 'Voltar' }).click();
 
   await expect(tela.page).toHaveURL('/unidades?ordem=bloco&pagina=2');
-  await expect(tela.page.getByText('6 - 10 de')).toBeVisible();
+  await expect(tela.page.getByText('11 - 20 de')).toBeVisible();
   expect(await tela.page.getByRole('row').nth(1).innerText()).toBe(linha);
 });
 

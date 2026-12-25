@@ -63,6 +63,35 @@ public class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
             .IsConcurrencyToken()
             .HasComment("Status da entrega");
 
+        builder.Property(e => e.DataNotificacao)
+            .HasColumnName("ETG_DATA_NOTIFICACAO")
+            .HasColumnOrder(9)
+            .HasComment("Data e hora da última notificação da entrega, em UTC");
+
+        builder.Property(e => e.Observacoes)
+            .HasColumnName("ETG_OBSERVACOES")
+            .HasColumnOrder(10)
+            .HasColumnType("varchar(300)")
+            .HasComment("Observações adicionais sobre a entrega");
+
+        builder.Property(e => e.CodigoRetirada)
+            .HasColumnName("ETG_CODIGO_RETIRADA")
+            .HasColumnOrder(11)
+            .IsRequired()
+            .HasColumnType("varchar(6)")
+            .HasComment("Código numérico de 6 dígitos para retirada da entrega");
+
+        builder.Property(e => e.RetiradoPor)
+            .HasColumnName("ETG_RETIRADO_POR")
+            .HasColumnOrder(12)
+            .HasColumnType("varchar(100)")
+            .HasComment("Nome da pessoa que retirou a entrega");
+
+        builder.Property(e => e.FuncionarioRetiradaId)
+            .HasColumnName("FUN_RETIRADA_ID")
+            .HasColumnOrder(13)
+            .HasComment("Chave estrangeira do funcionário que efetuou a entrega na retirada");
+
         builder.ConfigurarDatasDeAuditoria("ETG");
 
         // Uma entrega pertence a apenas uma transportadora e uma transportadora pode ter várias entregas
@@ -84,6 +113,12 @@ public class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
             .WithMany(f => f.Entregas)
             .HasForeignKey(e => e.FuncionarioId)
             .HasConstraintName("FK_ENTREGA_FUNCIONARIO")
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.FuncionarioRetirada)
+            .WithMany()
+            .HasForeignKey(e => e.FuncionarioRetiradaId)
+            .HasConstraintName("FK_ENTREGA_FUNCIONARIO_RETIRADA")
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

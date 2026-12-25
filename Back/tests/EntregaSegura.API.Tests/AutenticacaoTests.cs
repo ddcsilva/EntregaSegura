@@ -134,4 +134,31 @@ public class AutenticacaoTests : TesteDeApi
 
         resposta.Headers.Contains("Access-Control-Allow-Origin").Should().Be(liberada);
     }
+
+    [Fact]
+    public async Task Usuario_Logado_Deve_Trazer_Contexto_Do_Condominio_E_Unidade()
+    {
+        var morador = await Api.EntrarAsync(Morador);
+        var dados = await morador.GetFromJsonAsync<UsuarioLogadoDTO>("api/usuario/me", Json);
+
+        dados.NomeCondominio.Should().Be("Condomínio Boa Vista");
+        dados.DescricaoUnidade.Should().Contain("Unidade 1");
+        dados.Ramal.Should().Be(123);
+    }
+
+    [Fact]
+    public async Task Esqueci_Senha_Deve_Redefinir_Usuario_Comum_E_Responder_Neutro_Para_Outros()
+    {
+        var cliente = Api.CriarCliente();
+
+        (await cliente.PostAsJsonAsync("api/usuario/esqueci-senha", new { email = "inexistente@exemplo.com.br" })).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await cliente.PostAsJsonAsync("api/usuario/esqueci-senha", new { email = "admin@exemplo.com.br" })).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        Api.Email.Enviados.Should().BeEmpty();
+
+        (await cliente.PostAsJsonAsync("api/usuario/esqueci-senha", new { email = Morador })).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        Api.Email.Enviados.Should().ContainSingle(e => e.Para == Morador && e.Mensagem.Contains("Nova senha provisória"));
+
+        // A senha anterior deixa de valer
+        await DeveFalharAsync(await cliente.PostAsJsonAsync("api/usuario/autenticacao", new { login = Morador, senha = ApiFactory.Senha }), HttpStatusCode.Unauthorized);
+    }
 }

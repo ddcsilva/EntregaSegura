@@ -1,7 +1,7 @@
 import { Service } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Entrega } from './entrega.model';
 import { ApiDeCadastro } from '@app/core/api/api-de-cadastro';
+import { ConfirmarRetiradaDados, Entrega } from './entrega.model';
 
 @Service()
 export class EntregasApi extends ApiDeCadastro<Entrega> {
@@ -9,8 +9,8 @@ export class EntregasApi extends ApiDeCadastro<Entrega> {
     super('entregas');
   }
 
-  public confirmarRetirada(id: number): Observable<void> {
-    return this.http.put<void>(`${this.url}/confirmar-retirada/${id}`, null);
+  public confirmarRetirada(id: number, dados?: ConfirmarRetiradaDados): Observable<void> {
+    return this.http.put<void>(`${this.url}/confirmar-retirada/${id}`, dados ?? null);
   }
 
   public notificar(id: number): Observable<void> {

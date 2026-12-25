@@ -7,6 +7,10 @@ export function formatarTelefone(telefone: string | null): string {
   return (telefone ?? '').replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
 }
 
+export function formatarCep(cep: string | null): string {
+  return (cep ?? '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
+}
+
 /** De aaaa-mm-dd para dd/mm/aaaa. */
 export function formatarData(data: string): string {
   return data.split('-').reverse().join('/');

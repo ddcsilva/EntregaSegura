@@ -53,13 +53,14 @@ internal static class DadosDeDemonstracao
             CriarUsuario(outroMorador.Pessoa, PerfilUsuario.Morador, hashSenha));
         await context.SaveChangesAsync();
 
-        var recebida = new Entrega("Caixa média", hoje, transportadora.Id, morador.Id, porteiro.Id);
+        var recebida = new Entrega("Caixa média", hoje, transportadora.Id, morador.Id, porteiro.Id,
+            "Entregar diretamente ao morador");
 
-        var notificada = new Entrega("Envelope", hoje, transportadora.Id, morador.Id, sindico.Id);
-        notificada.MarcarComoNotificada();
+        var notificada = new Entrega("Envelope", hoje.AddDays(-4), transportadora.Id, morador.Id, sindico.Id);
+        notificada.MarcarComoNotificada(DateTime.UtcNow.AddDays(-4));
 
         var retirada = new Entrega("Caixa pequena", hoje, transportadora.Id, morador.Id, sindico.Id);
-        retirada.ConfirmarRetirada(DateTime.UtcNow);
+        retirada.ConfirmarRetirada(DateTime.UtcNow, morador.Pessoa.Nome, sindico.Id);
 
         var deOutroCondominio = new Entrega("Pacote", hoje, transportadora.Id, outroMorador.Id, outroSindico.Id);
 

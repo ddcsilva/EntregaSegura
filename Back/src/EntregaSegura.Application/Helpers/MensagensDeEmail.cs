@@ -20,16 +20,44 @@ public static class MensagensDeEmail
         Equipe EntregaSegura
         """);
 
-    public static (string Assunto, string Mensagem) EntregaDisponivel(Entrega entrega) => (
-        "Entrega pendente de retirada",
+    public static (string Assunto, string Mensagem) EntregaDisponivel(Entrega entrega)
+    {
+        var observacao = string.IsNullOrWhiteSpace(entrega.Observacoes)
+            ? string.Empty
+            : $"\nObservações: {entrega.Observacoes}";
+
+        return (
+            "Entrega pendente de retirada",
+            $"""
+            Olá {entrega.Morador.Pessoa.Nome},
+
+            Você possui uma entrega pendente de retirada na portaria!
+
+            Descrição: {entrega.Descricao}
+            Transportadora: {entrega.Transportadora.Nome}
+            Unidade: {entrega.Morador.Unidade.Descricao}
+            Recebida em: {entrega.DataRecebimento:dd/MM/yyyy}{observacao}
+            Código de retirada (PIN): {entrega.CodigoRetirada}
+
+            Informe o código acima na portaria ao retirar sua encomenda (conferência opcional).
+
+            Atenciosamente,
+            Equipe EntregaSegura
+            """);
+    }
+
+    public static (string Assunto, string Mensagem) RecuperacaoDeSenha(Pessoa pessoa, string senhaProvisoria) => (
+        "Recuperação de acesso ao EntregaSegura",
         $"""
-        Olá {entrega.Morador.Pessoa.Nome},
+        Olá {pessoa.Nome},
 
-        Você possui uma entrega pendente de retirada!
+        Recebemos uma solicitação para redefinir a sua senha no EntregaSegura.
 
-        A entrega foi realizada pela transportadora {entrega.Transportadora.Nome} no dia {entrega.DataRecebimento:dd/MM/yyyy}.
+        Usuário: {pessoa.Email}
+        Nova senha provisória: {senhaProvisoria}
 
-        Pedimos, por gentileza, que retire sua entrega o quanto antes.
+        A senha deverá ser trocada assim que você entrar no sistema.
+        Se você não fez esta solicitação, procure a administração do condomínio.
 
         Atenciosamente,
         Equipe EntregaSegura

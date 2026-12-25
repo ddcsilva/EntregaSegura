@@ -6,8 +6,13 @@ const ENTREGA = {
   id: 7,
   descricao: 'Caixa',
   dataRecebimento: '2026-08-05',
+  dataHoraRegistro: '2026-08-05T12:00:00Z',
+  dataNotificacao: null,
   dataRetirada: null,
+  observacoes: null,
   status: 'Recebida',
+  condominioId: 1,
+  nomeCondominio: 'Boa Vista',
   transportadoraId: 1,
   nomeTransportadora: 'Correios',
   moradorId: 1,
@@ -15,7 +20,11 @@ const ENTREGA = {
   emailMorador: 'zelia@exemplo.com.br',
   funcionarioId: 3,
   nomeFuncionario: 'Paulo',
-  descricaoUnidade: 'Unidade 1'
+  descricaoUnidade: 'Unidade 1',
+  codigoRetirada: null,
+  retiradoPor: null,
+  funcionarioRetiradaId: null,
+  nomeFuncionarioRetirada: null
 };
 
 describe('Entregas', () => {
@@ -25,19 +34,20 @@ describe('Entregas', () => {
     return tela;
   }
 
-  async function abrirEntrega(entrega: object): Promise<TelaDeTeste> {
-    const tela = await abrirTela('/entregas/7', [{ path: 'entregas', children: rotas }], Perfil.Funcionario);
+  async function abrirEdicao(entrega: object): Promise<TelaDeTeste> {
+    const tela = await abrirTela('/entregas/7/editar', [{ path: 'entregas', children: rotas }], Perfil.Funcionario);
     await tela.responder('entregas/7', entrega);
     await tela.responder('moradores/resumo', [{ id: 1, nome: 'Zélia Souza', descricaoUnidade: 'Unidade 1' }]);
     await tela.responder('transportadoras', [{ id: 1, nome: 'Correios' }]);
     return tela;
   }
 
-  it('o morador não vê ações nem o botão de criar', async () => {
+  it('o morador vê apenas a ação de ver detalhes, sem editar, excluir ou criar', async () => {
     const tela = await abrirLista(Perfil.Morador, [ENTREGA]);
 
     expect(tela.linhas().length).toBe(1);
-    expect(tela.elemento.querySelectorAll('.mat-column-acoes').length).toBe(0);
+    expect(tela.elemento.querySelectorAll('[aria-label="Ver detalhes"]').length).toBe(1);
+    expect(tela.elemento.querySelectorAll('[aria-label="Editar"], [aria-label="Excluir"]').length).toBe(0);
     expect(tela.texto).not.toContain('Nova Entrega');
   });
 
@@ -56,11 +66,11 @@ describe('Entregas', () => {
     await tela.clicar('Confirmar', tela.sobreposicao);
     await tela.responder('entregas/7', {}, 200, 'DELETE');
     await tela.responder('entregas', []);
-    expect(tela.texto).toContain('Nenhum registro encontrado.');
+    expect(tela.texto).toContain('Nenhuma entrega por aqui');
   });
 
   it('grava a data como veio, sem deslocar o dia', async () => {
-    const tela = await abrirEntrega(ENTREGA);
+    const tela = await abrirEdicao(ENTREGA);
     expect(tela.campo('Data de Recebimento').value).toBe('05/08/2026');
     await tela.clicar('Salvar');
 
@@ -69,24 +79,31 @@ describe('Entregas', () => {
       transportadoraId: 1,
       moradorId: 1,
       descricao: 'Caixa',
-      dataRecebimento: '2026-08-05'
+      dataRecebimento: '2026-08-05',
+      observacoes: null,
+      notificarAoCriar: false
     });
   });
 
   it('uma data digitada errada diz qual é o formato, e não que o campo é obrigatório', async () => {
-    const tela = await abrirEntrega(ENTREGA);
+    const tela = await abrirEdicao(ENTREGA);
     await tela.preencher({ 'Data de Recebimento': '31/02/2026' });
 
     expect(tela.texto).toContain('Informe uma data válida, no formato dd/mm/aaaa.');
     expect(tela.texto).not.toContain('Este campo é obrigatório.');
   });
 
-  it('uma entrega retirada fica somente para leitura', async () => {
-    const tela = await abrirEntrega({ ...ENTREGA, status: 'Retirada', dataRetirada: '2026-08-06T13:00:00Z' });
+  it('a tela de detalhes exibe a linha do tempo e o código de retirada para o morador', async () => {
+    const tela = await abrirTela('/entregas/7', [{ path: 'entregas', children: rotas }], Perfil.Morador);
+    await tela.responder('entregas/7', {
+      ...ENTREGA,
+      status: 'Notificada',
+      dataNotificacao: '2026-08-05T13:00:00Z',
+      codigoRetirada: '482910'
+    });
 
-    expect(tela.texto).toContain('Detalhes: Caixa');
-    expect(tela.campo('Descrição').disabled).toBe(true);
-    expect(tela.campo('Data de Retirada').value).toContain('06/08/2026');
-    expect(tela.elemento.querySelector('button[type="submit"]')).toBeNull();
+    expect(tela.texto).toContain('Linha do tempo');
+    expect(tela.texto).toContain('482910');
+    expect(tela.texto).toContain('Morador notificado');
   });
 });

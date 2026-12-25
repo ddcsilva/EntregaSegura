@@ -4,6 +4,7 @@ using EntregaSegura.Application.Interfaces;
 using EntregaSegura.Domain.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace EntregaSegura.API.Controllers;
 
@@ -49,9 +50,11 @@ public class EntregasController : MainController
 
     [HttpPut("confirmar-retirada/{id:int}")]
     [Authorize(Roles = PerfisDeAcesso.Equipe)]
-    public async Task<ActionResult> ConfirmarRetirada(int id)
+    public async Task<ActionResult> ConfirmarRetirada(
+        int id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ConfirmarRetiradaDTO dados = null)
     {
-        await _entregaService.ConfirmarRetiradaAsync(id);
+        await _entregaService.ConfirmarRetiradaAsync(id, dados);
         return Resposta();
     }
 

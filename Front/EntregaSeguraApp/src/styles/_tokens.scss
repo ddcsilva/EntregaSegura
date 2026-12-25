@@ -1,0 +1,132 @@
+// Tokens semânticos do EntregaSegura (Light e Dark Mode).
+// Todos os pares de texto/fundo respeitam contraste mínimo WCAG 2.2 AA (4.5:1).
+
+html {
+  --es-bg-canvas: #f4f6f9;
+  --es-bg-surface: #ffffff;
+  --es-bg-surface-subtle: #f8fafc;
+  --es-bg-surface-hover: #f1f5f9;
+  --es-bg-sidebar: #0f1e36;
+  --es-sidebar-text: #e2e8f0;
+  --es-sidebar-muted: #94a3b8;
+  --es-sidebar-hover: rgb(255 255 255 / 8%);
+  --es-sidebar-active-bg: rgb(56 189 248 / 15%);
+  --es-sidebar-active-text: #ffffff;
+  --es-sidebar-accent: #38bdf8;
+  --es-sidebar-border: rgb(255 255 255 / 10%);
+
+  --es-border: #e2e8f0;
+  --es-border-strong: #cbd5e1;
+
+  --es-text: #0f172a;
+  --es-text-muted: #475569;
+  --es-text-subtle: #64748b;
+
+  --es-primary: #0b4f9c;
+  --es-primary-hover: #083d7a;
+  --es-primary-soft: #e0eefc;
+  --es-on-primary: #ffffff;
+  --es-danger: #b91c1c;
+  --es-danger-soft: #fee2e2;
+  --es-success: #15803d;
+  --es-success-soft: #dcfce7;
+
+  // Estados semânticos de dados (ícone + rótulo + cor)
+  --es-status-recebida-bg: #fef3c7;
+  --es-status-recebida-fg: #92400e;
+  --es-status-recebida-border: rgb(217 119 6 / 32%);
+
+  --es-status-notificada-bg: #e0f2fe;
+  --es-status-notificada-fg: #075985;
+  --es-status-notificada-border: rgb(2 132 199 / 32%);
+
+  --es-status-retirada-bg: #dcfce7;
+  --es-status-retirada-fg: #166534;
+  --es-status-retirada-border: rgb(22 163 74 / 32%);
+
+  --es-status-alerta-bg: #fee2e2;
+  --es-status-alerta-fg: #991b1b;
+  --es-status-alerta-border: rgb(220 38 38 / 32%);
+
+  --es-status-neutro-bg: #f1f5f9;
+  --es-status-neutro-fg: #334155;
+  --es-status-neutro-border: #cbd5e1;
+
+  --es-status-info-bg: #eff6ff;
+  --es-status-info-fg: #1d4ed8;
+  --es-status-info-border: rgb(37 99 235 / 26%);
+
+  --es-skeleton-base: #e2e8f0;
+  --es-skeleton-shine: #f1f5f9;
+
+  --es-radius-sm: 6px;
+  --es-radius-md: 8px;
+  --es-radius-lg: 12px;
+  --es-radius-xl: 16px;
+
+  --es-shadow-xs: 0 1px 2px rgb(15 23 42 / 4%);
+  --es-shadow-sm: 0 1px 3px rgb(15 23 42 / 7%), 0 1px 2px rgb(15 23 42 / 4%);
+  --es-shadow-md: 0 4px 12px rgb(15 23 42 / 8%);
+}
+
+html.tema-escuro {
+  --es-bg-canvas: #0b1120;
+  --es-bg-surface: #111827;
+  --es-bg-surface-subtle: #1e293b;
+  --es-bg-surface-hover: #1e293b;
+  --es-bg-sidebar: #080f1d;
+  --es-sidebar-text: #e2e8f0;
+  --es-sidebar-muted: #94a3b8;
+  --es-sidebar-hover: rgb(255 255 255 / 7%);
+  --es-sidebar-active-bg: rgb(56 189 248 / 16%);
+  --es-sidebar-active-text: #ffffff;
+  --es-sidebar-accent: #38bdf8;
+  --es-sidebar-border: rgb(255 255 255 / 8%);
+
+  --es-border: #1e293b;
+  --es-border-strong: #334155;
+
+  --es-text: #f1f5f9;
+  --es-text-muted: #cbd5e1;
+  --es-text-subtle: #94a3b8;
+
+  --es-primary: #60a5fa;
+  --es-primary-hover: #93c5fd;
+  --es-primary-soft: rgb(96 165 250 / 16%);
+  --es-on-primary: #0b1120;
+  --es-danger: #f87171;
+  --es-danger-soft: rgb(239 68 68 / 16%);
+  --es-success: #4ade80;
+  --es-success-soft: rgb(34 197 94 / 16%);
+
+  --es-status-recebida-bg: #451a03;
+  --es-status-recebida-fg: #fde68a;
+  --es-status-recebida-border: rgb(251 191 36 / 35%);
+
+  --es-status-notificada-bg: #082f49;
+  --es-status-notificada-fg: #bae6fd;
+  --es-status-notificada-border: rgb(56 189 248 / 35%);
+
+  --es-status-retirada-bg: #052e16;
+  --es-status-retirada-fg: #bbf7d0;
+  --es-status-retirada-border: rgb(74 222 128 / 35%);
+
+  --es-status-alerta-bg: #450a0a;
+  --es-status-alerta-fg: #fecaca;
+  --es-status-alerta-border: rgb(248 113 113 / 35%);
+
+  --es-status-neutro-bg: #1e293b;
+  --es-status-neutro-fg: #e2e8f0;
+  --es-status-neutro-border: #334155;
+
+  --es-status-info-bg: #172554;
+  --es-status-info-fg: #bfdbfe;
+  --es-status-info-border: rgb(96 165 250 / 35%);
+
+  --es-skeleton-base: #1e293b;
+  --es-skeleton-shine: #334155;
+
+  --es-shadow-xs: 0 1px 2px rgb(0 0 0 / 28%);
+  --es-shadow-sm: 0 2px 6px rgb(0 0 0 / 35%);
+  --es-shadow-md: 0 6px 18px rgb(0 0 0 / 45%);
+}

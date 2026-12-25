@@ -20,7 +20,9 @@ export interface Opcao<V> {
           <mat-option [value]="opcao.valor">{{ opcao.texto }}</mat-option>
         }
       </mat-select>
-      <mat-icon matSuffix>{{ icone() }}</mat-icon>
+      @if (icone()) {
+        <mat-icon matSuffix aria-hidden="true">{{ icone() }}</mat-icon>
+      }
       <mat-error>{{ erro(campo()) }}</mat-error>
     </mat-form-field>
   `,
@@ -29,7 +31,7 @@ export interface Opcao<V> {
 export class CampoDeSelecao<V extends string | number> {
   readonly campo = input.required<FieldTree<V | null>>();
   readonly rotulo = input.required<string>();
-  readonly icone = input.required<string>();
+  readonly icone = input('');
   readonly opcoes = input.required<readonly Opcao<V>[]>();
 
   /** Só quando a pessoa escolhe, e não quando o formulário é preenchido. */

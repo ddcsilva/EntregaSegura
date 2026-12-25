@@ -28,5 +28,9 @@ public class EntregaValidator : AbstractValidator<Entrega>
 
         RuleFor(e => e.FuncionarioId)
             .GreaterThan(0).WithMessage("O campo {PropertyName} precisa ser fornecido");
+
+        RuleFor(e => e.Observacoes)
+            .MaximumLength(300).WithMessage("O campo {PropertyName} deve ter no máximo {MaxLength} caracteres")
+            .When(e => !string.IsNullOrEmpty(e.Observacoes));
     }
 }

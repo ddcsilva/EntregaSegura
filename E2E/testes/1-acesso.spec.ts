@@ -34,3 +34,15 @@ test('token adulterado volta à entrada sem travar a tela', async ({ tela }) => 
   await tela.ir('/transportadoras');
   await tela.deveEstarEm('/login');
 });
+
+test('esqueci minha senha exibe confirmação neutra', async ({ tela }) => {
+  await tela.ir('/login');
+  await tela.page.getByRole('link', { name: 'Esqueci minha senha' }).click();
+  await tela.deveEstarEm('/esqueci-senha');
+
+  await tela.preencher({ 'E-mail cadastrado': 'naoexiste@exemplo.com.br' });
+  await tela.botao('Enviar instruções').click();
+  await expect(tela.page.getByRole('heading', { name: 'Verifique seu e-mail' })).toBeVisible();
+  await tela.page.getByRole('link', { name: 'Voltar para o login' }).click();
+  await tela.deveEstarEm('/login');
+});

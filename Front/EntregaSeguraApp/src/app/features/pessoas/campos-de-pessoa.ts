@@ -7,11 +7,11 @@ import { Pessoa } from './pessoa.model';
 @Component({
   selector: 'app-campos-de-pessoa',
   template: `
-    <div class="campos">
-      <app-campo-de-texto rotulo="Nome" icone="person" [campo]="campos().nome" />
-      <app-campo-de-texto rotulo="CPF" icone="credit_card" [mascara]="mascaraDeCpf" [campo]="campos().cpf" />
-      <app-campo-de-texto rotulo="Telefone" icone="phone" [mascara]="mascaraDeTelefone" [campo]="campos().telefone" />
-      <app-campo-de-texto rotulo="E-mail" icone="mail" tipo="email" [campo]="campos().email" />
+    <div class="es-campos">
+      <app-campo-de-texto rotulo="Nome" [campo]="campos().nome" />
+      <app-campo-de-texto rotulo="CPF" [mascara]="mascaraDeCpf" [campo]="campos().cpf" />
+      <app-campo-de-texto rotulo="Telefone" [mascara]="mascaraDeTelefone" [campo]="campos().telefone" />
+      <app-campo-de-texto rotulo="E-mail" tipo="email" [campo]="campos().email" />
     </div>
   `,
   imports: [CampoDeTexto]

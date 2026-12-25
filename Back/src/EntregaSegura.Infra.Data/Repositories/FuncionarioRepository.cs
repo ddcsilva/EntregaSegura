@@ -9,9 +9,10 @@ public class FuncionarioRepository : RepositoryBase<Funcionario>, IFuncionarioRe
 {
     public FuncionarioRepository(EntregaSeguraContext context) : base(context) { }
 
-    public async Task<IReadOnlyList<Funcionario>> ObterTodosComDetalhesAsync()
+    public async Task<IReadOnlyList<Funcionario>> ObterTodosComDetalhesAsync(int? condominioId = null)
     {
         return await IncluirDetalhes(Consultar(rastrearAlteracoes: false))
+            .Where(f => condominioId == null || f.CondominioId == condominioId)
             .OrderBy(f => f.Pessoa.Nome)
             .ToListAsync();
     }

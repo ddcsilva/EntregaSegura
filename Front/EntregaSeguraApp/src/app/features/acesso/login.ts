@@ -1,12 +1,11 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Avisos } from '@app/core/avisos/avisos';
 import { Sessao } from '@app/core/sessao/sessao';
@@ -19,12 +18,12 @@ import { Sessao } from '@app/core/sessao/sessao';
     FormField,
     FormRoot,
     MatButton,
-    MatCard,
-    MatCardContent,
     MatFormFieldModule,
     MatIcon,
+    MatIconButton,
     MatInput,
-    MatProgressSpinner
+    MatProgressSpinner,
+    RouterLink
   ]
 })
 export class Login {
@@ -34,6 +33,8 @@ export class Login {
   private readonly avisos = inject(Avisos);
   private readonly router = inject(Router);
   private readonly sessao = inject(Sessao);
+
+  protected readonly mostrarSenha = signal(false);
 
   protected readonly formulario = form(
     signal({ login: '', senha: '' }),

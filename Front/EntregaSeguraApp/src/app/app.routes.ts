@@ -12,11 +12,28 @@ export const routes: Routes = [
     loadComponent: () => import('@app/features/acesso/login').then(m => m.Login)
   },
   {
+    path: 'esqueci-senha',
+    title: 'Esqueci minha senha',
+    canActivate: [visitanteGuard],
+    loadComponent: () => import('@app/features/acesso/esqueci-senha').then(m => m.EsqueciSenha)
+  },
+  {
     path: '',
     loadComponent: () => import('@app/core/layout/layout').then(m => m.Layout),
     canActivateChild: [autenticacaoGuard, perfilGuard],
     children: [
-      { path: '', redirectTo: 'entregas', pathMatch: 'full' },
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        title: 'Início',
+        data: { perfis: PERFIS_POR_AREA.inicio },
+        loadComponent: () => import('@app/features/inicio/inicio').then(m => m.Inicio)
+      },
+      {
+        path: 'perfil',
+        title: 'Meu perfil',
+        loadComponent: () => import('@app/features/perfil/perfil').then(m => m.PerfilUsuarioTela)
+      },
       {
         path: 'alterar-senha',
         title: 'Alterar senha',

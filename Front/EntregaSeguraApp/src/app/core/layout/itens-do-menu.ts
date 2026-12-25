@@ -4,24 +4,47 @@ const { Administrador, Sindico, Funcionario, Morador } = Perfil;
 
 /** Perfis que acessam cada área. Usado pelo menu e pelas rotas, para que nunca divirjam. */
 export const PERFIS_POR_AREA = {
+  inicio: [Administrador, Sindico, Funcionario, Morador],
   condominios: [Administrador, Sindico],
   unidades: [Administrador, Sindico],
   moradores: [Administrador, Sindico],
   entregas: [Administrador, Sindico, Funcionario, Morador],
-  funcionarios: [Administrador],
+  funcionarios: [Administrador, Sindico],
   transportadoras: [Administrador, Sindico, Funcionario]
 };
 
-export const ITENS_DO_MENU = [
-  { rota: '/condominios', icone: 'apartment', texto: 'Condomínios', perfis: PERFIS_POR_AREA.condominios },
-  { rota: '/unidades', icone: 'home', texto: 'Unidades', perfis: PERFIS_POR_AREA.unidades },
-  { rota: '/moradores', icone: 'people', texto: 'Moradores', perfis: PERFIS_POR_AREA.moradores },
-  { rota: '/entregas', icone: 'inventory', texto: 'Entregas', perfis: PERFIS_POR_AREA.entregas },
-  { rota: '/funcionarios', icone: 'work', texto: 'Funcionários', perfis: PERFIS_POR_AREA.funcionarios },
+export interface ItemDoMenu {
+  rota: string;
+  icone: string;
+  texto: string;
+  grupo: 'operacao' | 'cadastros';
+  perfis: Perfil[];
+}
+
+export const ITENS_DO_MENU: readonly ItemDoMenu[] = [
+  { rota: '/inicio', icone: 'dashboard', texto: 'Início', grupo: 'operacao', perfis: PERFIS_POR_AREA.inicio },
+  { rota: '/entregas', icone: 'inventory_2', texto: 'Entregas', grupo: 'operacao', perfis: PERFIS_POR_AREA.entregas },
   {
     rota: '/transportadoras',
     icone: 'local_shipping',
     texto: 'Transportadoras',
+    grupo: 'operacao',
     perfis: PERFIS_POR_AREA.transportadoras
+  },
+  {
+    rota: '/condominios',
+    icone: 'apartment',
+    texto: 'Condomínios',
+    grupo: 'cadastros',
+    perfis: PERFIS_POR_AREA.condominios
+  },
+  { rota: '/unidades', icone: 'home', texto: 'Unidades', grupo: 'cadastros', perfis: PERFIS_POR_AREA.unidades },
+  { rota: '/moradores', icone: 'people', texto: 'Moradores', grupo: 'cadastros', perfis: PERFIS_POR_AREA.moradores },
+  {
+    rota: '/funcionarios',
+    icone: 'badge',
+    texto: 'Funcionários',
+    grupo: 'cadastros',
+    perfis: PERFIS_POR_AREA.funcionarios
   }
 ];

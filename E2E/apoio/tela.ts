@@ -13,7 +13,8 @@ export class Tela {
 
   public campo(rotulo: string): Locator {
     // O asterisco dos campos obrigatórios faz parte do rótulo
-    return this.page.getByLabel(new RegExp(`^\\s*${rotulo}\\s*\\*?\\s*$`));
+    const escapado = rotulo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.page.getByLabel(new RegExp(`^\\s*${escapado}\\s*\\*?\\s*$`));
   }
 
   public botao(nome: string): Locator {
@@ -52,7 +53,7 @@ export class Tela {
 
   public async entrarNoSistema(login: string, senha: string): Promise<void> {
     await this.entrar(login, senha);
-    await this.deveEstarEm('/entregas');
+    await this.deveEstarEm('/inicio');
   }
 
   public async sair(): Promise<void> {
@@ -137,7 +138,7 @@ export class Tela {
     await this.preencher({ 'Senha atual': atual, 'Nova senha': nova, 'Confirme a nova senha': nova });
     await this.botao('Salvar').click();
     await this.deveAvisar('Senha alterada com sucesso!');
-    await this.deveEstarEm('/entregas');
+    await this.deveEstarEm('/inicio');
   }
 
   /** Chama a API com o token desta sessão, sem passar pelas telas, e devolve o código da resposta. */

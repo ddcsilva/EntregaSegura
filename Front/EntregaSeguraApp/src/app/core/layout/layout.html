@@ -1,77 +1,188 @@
-<mat-toolbar>
-  @if (telaPequena()) {
-    <button matIconButton type="button" aria-label="Abrir ou fechar o menu" (click)="menu.toggle()">
-      <mat-icon>menu</mat-icon>
-    </button>
-  }
-  <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo" />
-  EntregaSegura
-</mat-toolbar>
-
 @if (carregando()) {
   <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando" />
 }
 
-<mat-sidenav-container>
-  <mat-sidenav #menu class="elevado" [mode]="telaPequena() ? 'over' : 'side'" [opened]="!telaPequena()">
-    <input #campoDeFoto type="file" hidden [accept]="tiposDeFoto" (change)="enviarFoto(campoDeFoto)" />
-    <button
-      type="button"
-      class="botao-foto"
-      aria-label="Trocar foto"
-      matTooltip="Trocar foto"
-      [disabled]="usuario()?.deveTrocarSenha"
-      (click)="campoDeFoto.click()"
-    >
-      <img class="foto elevado" alt="" [src]="foto()" (error)="usarFotoPadrao()" />
-    </button>
+@if (usuario()?.deveTrocarSenha) {
+  <div class="foco">
+    <header class="foco__topo">
+      <div class="foco__marca">
+        <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo" />
+        <span class="nome-marca">EntregaSegura</span>
+      </div>
+      <div class="topbar__acoes">
+        <button
+          matIconButton
+          type="button"
+          [attr.aria-label]="tema.escuro() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+          [matTooltip]="tema.escuro() ? 'Modo claro' : 'Modo escuro'"
+          (click)="tema.alternar()"
+        >
+          <mat-icon>{{ tema.escuro() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button matButton="outlined" type="button" (click)="sair()">
+          <mat-icon>logout</mat-icon>
+          Sair
+        </button>
+      </div>
+    </header>
+    <main class="foco__conteudo">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <mat-sidenav-container class="shell">
+    <mat-sidenav #menu class="sidebar" [mode]="telaPequena() ? 'over' : 'side'" [opened]="!telaPequena()">
+      <div class="sidebar__topo">
+        <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo" />
+        <div class="sidebar__marca">
+          <span class="sidebar__nome-app">EntregaSegura</span>
+          @if (subtituloContexto()) {
+            <span class="sidebar__contexto es-truncate">{{ subtituloContexto() }}</span>
+          }
+        </div>
+      </div>
 
-    @if (usuario(); as usuario) {
-      <p class="nome">{{ usuario.nome }}</p>
-      <p class="perfil">{{ nomeDoPerfil[usuario.perfil] }}</p>
-    }
+      <nav class="sidebar__nav" aria-label="Principal">
+        @if (itensOperacao().length > 0) {
+          <p class="sidebar__grupo">Operação</p>
+          @for (item of itensOperacao(); track item.rota) {
+            <a
+              class="sidebar__link"
+              [routerLink]="item.rota"
+              routerLinkActive="ativo"
+              ariaCurrentWhenActive="page"
+              (click)="telaPequena() && menu.close()"
+            >
+              <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+              <span>{{ item.texto }}</span>
+            </a>
+          }
+        }
 
-    <mat-divider />
+        @if (itensCadastros().length > 0) {
+          <p class="sidebar__grupo">Gestão</p>
+          @for (item of itensCadastros(); track item.rota) {
+            <a
+              class="sidebar__link"
+              [routerLink]="item.rota"
+              routerLinkActive="ativo"
+              ariaCurrentWhenActive="page"
+              (click)="telaPequena() && menu.close()"
+            >
+              <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+              <span>{{ item.texto }}</span>
+            </a>
+          }
+        }
 
-    <nav aria-label="Principal">
-      @for (item of itensDoMenu(); track item.rota) {
+        <mat-divider class="sidebar__divisor" />
+
         <a
-          matButton
-          [routerLink]="item.rota"
+          class="sidebar__link"
+          routerLink="/perfil"
           routerLinkActive="ativo"
           ariaCurrentWhenActive="page"
           (click)="telaPequena() && menu.close()"
         >
-          <mat-icon>{{ item.icone }}</mat-icon>
-          {{ item.texto }}
+          <mat-icon aria-hidden="true">person</mat-icon>
+          <span>Meu perfil</span>
         </a>
-      }
+        <a
+          class="sidebar__link"
+          routerLink="/alterar-senha"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          (click)="telaPequena() && menu.close()"
+        >
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          <span>Alterar senha</span>
+        </a>
+      </nav>
 
-      @if (itensDoMenu().length > 0) {
-        <mat-divider />
-      }
+      <div class="sidebar__rodape">
+        <input #campoDeFoto type="file" hidden [accept]="tiposDeFoto" (change)="enviarFoto(campoDeFoto)" />
+        <div class="sidebar__usuario">
+          <app-avatar-usuario
+            tamanho="md"
+            [nome]="usuario()?.nome ?? ''"
+            [foto]="fotoUrl()"
+            [editavel]="true"
+            (trocarFoto)="campoDeFoto.click()"
+          />
+          @if (usuario(); as u) {
+            <div class="sidebar__identidade">
+              <span class="sidebar__usuario-nome es-truncate">{{ u.nome }}</span>
+              <span class="sidebar__usuario-perfil">{{ nomeDoPerfil[u.perfil] }}</span>
+            </div>
+          }
+        </div>
+        <button class="sidebar__sair" type="button" (click)="sair()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          <span>Sair</span>
+        </button>
+      </div>
+    </mat-sidenav>
 
-      <a
-        matButton
-        routerLink="/alterar-senha"
-        routerLinkActive="ativo"
-        ariaCurrentWhenActive="page"
-        (click)="telaPequena() && menu.close()"
-      >
-        <mat-icon>lock</mat-icon>
-        Alterar senha
-      </a>
-    </nav>
+    <mat-sidenav-content class="shell__principal">
+      <header class="topbar">
+        <div class="topbar__esq">
+          @if (telaPequena()) {
+            <button matIconButton type="button" aria-label="Abrir ou fechar o menu" (click)="menu.toggle()">
+              <mat-icon>menu</mat-icon>
+            </button>
+            <span class="topbar__marca-mobile">EntregaSegura</span>
+          } @else {
+            <button type="button" class="topbar__busca" (click)="abrirPaleta()">
+              <mat-icon aria-hidden="true">search</mat-icon>
+              <span>Buscar página ou ação…</span>
+              <kbd aria-hidden="true">Ctrl+K</kbd>
+            </button>
+          }
+        </div>
 
-    <button matButton type="button" (click)="sair()">
-      <mat-icon>logout</mat-icon>
-      Sair
-    </button>
-  </mat-sidenav>
+        <div class="topbar__acoes">
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="tema.escuro() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+            [matTooltip]="tema.escuro() ? 'Modo claro' : 'Modo escuro'"
+            (click)="tema.alternar()"
+          >
+            <mat-icon>{{ tema.escuro() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          </button>
 
-  <mat-sidenav-content>
-    <main class="conteudo elevado">
-      <router-outlet />
-    </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Menu da conta"
+            [matMenuTriggerFor]="menuConta"
+            matTooltip="Conta"
+          >
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #menuConta="matMenu">
+            <a mat-menu-item routerLink="/perfil">
+              <mat-icon>person</mat-icon>
+              <span>Meu perfil</span>
+            </a>
+            <a mat-menu-item routerLink="/alterar-senha">
+              <mat-icon>lock</mat-icon>
+              <span>Alterar senha</span>
+            </a>
+            <mat-divider />
+            <button mat-menu-item type="button" (click)="sair()">
+              <mat-icon>logout</mat-icon>
+              <span>Sair</span>
+            </button>
+          </mat-menu>
+        </div>
+      </header>
+
+      <main class="conteudo">
+        <div class="conteudo__inner">
+          <router-outlet />
+        </div>
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+}

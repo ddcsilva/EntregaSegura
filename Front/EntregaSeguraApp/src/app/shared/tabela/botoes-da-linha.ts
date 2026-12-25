@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
       [routerLink]="rota()"
       [attr.aria-label]="textoDeAbrir()"
       [matTooltip]="textoDeAbrir()"
+      (click)="$event.stopPropagation()"
     >
       <mat-icon>{{ somenteLeitura() ? 'visibility' : 'edit' }}</mat-icon>
     </a>
@@ -24,7 +25,7 @@ import { RouterLink } from '@angular/router';
         class="botao-perigo"
         aria-label="Excluir"
         matTooltip="Excluir"
-        (click)="excluir.emit()"
+        (click)="$event.stopPropagation(); excluir.emit()"
       >
         <mat-icon>delete</mat-icon>
       </button>

@@ -1,0 +1,151 @@
+@use '@angular/material' as mat;
+
+// Tema Material 3 do EntregaSegura — suporta claro e escuro via color-scheme
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Plus Jakarta Sans',
+      density: -1
+    ),
+    $overrides: (
+      primary: #0b4f9c,
+      on-primary: #ffffff,
+      surface: #ffffff,
+      background: #f4f6f9,
+      error: #b91c1c,
+      on-surface: #0f172a,
+      on-surface-variant: #475569,
+      outline: #64748b,
+      outline-variant: #e2e8f0
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 8px,
+      outlined-container-shape: 8px,
+      text-container-shape: 8px,
+      tonal-container-shape: 8px,
+      outlined-outline-color: var(--es-border-strong)
+    )
+  );
+
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: 12px,
+      outlined-container-color: var(--es-bg-surface),
+      outlined-outline-color: var(--es-border),
+      elevated-container-color: var(--es-bg-surface),
+      elevated-container-shape: 12px
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: 14px,
+      container-color: var(--es-bg-surface)
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      background-color: var(--es-bg-surface),
+      header-headline-color: var(--es-text-muted),
+      row-item-label-text-color: var(--es-text),
+      row-item-outline-color: var(--es-border)
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--es-bg-surface),
+      container-text-color: var(--es-text-muted)
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-color: var(--es-bg-surface),
+      container-shape: 10px
+    )
+  );
+}
+
+html.tema-escuro {
+  color-scheme: dark;
+
+  @include mat.theme-overrides(
+    (
+      primary: #60a5fa,
+      on-primary: #0b1120,
+      surface: #111827,
+      surface-container: #1e293b,
+      surface-container-low: #111827,
+      surface-container-high: #1e293b,
+      surface-container-highest: #334155,
+      background: #0b1120,
+      on-surface: #f1f5f9,
+      on-surface-variant: #cbd5e1,
+      outline: #64748b,
+      outline-variant: #1e293b,
+      error: #f87171,
+      on-error: #450a0a
+    )
+  );
+}
+
+// Botões de ícone e de texto com significado semântico
+.botao-principal {
+  --mat-icon-button-icon-color: var(--es-primary);
+}
+
+.botao-sucesso {
+  --mat-icon-button-icon-color: var(--es-success);
+}
+
+.botao-perigo {
+  --mat-icon-button-icon-color: var(--es-danger);
+  --mat-button-text-label-text-color: var(--es-danger);
+  --mat-button-filled-container-color: #b91c1c;
+  --mat-button-filled-label-text-color: #ffffff;
+}
+
+html.tema-escuro .botao-perigo {
+  --mat-button-filled-container-color: #dc2626;
+  --mat-button-filled-label-text-color: #ffffff;
+}
+
+// Avisos flutuantes (renderizados no overlay global fora dos componentes)
+.aviso-flutuante {
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-icon-button-icon-color: #ffffff;
+  --mat-snack-bar-container-shape: 10px;
+
+  &.aviso-sucesso {
+    --mat-snack-bar-container-color: #166534;
+  }
+
+  &.aviso-atencao {
+    --mat-snack-bar-container-color: #9a3412;
+  }
+
+  &.aviso-erro {
+    --mat-snack-bar-container-color: #991b1b;
+  }
+}
+
+.mat-mdc-form-field-subscript-wrapper {
+  margin-top: 2px;
+}
+
+.mat-mdc-form-field .mdc-notched-outline,
+.mat-mdc-form-field .mdc-notched-outline .mat-mdc-floating-label.mdc-floating-label {
+  pointer-events: none;
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border: 1px solid var(--es-border);
+}

@@ -12,4 +12,6 @@ public interface IUsuarioService
 
     /// <returns>O caminho da nova foto, ou nulo se houver erros no notificador.</returns>
     Task<string> AtualizarFotoAsync(Stream conteudo);
+    Task RemoverFotoAsync();
+    Task SolicitarRecuperacaoDeSenhaAsync(EsqueciSenhaDTO dto);
 }

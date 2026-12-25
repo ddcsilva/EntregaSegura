@@ -1,3 +1,4 @@
+export * from './acesso-api';
 export * from './campos-de-pessoa';
 export * from './colunas-de-pessoa';
 export * from './formulario-de-pessoa';

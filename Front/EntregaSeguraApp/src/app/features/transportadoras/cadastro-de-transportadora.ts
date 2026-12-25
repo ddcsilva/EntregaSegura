@@ -9,25 +9,14 @@ import { TransportadorasApi } from './transportadoras-api';
 @Component({
   selector: 'app-cadastro-de-transportadora',
   template: `
-    <app-moldura-de-formulario icone="local_shipping" [tela]="cadastro">
-      <h2>Informações da Transportadora</h2>
+    <app-moldura-de-formulario [tela]="cadastro">
+      <h2 class="es-secao-titulo">Informações da Transportadora</h2>
 
-      <div class="campos">
-        <app-campo-de-texto rotulo="Nome" icone="business" [campo]="formulario.nome" />
-        <app-campo-de-texto
-          rotulo="CNPJ"
-          icone="business_center"
-          maiusculas
-          [mascara]="mascaraDeCnpj"
-          [campo]="formulario.cnpj"
-        />
-        <app-campo-de-texto rotulo="E-mail" icone="mail" tipo="email" [campo]="formulario.email" />
-        <app-campo-de-texto
-          rotulo="Telefone"
-          icone="phone"
-          [mascara]="mascaraDeTelefone"
-          [campo]="formulario.telefone"
-        />
+      <div class="es-campos">
+        <app-campo-de-texto rotulo="Nome" [campo]="formulario.nome" />
+        <app-campo-de-texto rotulo="CNPJ" maiusculas [mascara]="mascaraDeCnpj" [campo]="formulario.cnpj" />
+        <app-campo-de-texto rotulo="E-mail" tipo="email" [campo]="formulario.email" />
+        <app-campo-de-texto rotulo="Telefone" [mascara]="mascaraDeTelefone" [campo]="formulario.telefone" />
       </div>
     </app-moldura-de-formulario>
   `,

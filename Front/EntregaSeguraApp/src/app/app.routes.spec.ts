@@ -18,7 +18,7 @@ describe('Rotas', () => {
   }
 
   it('quem já entrou não vê a tela de login', async () => {
-    expect((await abrirTela('/login', routes)).endereco).toBe('/entregas');
+    expect((await abrirTela('/login', routes)).endereco).toBe('/inicio');
   });
 
   it('quem não entrou vai para o login, que lembra a página pedida', async () => {
@@ -30,7 +30,7 @@ describe('Rotas', () => {
 
   it('o perfil restrito de uma rota vale mais que o da área', async () => {
     const tela = await abrirTela('/condominios/novo', routes, Perfil.Sindico);
-    expect(tela.endereco).toBe('/entregas');
+    expect(tela.endereco).toBe('/inicio');
   });
 
   it('o título da aba traz o nome da página', async () => {

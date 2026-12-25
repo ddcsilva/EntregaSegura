@@ -63,4 +63,20 @@ public class UsuarioController : MainController
 
         return Resposta(new { foto = caminho });
     }
+
+    [HttpDelete("foto")]
+    public async Task<ActionResult> RemoverFoto()
+    {
+        await _usuarioService.RemoverFotoAsync();
+        return Resposta();
+    }
+
+    [HttpPost("esqueci-senha")]
+    [AllowAnonymous]
+    [EnableRateLimiting(ApiExtensions.LimiteDeAutenticacao)]
+    public async Task<ActionResult> EsqueciSenha(EsqueciSenhaDTO dto)
+    {
+        await _usuarioService.SolicitarRecuperacaoDeSenhaAsync(dto);
+        return Resposta();
+    }
 }

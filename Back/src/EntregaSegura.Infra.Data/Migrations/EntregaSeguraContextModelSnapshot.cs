@@ -161,6 +161,13 @@ namespace EntregaSegura.Infra.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CodigoRetirada")
+                        .IsRequired()
+                        .HasColumnType("varchar(6)")
+                        .HasColumnName("ETG_CODIGO_RETIRADA")
+                        .HasColumnOrder(11)
+                        .HasComment("Código numérico de 6 dígitos para retirada da entrega");
+
                     b.Property<DateTime>("DataAtualizacao")
                         .HasColumnType("datetime2")
                         .HasColumnName("ETG_DATA_ATUALIZACAO")
@@ -172,6 +179,12 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnName("ETG_DATA_CRIACAO")
                         .HasColumnOrder(100)
                         .HasComment("Data de criação do registro, em UTC");
+
+                    b.Property<DateTime?>("DataNotificacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ETG_DATA_NOTIFICACAO")
+                        .HasColumnOrder(9)
+                        .HasComment("Data e hora da última notificação da entrega, em UTC");
 
                     b.Property<DateOnly>("DataRecebimento")
                         .HasColumnType("date")
@@ -198,11 +211,29 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnOrder(3)
                         .HasComment("Chave estrangeira do funcionário");
 
+                    b.Property<int?>("FuncionarioRetiradaId")
+                        .HasColumnType("int")
+                        .HasColumnName("FUN_RETIRADA_ID")
+                        .HasColumnOrder(13)
+                        .HasComment("Chave estrangeira do funcionário que efetuou a entrega na retirada");
+
                     b.Property<int>("MoradorId")
                         .HasColumnType("int")
                         .HasColumnName("MOR_ID")
                         .HasColumnOrder(4)
                         .HasComment("Chave estrangeira do morador");
+
+                    b.Property<string>("Observacoes")
+                        .HasColumnType("varchar(300)")
+                        .HasColumnName("ETG_OBSERVACOES")
+                        .HasColumnOrder(10)
+                        .HasComment("Observações adicionais sobre a entrega");
+
+                    b.Property<string>("RetiradoPor")
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("ETG_RETIRADO_POR")
+                        .HasColumnOrder(12)
+                        .HasComment("Nome da pessoa que retirou a entrega");
 
                     b.Property<int>("Status")
                         .IsConcurrencyToken()
@@ -221,6 +252,8 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasName("PK_ENTREGAS");
 
                     b.HasIndex("FuncionarioId");
+
+                    b.HasIndex("FuncionarioRetiradaId");
 
                     b.HasIndex("MoradorId");
 
@@ -634,6 +667,12 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_ENTREGA_FUNCIONARIO");
 
+                    b.HasOne("EntregaSegura.Domain.Entities.Funcionario", "FuncionarioRetirada")
+                        .WithMany()
+                        .HasForeignKey("FuncionarioRetiradaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_ENTREGA_FUNCIONARIO_RETIRADA");
+
                     b.HasOne("EntregaSegura.Domain.Entities.Morador", "Morador")
                         .WithMany("Entregas")
                         .HasForeignKey("MoradorId")
@@ -649,6 +688,8 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasConstraintName("FK_ENTREGA_TRANSPORTADORA");
 
                     b.Navigation("Funcionario");
+
+                    b.Navigation("FuncionarioRetirada");
 
                     b.Navigation("Morador");
 
