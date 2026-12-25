@@ -1,127 +1,73 @@
-import { AbstractControl, FormGroup } from "@angular/forms";
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+const PESOS_CPF = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+const PESOS_CNPJ = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+/** As mesmas regras são conferidas pela API; aqui servem para avisar antes de enviar. */
 export class ValidadorCampos {
-    static DeveSerIgual(controlName: string, controlNameComparacao: string): any {
-        return (abstractControl: AbstractControl) => {
-            const formGroup = abstractControl as FormGroup;
-            const control = formGroup.controls[controlName];
-            const controlComparacao = formGroup.controls[controlNameComparacao];
+  static cpf(controle: AbstractControl): ValidationErrors | null {
+    const cpf = removerMascara(controle.value);
 
-            if (controlComparacao.errors && !controlComparacao.errors['deveSerIgual']) {
-                return null;
-            }
+    return !cpf || (/^\d{11}$/.test(cpf) && digitosConferem(cpf, PESOS_CPF)) ? null : { cpfInvalido: true };
+  }
 
-            if (control.value !== controlComparacao.value) {
-                controlComparacao.setErrors({ deveSerIgual: true });
-            } else {
-                controlComparacao.setErrors(null);
-            }
+  /** Aceita o CNPJ numérico e o alfanumérico, emitido desde julho de 2026. */
+  static cnpj(controle: AbstractControl): ValidationErrors | null {
+    const cnpj = removerMascara(controle.value).toUpperCase();
 
-            return null;
-        };
-    }
+    return !cnpj || (/^[0-9A-Z]{12}\d{2}$/.test(cnpj) && digitosConferem(cnpj, PESOS_CNPJ)) ? null : { cnpjInvalido: true };
+  }
 
-    static ValidaCNPJ(control: AbstractControl): { [key: string]: boolean } | null {
-        const cnpj = control.value;
-        if (cnpj) {
-            const val = cnpj.replace(/\D/g, '');
+  static telefone(controle: AbstractControl): ValidationErrors | null {
+    const telefone = removerMascara(controle.value);
 
-            if (val.length !== 14) {
-                return { 'cnpjInvalido': true };
-            }
+    return !telefone || /^[1-9]{2}9?[2-9]\d{7}$/.test(telefone) ? null : { telefoneInvalido: true };
+  }
 
-            let tamanho = val.length - 2;
-            let numeros = val.substring(0, tamanho);
-            const digitos = val.substring(tamanho);
-            let soma = 0;
-            let pos = tamanho - 7;
+  static inteiroEntre(minimo: number, maximo: number): ValidatorFn {
+    return ({ value: valor }) => {
+      if (valor === null || valor === '') return null;
+      if (!Number.isInteger(Number(valor))) return { naoInteiro: true };
+      if (valor < minimo) return { min: { min: minimo } };
+      return valor > maximo ? { max: { max: maximo } } : null;
+    };
+  }
 
-            for (let i = tamanho; i >= 1; i--) {
-                soma += numeros.charAt(tamanho - i) * pos--;
-                if (pos < 2) {
-                    pos = 9;
-                }
-            }
+  static senhaForte(controle: AbstractControl): ValidationErrors | null {
+    const senha: string = controle.value ?? '';
+    const atende = senha.length >= 8 && /[a-z]/.test(senha) && /[A-Z]/.test(senha) && /\d/.test(senha) && /[^a-zA-Z0-9\s]/.test(senha);
 
-            let resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
+    return !senha || atende ? null : { senhaFraca: true };
+  }
 
-            if (resultado !== parseInt(digitos.charAt(0), 10)) {
-                return { 'cnpjInvalido': true };
-            }
+  /** Compara com outro campo do mesmo grupo. */
+  static igualA(outroCampo: string): ValidatorFn {
+    return controle => {
+      const outro = controle.parent?.get(outroCampo);
+      return !controle.value || controle.value === outro?.value ? null : { diferente: true };
+    };
+  }
+}
 
-            tamanho += 1;
-            numeros = val.substring(0, tamanho);
-            soma = 0;
-            pos = tamanho - 7;
+function removerMascara(valor: unknown): string {
+  return String(valor ?? '').replace(/[.\-/() ]/g, '');
+}
 
-            for (let i = tamanho; i >= 1; i--) {
-                soma += numeros.charAt(tamanho - i) * pos--;
-                if (pos < 2) {
-                    pos = 9;
-                }
-            }
+/** Módulo 11 de CPF e CNPJ. Cada caractere vale seu código ASCII menos 48, então A = 17. */
+function digitosConferem(documento: string, pesos: number[]): boolean {
+  // Sequências como 111.111.111-11 passam no cálculo, mas não são documentos válidos
+  if (/^(.)\1*$/.test(documento)) return false;
 
-            resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
+  const base = documento.slice(0, -2);
+  const primeiro = calcularDigito(base, pesos.slice(1));
+  const segundo = calcularDigito(base + primeiro, pesos);
 
-            if (resultado !== parseInt(digitos.charAt(1), 10)) {
-                return { 'cnpjInvalido': true };
-            }
-        }
+  return documento.endsWith(primeiro + segundo);
+}
 
-        return null;
-    }
+function calcularDigito(texto: string, pesos: number[]): string {
+  const soma = [...texto].reduce((total, caractere, i) => total + (caractere.charCodeAt(0) - 48) * pesos[i], 0);
+  const resto = soma % 11;
 
-    static ValidaCPF(control: AbstractControl): { [key: string]: boolean } | null {
-        const cpf = control.value;
-        if (cpf) {
-            const val = cpf.replace(/\D/g, '');
-    
-            if (val.length !== 11) {
-                return { 'cpfInvalido': true };
-            }
-    
-            if (!val.match(/^[0-9]+$/)) {
-                return { 'cpfInvalido': true };
-            }
-    
-            let tempCpf = val.substring(0, 9);
-            let soma = 0;
-            const multiplicador1 = [10, 9, 8, 7, 6, 5, 4, 3, 2];
-    
-            for (let i = 0; i < 9; i++) {
-                soma += parseInt(tempCpf.charAt(i), 10) * multiplicador1[i];
-            }
-    
-            let resto = (soma % 11);
-            if (resto < 2) {
-                resto = 0;
-            } else {
-                resto = 11 - resto;
-            }
-    
-            let digito = resto.toString();
-            tempCpf = tempCpf + digito;
-            soma = 0;
-    
-            const multiplicador2 = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
-            for (let i = 0; i < 10; i++) {
-                soma += parseInt(tempCpf.charAt(i), 10) * multiplicador2[i];
-            }
-    
-            resto = (soma % 11);
-            if (resto < 2) {
-                resto = 0;
-            } else {
-                resto = 11 - resto;
-            }
-    
-            digito = digito + resto.toString();
-    
-            if (val.slice(-2) !== digito) {
-                return { 'cpfInvalido': true };
-            }
-        }
-    
-        return null;
-    }    
+  return String(resto < 2 ? 0 : 11 - resto);
 }

@@ -1,13 +1,25 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatSidenav } from '@angular/material/sidenav';
-import { delay, filter } from 'rxjs/operators';
-import { NavigationEnd, Router } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { finalize } from 'rxjs';
+import { obterUrlDoArquivo } from '@app/core/url-api';
+import { Sessao } from '@app/models/sessao.model';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 import { UsuarioService } from '@app/services/usuario.service';
-import { ToastrService } from 'ngx-toastr';
+import { MensagensService } from '@app/shared/services/mensagens.service';
+import { ITENS_DO_MENU } from './itens-do-menu';
+
+const FOTO_PADRAO = '/assets/imagens/usuarios/sem-foto.png';
+const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
+const MENSAGENS_DE_CARREGAMENTO = [
+  'Preparando tudo para você...',
+  'Quase lá...',
+  'Trabalhando duro...',
+  'Quase pronto...',
+  'Só um momento...',
+  'Finalizando os últimos detalhes...'
+];
 
 @UntilDestroy()
 @Component({
@@ -15,117 +27,73 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.scss']
 })
-export class MainComponent implements OnInit, AfterViewInit {
-  public mensagemDeCarregamentoSelecionada: string = '';
-  public nomeUsuario: string = '';
-  public emailUsuario: string = '';
-  public perfilUsuario: string = '';
-  public caminhoFoto: string = '';
-  @ViewChild(MatSidenav)
-  sidenav!: MatSidenav;
+export class MainComponent implements OnInit {
+  public readonly mensagemDeCarregamento = MENSAGENS_DE_CARREGAMENTO[Math.floor(Math.random() * MENSAGENS_DE_CARREGAMENTO.length)];
+  public readonly tiposDeFoto = ['image/jpeg', 'image/png', 'image/webp'];
+  public readonly fotoPadrao = FOTO_PADRAO;
+  public sessao: Sessao | null = null;
+  public itensDoMenu: typeof ITENS_DO_MENU = [];
+  public telaPequena = false;
+  public foto = FOTO_PADRAO;
 
   constructor(
-    private observer: BreakpointObserver,
-    private router: Router,
-    private spinner: NgxSpinnerService,
-    private readonly toastrService: ToastrService,
+    private readonly observador: BreakpointObserver,
+    private readonly spinner: NgxSpinnerService,
+    private readonly mensagens: MensagensService,
     private readonly usuarioService: UsuarioService,
     private readonly autenticacaoService: AutenticacaoService
   ) { }
 
   ngOnInit(): void {
-    this.spinner.show();
-    this.selecionarMensagemDeCarregamento();
+    this.observador.observe('(max-width: 800px)').pipe(untilDestroyed(this))
+      .subscribe(resultado => this.telaPequena = resultado.matches);
 
-    this.usuarioService.obterNomeDaClaim().subscribe(nome => {
-      this.nomeUsuario = nome;
+    this.autenticacaoService.sessao$.pipe(untilDestroyed(this)).subscribe(sessao => this.atualizarMenu(sessao));
+
+    this.usuarioService.obterUsuarioLogado().subscribe({
+      next: usuario => this.exibirFoto(usuario.foto),
+      error: erro => this.mensagens.erro(erro)
     });
-
-    this.usuarioService.obterEmailDaClaim().subscribe(email => {
-      this.emailUsuario = email;
-    });
-
-    this.usuarioService.obterPerfilDaClaim().subscribe(perfil => {
-      this.perfilUsuario = perfil;
-    });
-
-    this.usuarioService.obterFotoDaClaim().subscribe(foto => {
-      this.caminhoFoto = foto;
-    });
-
-    this.definirFoto();
-
-    this.spinner.hide();
   }
 
-  ngAfterViewInit() {
-    this.observer
-      .observe(['(max-width: 800px)'])
-      .pipe(delay(1), untilDestroyed(this))
-      .subscribe((res) => {
-        if (res.matches) {
-          this.sidenav.mode = 'over';
-          this.sidenav.close();
-        } else {
-          this.sidenav.mode = 'side';
-          this.sidenav.open();
-        }
-      });
-
-    this.router.events
-      .pipe(
-        untilDestroyed(this),
-        filter((e) => e instanceof NavigationEnd)
-      )
-      .subscribe(() => {
-        if (this.sidenav.mode === 'over') {
-          this.sidenav.close();
-        }
-      });
+  public sair(): void {
+    this.autenticacaoService.sair();
   }
 
-  selecionarMensagemDeCarregamento(): void {
-    const index = Math.floor(Math.random() * this.mensagensDeCarregamento.length);
-    this.mensagemDeCarregamentoSelecionada = this.mensagensDeCarregamento[index];
-  }
+  public enviarFoto(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const arquivo = campo.files?.[0];
 
-  public mensagensDeCarregamento: string[] = [
-    'Preparando tudo para você...',
-    'Quase lá...',
-    'Trabalhando duro...',
-    'Quase pronto...',
-    'Só um momento...',
-    'Finalizando os últimos detalhes...'
-  ];
+    // Permite escolher o mesmo arquivo outra vez
+    campo.value = '';
 
-  get mensagemDeCarregamento(): string {
-    return this.mensagemDeCarregamentoSelecionada;
-  }
+    if (!arquivo) return;
 
-  public logout(): void {
-    this.autenticacaoService.efetuarLogout();
-  }
-
-  private definirFoto(): void {
-    if (this.caminhoFoto) {
-      this.caminhoFoto = this.usuarioService.obterCaminhoFoto(this.caminhoFoto);
-    } else {
-      this.caminhoFoto = '/assets/imagens/usuarios/sem-foto.png';
+    if (!this.tiposDeFoto.includes(arquivo.type) || arquivo.size > TAMANHO_MAXIMO_DA_FOTO) {
+      this.mensagens.erro('Escolha uma imagem JPEG, PNG ou WebP de até 2 MB.');
+      return;
     }
+
+    this.spinner.show();
+    this.usuarioService.atualizarFoto(arquivo).pipe(finalize(() => this.spinner.hide())).subscribe({
+      next: foto => {
+        this.exibirFoto(foto);
+        this.mensagens.sucesso('Foto atualizada com sucesso!');
+      },
+      error: erro => this.mensagens.erro(erro)
+    });
   }
 
-  public uploadFoto(event: any): void {
-    const arquivo = event.target.files[0];
-    this.usuarioService.uploadFoto(this.emailUsuario, arquivo).subscribe({
-      next: (response) => {
-        this.caminhoFoto = response;
-        this.usuarioService.definirFotoNaClaim(this.caminhoFoto);
-        this.definirFoto();
-        this.toastrService.success('Foto carregada com sucesso!');
-      },
-      error: (error) => {
-        console.error(error);
-      }
-    });
+  private atualizarMenu(sessao: Sessao | null): void {
+    this.sessao = sessao;
+
+    // Com a senha provisória, a API só permite trocar a senha
+    this.itensDoMenu = sessao && !sessao.deveTrocarSenha
+      ? ITENS_DO_MENU.filter(item => item.perfis.includes(sessao.perfil))
+      : [];
+  }
+
+  private exibirFoto(foto: string | null): void {
+    this.foto = foto ? obterUrlDoArquivo(foto) : FOTO_PADRAO;
   }
 }

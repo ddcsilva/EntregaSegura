@@ -1,0 +1,37 @@
+<div class="row" [formGroup]="grupo">
+    <div class="col-md-6">
+        <mat-form-field appearance="standard">
+            <mat-label>Nome</mat-label>
+            <input formControlName="nome" matInput required>
+            <mat-icon matSuffix>person</mat-icon>
+            <mat-error>{{erroDe('nome')}}</mat-error>
+        </mat-form-field>
+    </div>
+
+    <div class="col-md-6">
+        <mat-form-field appearance="standard">
+            <mat-label>CPF</mat-label>
+            <input formControlName="cpf" matInput mask="000.000.000-00" required>
+            <mat-icon matSuffix>credit_card</mat-icon>
+            <mat-error>{{erroDe('cpf')}}</mat-error>
+        </mat-form-field>
+    </div>
+
+    <div class="col-md-6">
+        <mat-form-field appearance="standard">
+            <mat-label>Telefone</mat-label>
+            <input formControlName="telefone" matInput mask="(00) 0000-0000||(00) 00000-0000" required>
+            <mat-icon matSuffix>phone</mat-icon>
+            <mat-error>{{erroDe('telefone')}}</mat-error>
+        </mat-form-field>
+    </div>
+
+    <div class="col-md-6">
+        <mat-form-field appearance="standard">
+            <mat-label>E-mail</mat-label>
+            <input formControlName="email" matInput type="email" required>
+            <mat-icon matSuffix>mail</mat-icon>
+            <mat-error>{{erroDe('email')}}</mat-error>
+        </mat-form-field>
+    </div>
+</div>

@@ -1,20 +1,23 @@
-// Angular imports
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-
-// Library imports
 import { Observable } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface EnderecoDoCep {
+  logradouro: string;
+  bairro: string;
+  localidade: string;
+  uf: string;
+  /** Presente quando o CEP não existe. */
+  erro?: boolean | string;
+}
+
+@Injectable({ providedIn: 'root' })
 export class CepService {
-  private urlBase: string = 'https://viacep.com.br/ws';
+  private readonly urlBase = 'https://viacep.com.br/ws';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
-  public buscarPorCep(cep: string): Observable<any> {
-    const url = `${this.urlBase}/${cep}/json`;
-    return this.http.get(url);
+  public buscarPorCep(cep: string): Observable<EnderecoDoCep> {
+    return this.http.get<EnderecoDoCep>(`${this.urlBase}/${cep}/json/`);
   }
 }

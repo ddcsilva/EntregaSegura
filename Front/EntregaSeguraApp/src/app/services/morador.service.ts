@@ -1,49 +1,16 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment';
-import { TratamentoErrosService } from '../shared/services/tratamento-erros.service';
-import { Observable, catchError } from 'rxjs';
-import { Morador } from '../models/morador.model';
+import { Observable } from 'rxjs';
+import { Morador, MoradorResumo } from '@app/models/morador.model';
+import { CadastroDePessoaService } from './cadastro-de-pessoa.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class MoradorService {
-  private urlBaseApi = `${environment.urlBaseApi}/api`;
-
-  constructor(
-    private httpClient: HttpClient,
-    private tratamentoErrosService: TratamentoErrosService
-  ) { }
-
-  public obterMoradores(): Observable<Morador[]> {
-    const url = `${this.urlBaseApi}/moradores`;
-    return this.fazerRequisicao(() => this.httpClient.get<Morador[]>(url));
+@Injectable({ providedIn: 'root' })
+export class MoradorService extends CadastroDePessoaService<Morador> {
+  constructor() {
+    super('moradores');
   }
 
-  public obterMoradorPorId(id: number): Observable<Morador> {
-    const url = `${this.urlBaseApi}/moradores/${id}`;
-    return this.fazerRequisicao(() => this.httpClient.get<Morador>(url));
-  }
-
-  public criar(morador: Morador): Observable<Morador> {
-    const url = `${this.urlBaseApi}/moradores`;
-    return this.fazerRequisicao(() => this.httpClient.post<Morador>(url, morador));
-  }
-
-  public atualizar(id: number, morador: Morador): Observable<Morador> {
-    const url = `${this.urlBaseApi}/moradores/${id}`;
-    return this.fazerRequisicao(() => this.httpClient.put<Morador>(url, morador));
-  }
-
-  public excluir(id: number): Observable<void> {
-    const url = `${this.urlBaseApi}/moradores/${id}`;
-    return this.fazerRequisicao(() => this.httpClient.delete<void>(url));
-  }
-
-  private fazerRequisicao(operacaoHttp: Function): Observable<any> {
-    return operacaoHttp().pipe(
-      catchError(this.tratamentoErrosService.tratarErro.bind(this.tratamentoErrosService))
-    );
+  /** Lista sem dados pessoais, para escolher o destinatário de uma entrega. */
+  public obterResumo(): Observable<MoradorResumo[]> {
+    return this.http.get<MoradorResumo[]>(`${this.url}/resumo`);
   }
 }

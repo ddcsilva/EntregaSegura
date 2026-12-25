@@ -1,16 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-  name: 'formatarCnpj'
-})
+@Pipe({ name: 'formatarCnpj' })
 export class FormatarCnpjPipe implements PipeTransform {
-  transform(cnpj: string): string {
-    let cnpjFormatado = cnpj.replace(/\D/g, '');
-
-    if (cnpjFormatado.length === 14) {
-      cnpjFormatado = cnpjFormatado.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
-    }
-
-    return cnpjFormatado;
+  /** Aceita também o CNPJ com letras. Um valor fora do padrão é exibido como veio. */
+  transform(cnpj: string | null | undefined): string {
+    return (cnpj ?? '').replace(/^(\w{2})(\w{3})(\w{3})(\w{4})(\d{2})$/, '$1.$2.$3/$4-$5');
   }
 }

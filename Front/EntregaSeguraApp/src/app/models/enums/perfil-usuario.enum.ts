@@ -1,6 +1,6 @@
 export enum PerfilUsuario {
-    Admin = 1,
-    Sindico = 2,
-    Funcionario = 3,
-    Morador = 4
+  Administrador = 'Administrador',
+  Sindico = 'Sindico',
+  Funcionario = 'Funcionario',
+  Morador = 'Morador'
 }

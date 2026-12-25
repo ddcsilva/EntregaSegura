@@ -1,22 +1,25 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateChild, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AutenticacaoGuard implements CanActivate {
+export const ROTA_ALTERAR_SENHA = '/alterar-senha';
 
+@Injectable({ providedIn: 'root' })
+export class AutenticacaoGuard implements CanActivateChild {
   constructor(
-    private autenticacaoService: AutenticacaoService, 
-    private router: Router) { }
+    private readonly autenticacaoService: AutenticacaoService,
+    private readonly router: Router
+  ) { }
 
-  canActivate(): boolean {
-    if (this.autenticacaoService.usuarioEstaAutenticado()) {
-      return true;
-    } else {
-      this.router.navigate(['login']);
-      return false;
+  canActivateChild(_: ActivatedRouteSnapshot, estado: RouterStateSnapshot): boolean | UrlTree {
+    if (!this.autenticacaoService.estaAutenticado()) {
+      return this.router.parseUrl('/login');
     }
+
+    if (this.autenticacaoService.sessao?.deveTrocarSenha && estado.url !== ROTA_ALTERAR_SENHA) {
+      return this.router.parseUrl(ROTA_ALTERAR_SENHA);
+    }
+
+    return true;
   }
 }

@@ -1,36 +1,27 @@
 <mat-card class="login-card">
-  <div class="login-header">
-    <div class="header-content">
-      <mat-card-title class="login-title">Acesse sua conta</mat-card-title>
-    </div>
-  </div>
-  <mat-card-content class="login-content">
-    <form [formGroup]="formulario" (ngSubmit)="submeterFormulario()">
+  <mat-card-title class="login-title">Acesse sua conta</mat-card-title>
+  <mat-card-content>
+    <form [formGroup]="formulario" (ngSubmit)="entrar()">
       <mat-form-field class="login-input" appearance="outline">
-        <mat-label>E-mail</mat-label>
-        <input formControlName="login" matInput required>
+        <mat-label>E-mail ou usuário</mat-label>
+        <input formControlName="login" matInput autocomplete="username" required>
         <mat-icon matSuffix>mail_outline</mat-icon>
-        <mat-error *ngIf="formulario.get('login')?.hasError('loginInvalido')">
-          Por favor, insira um e-mail.
-        </mat-error>
+        <mat-error>Por favor, insira seu e-mail ou usuário.</mat-error>
       </mat-form-field>
 
       <mat-form-field class="login-input" appearance="outline">
         <mat-label>Senha</mat-label>
-        <input type="password" formControlName="senha" matInput required>
+        <input type="password" formControlName="senha" matInput autocomplete="current-password" required>
         <mat-icon matSuffix>lock</mat-icon>
-        <mat-error *ngIf="formulario.get('senha')?.hasError('required')">
-          Por favor, insira uma senha.
-        </mat-error>
+        <mat-error>Por favor, insira sua senha.</mat-error>
       </mat-form-field>
 
-      <button [disabled]="formulario.invalid" mat-raised-button color="primary" class="login-button" type="submit">
+      <button [disabled]="formulario.invalid || carregando" mat-raised-button color="primary" class="login-button" type="submit">
         <div class="button-content">
           <mat-spinner *ngIf="carregando" color="accent" diameter="20"></mat-spinner>
           <span>Entrar</span>
         </div>
       </button>
-
     </form>
   </mat-card-content>
 </mat-card>

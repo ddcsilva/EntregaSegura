@@ -1,23 +1,11 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Component, Inject } from '@angular/core';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InformacoesConfirmacaoDialog } from '../../models/InformacoesConfirmacaoDialog.model';
 
 @Component({
   selector: 'app-confirmacao-dialog',
-  templateUrl: './confirmacao-dialog.component.html',
-  styleUrls: ['./confirmacao-dialog.component.scss']
+  templateUrl: './confirmacao-dialog.component.html'
 })
-export class ConfirmacaoDialogComponent implements OnInit {
-
-  constructor(
-    public dialogRef: MatDialogRef<ConfirmacaoDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public dados: InformacoesConfirmacaoDialog
-  ) { }
-
-  ngOnInit(): void {
-  }
-
-  negar(): void {
-    this.dialogRef.close();
-  }
+export class ConfirmacaoDialogComponent {
+  constructor(@Inject(MAT_DIALOG_DATA) public readonly dados: InformacoesConfirmacaoDialog) { }
 }

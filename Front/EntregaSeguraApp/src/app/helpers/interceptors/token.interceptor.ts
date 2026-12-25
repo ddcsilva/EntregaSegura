@@ -1,50 +1,38 @@
 import { Injectable } from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor,
-  HttpErrorResponse
-} from '@angular/common/http';
-import { EMPTY, Observable, catchError, throwError } from 'rxjs';
-import { AutenticacaoService } from '@app/services/autenticacao.service';
-import { ToastrService } from 'ngx-toastr';
+import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { URL_API } from '@app/core/url-api';
+import { ROTA_ALTERAR_SENHA } from '@app/helpers/guards/autenticacao.guard';
+import { AutenticacaoService, URL_AUTENTICACAO } from '@app/services/autenticacao.service';
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
-
   constructor(
-    private autenticacaoService: AutenticacaoService,
-    private toastr: ToastrService,
-    private router: Router
+    private readonly autenticacaoService: AutenticacaoService,
+    private readonly router: Router
   ) { }
 
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const tokenUsuario = this.autenticacaoService.obterToken();
-
-    if (tokenUsuario) {
-      request = request.clone({
-        setHeaders: {
-          Authorization: `Bearer ${tokenUsuario}`
-        }
-      });
+  intercept(requisicao: HttpRequest<unknown>, proximo: HttpHandler): Observable<HttpEvent<unknown>> {
+    // O token só pode ir para a nossa API, nunca para serviços de terceiros como o ViaCEP
+    if (!requisicao.url.startsWith(`${URL_API}/`) || requisicao.url === URL_AUTENTICACAO) {
+      return proximo.handle(requisicao);
     }
 
-    return next.handle(request).pipe(
-      catchError((erro: HttpErrorResponse) => {
-        if (erro.status === 401) {
-          if (this.autenticacaoService.tokenExpirado()) {
-            this.toastr.error('Sua sessão expirou, por favor, faça login novamente', 'Atenção!');
-          } else {
-            this.toastr.error('Você não está autenticado!', 'Atenção!');
-          }
-          this.router.navigate(['login']);
-          return EMPTY;
-        } else {
-          return throwError(() => erro);
-        }
-      })
-    );
+    const token = this.autenticacaoService.obterToken();
+    const autenticada = token ? requisicao.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : requisicao;
+
+    // O erro segue adiante para que a tela encerre o carregamento e mostre a mensagem
+    return proximo.handle(autenticada).pipe(tap({ error: erro => this.tratarFaltaDeAcesso(erro) }));
+  }
+
+  private tratarFaltaDeAcesso(erro: unknown): void {
+    if (!(erro instanceof HttpErrorResponse)) return;
+
+    if (erro.status === 401) {
+      this.autenticacaoService.sair();
+    } else if (erro.status === 403 && erro.error?.codigo === 'SENHA_PROVISORIA') {
+      this.router.navigate([ROTA_ALTERAR_SENHA]);
+    }
   }
 }

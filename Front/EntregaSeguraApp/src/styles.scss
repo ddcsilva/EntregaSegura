@@ -1,13 +1,13 @@
-@import "@angular/material/prebuilt-themes/indigo-pink.css";
 @import 'ngx-toastr/toastr';
 
 html,
 body {
-    height: 100%;
+  height: 100%;
 }
+
 body {
-    margin: 0;
-    font-family: Roboto, "Helvetica Neue", sans-serif;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
 }
 
 h1,
@@ -15,13 +15,95 @@ h2,
 h3,
 h4,
 p {
-    margin: 0;
+  margin: 0;
 }
 
 .ml-1 {
-    margin-left: 1em !important;
+  margin-left: 1em !important;
 }
 
 .mt-1 {
-    margin-top: 1em !important;
+  margin-top: 1em !important;
+}
+
+// Listas
+.tabela-container {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  th.mat-header-cell,
+  td.mat-cell {
+    padding-right: 16px;
+  }
+}
+
+.campo-pesquisa {
+  outline: none;
+  border: 1px solid #ccc;
+  padding: 8px 10px;
+  border-radius: 3px;
+
+  &:focus {
+    border-color: #004a9f;
+  }
+}
+
+.filtro-condominio {
+  margin-right: 1rem;
+}
+
+.lista-vazia {
+  padding: 24px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.acoes-container {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.botao-verde {
+  color: green;
+}
+
+// Formulários
+.cartao-formulario {
+  max-width: 900px;
+  margin: 1em auto;
+
+  .mat-form-field,
+  .botao-largo {
+    width: 100%;
+  }
+
+  h2 {
+    margin-bottom: 0;
+  }
+
+  .aviso {
+    margin-bottom: 1rem;
+    padding: 12px;
+    border-left: 4px solid #004a9f;
+    background: #e8f0fa;
+  }
+}
+
+.campo-com-botao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    flex-shrink: 0;
+  }
+}
+
+.maiusculas {
+  text-transform: uppercase;
 }

@@ -1,16 +1,16 @@
-<app-titulo [icone]="'work'" [titulo]="titulo"></app-titulo>
+<app-titulo icone="work" titulo="Lista de Funcionários"></app-titulo>
 
 <div class="row end-xs mt-1">
     <div class="col-xs-12">
-        <input type="text" class="campo-pesquisa" placeholder="Pesquisar"
-               [(ngModel)]="filtroFuncionario" (keyup)="filtrarFuncionarios()">
+        <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
+               [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
         <a routerLink="/funcionarios/novo" mat-raised-button color="primary" class="ml-1">
             <span>Novo Funcionário</span>
         </a>
     </div>
 </div>
 
-<div class="mt-1 mat-elevation-z8">
+<div class="mt-1 mat-elevation-z8 tabela-container">
     <table mat-table matSort [dataSource]="dataSource">
 
         <!-- Coluna - Nome -->
@@ -25,7 +25,7 @@
             <td mat-cell *matCellDef="let funcionario"> {{ funcionario.pessoa.telefone | formatarTelefone }} </td>
         </ng-container>
 
-        <!-- Coluna - Ramal -->
+        <!-- Coluna - Cargo -->
         <ng-container matColumnDef="cargo">
             <th mat-header-cell *matHeaderCellDef mat-sort-header> Cargo </th>
             <td mat-cell *matCellDef="let funcionario"> {{funcionario.cargo}} </td>
@@ -42,10 +42,10 @@
             <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
             <td mat-cell *matCellDef="let funcionario">
                 <div class="acoes-container">
-                    <button mat-icon-button color="primary" (click)="editarFuncionario(funcionario.id)">
+                    <a mat-icon-button color="primary" [routerLink]="['/funcionarios', funcionario.id]" aria-label="Editar" matTooltip="Editar">
                         <mat-icon>edit</mat-icon>
-                    </button>
-                    <button mat-icon-button color="warn" (click)="excluirFuncionario(funcionario.id)">
+                    </a>
+                    <button mat-icon-button color="warn" (click)="excluir(funcionario)" aria-label="Excluir" matTooltip="Excluir">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
@@ -54,6 +54,9 @@
 
         <tr mat-header-row *matHeaderRowDef="colunas"></tr>
         <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+        <tr *matNoDataRow>
+            <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+        </tr>
     </table>
 
     <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>

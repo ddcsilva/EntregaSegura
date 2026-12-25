@@ -1,52 +1,41 @@
 <mat-toolbar class="mat-elevation-z8">
-  <button mat-icon-button *ngIf="sidenav.mode === 'over'" (click)="sidenav.toggle()">
-    <mat-icon *ngIf="!sidenav.opened"> menu </mat-icon>
-    <mat-icon *ngIf="sidenav.opened"> close </mat-icon>
+  <button mat-icon-button *ngIf="telaPequena" (click)="sidenav.toggle()" aria-label="Abrir ou fechar o menu">
+    <mat-icon>menu</mat-icon>
   </button>
-  <img src="/assets/imagens/entrega-segura-logo.png" alt="LogoEntregaSegura" class="logo">
+  <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo">
   EntregaSegura
 </mat-toolbar>
 
 <mat-sidenav-container>
-  <mat-sidenav #sidenav="matSidenav" class="mat-elevation-z8">
-    <input type="file" style="display:none" #fileInput (change)="uploadFoto($event)" accept="image/*">
-    <img class="avatar mat-elevation-z8" [src]="caminhoFoto" (click)="fileInput.click()" />
+  <mat-sidenav #sidenav class="mat-elevation-z8" [mode]="telaPequena ? 'over' : 'side'" [opened]="!telaPequena">
+    <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')">
+    <button type="button" class="botao-foto" aria-label="Trocar foto" matTooltip="Trocar foto"
+            [disabled]="sessao?.deveTrocarSenha" (click)="campoFoto.click()">
+      <img class="avatar mat-elevation-z8" [src]="foto" (error)="foto = fotoPadrao" alt="">
+    </button>
 
-    <h4 class="name">{{nomeUsuario}}</h4>
-    <p class="designation">{{perfilUsuario}}</p>
-
-    <mat-divider></mat-divider>
-
-    <button mat-button class="menu-button" routerLink="/condominios" *ngIf="perfilUsuario === 'Administrador' || perfilUsuario === 'Sindico'">
-      <mat-icon>apartment</mat-icon>
-      <span>Condomínios</span>
-    </button>
-    <button mat-button class="menu-button" routerLink="/unidades" *ngIf="perfilUsuario === 'Administrador' || perfilUsuario === 'Sindico'">
-      <mat-icon>home</mat-icon>
-      <span>Unidades</span>
-    </button>
-    <button mat-button class="menu-button" routerLink="/moradores" *ngIf="perfilUsuario === 'Administrador' || perfilUsuario === 'Sindico'">
-      <mat-icon>people</mat-icon>
-      <span>Moradores</span>
-    </button>
-    <button mat-button class="menu-button" routerLink="/entregas">
-      <mat-icon>inventory</mat-icon>
-      <span>Entregas</span>
-    </button>
-    <button mat-button class="menu-button" routerLink="/funcionarios" *ngIf="perfilUsuario === 'Administrador'">
-      <mat-icon>work</mat-icon>
-      <span>Funcionários</span>
-    </button>
-    <button mat-button class="menu-button" routerLink="/transportadoras" *ngIf="perfilUsuario === 'Administrador' || perfilUsuario === 'Sindico' || perfilUsuario === 'Funcionario'">
-      <mat-icon>local_shipping</mat-icon>
-      <span>Transportadoras</span>
-    </button>
+    <h4 class="name">{{sessao?.nome}}</h4>
+    <p class="designation">{{sessao?.perfil}}</p>
 
     <mat-divider></mat-divider>
 
-    <button mat-button class="menu-button" (click)="logout()">
+    <nav (click)="telaPequena && sidenav.close()">
+      <a mat-button class="menu-button" *ngFor="let item of itensDoMenu" [routerLink]="item.rota" routerLinkActive="ativo">
+        <mat-icon>{{item.icone}}</mat-icon>
+        <span>{{item.texto}}</span>
+      </a>
+
+      <mat-divider *ngIf="itensDoMenu.length > 0"></mat-divider>
+
+      <a mat-button class="menu-button" routerLink="/alterar-senha" routerLinkActive="ativo">
+        <mat-icon>lock</mat-icon>
+        <span>Alterar senha</span>
+      </a>
+    </nav>
+
+    <button mat-button class="menu-button" (click)="sair()">
       <mat-icon>logout</mat-icon>
-      <span>Logout</span>
+      <span>Sair</span>
     </button>
   </mat-sidenav>
 
@@ -57,6 +46,6 @@
   </mat-sidenav-content>
 </mat-sidenav-container>
 
-<ngx-spinner bdColor="rgba(0, 0, 0, 0.8)" size="medium" color="#1b6ec2" type="square-jelly-box" [fullScreen]="true" [delay]="500">
-  <p style="color: white" [innerHTML]="mensagemDeCarregamento"></p>
+<ngx-spinner bdColor="rgba(0, 0, 0, 0.8)" size="medium" color="#1b6ec2" type="square-jelly-box" [fullScreen]="true">
+  <p class="mensagem-carregamento">{{mensagemDeCarregamento}}</p>
 </ngx-spinner>

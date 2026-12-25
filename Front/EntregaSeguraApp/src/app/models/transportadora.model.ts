@@ -1,7 +1,7 @@
 export interface Transportadora {
-    id: number;
-    nome: string;
-    cnpj: string;
-    email: string;
-    telefone: string;
+  id: number;
+  nome: string;
+  cnpj: string | null;
+  email: string | null;
+  telefone: string | null;
 }

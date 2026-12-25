@@ -1,16 +1,18 @@
 export interface Condominio {
-    id: number;
-    quantidadeUnidades: number;
-    quantidadeAndares: number;
-    quantidadeBlocos: number;
-    nome: string;
-    cnpj: string;
-    telefone: string;
-    email: string;
-    logradouro: string;
-    numero: string;
-    cep: string;
-    bairro: string;
-    cidade: string;
-    estado: string;
+  id: number;
+  nome: string;
+  cnpj: string;
+  telefone: string;
+  email: string;
+  logradouro: string;
+  numero: number;
+  cep: string;
+  bairro: string;
+  cidade: string;
+  estado: string;
+  quantidadeBlocos: number;
+  /** Andares por bloco. */
+  quantidadeAndares: number;
+  /** Unidades por andar. */
+  quantidadeUnidades: number;
 }

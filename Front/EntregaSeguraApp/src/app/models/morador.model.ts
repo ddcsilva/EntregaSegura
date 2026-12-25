@@ -1,12 +1,15 @@
-import { Pessoa } from "./pessoa.model";
+import { CadastroDePessoa } from './pessoa.model';
 
-export interface Morador {
-    id: number;
-    ramal: string;
-    userId: number;
-    condominioId: number;
-    unidadeId: number;
-    nomeCondominio: string;
-    descricaoUnidade: string;
-    pessoa: Pessoa;
+export interface Morador extends CadastroDePessoa {
+  ramal: number;
+  condominioId: number;
+  unidadeId: number;
+  nomeCondominio: string;
+  descricaoUnidade: string;
+}
+
+export interface MoradorResumo {
+  id: number;
+  nome: string;
+  descricaoUnidade: string;
 }

@@ -1,265 +1,118 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { NgxSpinnerService } from 'ngx-spinner';
-import { ToastrService } from 'ngx-toastr';
-import { Observable } from 'rxjs';
+import { Component, inject } from '@angular/core';
+import { FormGroup, Validators } from '@angular/forms';
+import { finalize, switchMap } from 'rxjs';
 import { Condominio } from '@app/models/condominio.model';
-import { UnidadesEmMassa } from '@app/models/unidades-em-massa.model';
 import { CondominioService } from '@app/services/condominio.service';
 import { UnidadeService } from '@app/services/unidade.service';
-import { ConfirmacaoDialogComponent } from '@app/shared/components/confirmacao-dialog/confirmacao-dialog.component';
+import { FormularioBaseComponent } from '@app/shared/components/formulario-base.component';
+import { ESTADOS } from '@app/shared/config/estados';
+import { LIMITES_DO_CONDOMINIO } from '@app/shared/config/limites-do-condominio';
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
-import { InformacoesConfirmacaoDialog } from '@app/shared/models/InformacoesConfirmacaoDialog.model';
-import { CepService } from '@app/shared/services/cep.service';
-import { TratamentoErrosService } from '@app/shared/services/tratamento-erros.service';
+import { CepService, EnderecoDoCep } from '@app/shared/services/cep.service';
 
 @Component({
   selector: 'app-detalhes-condominio',
-  templateUrl: './detalhes-condominio.component.html',
-  styleUrls: ['./detalhes-condominio.component.scss']
+  templateUrl: './detalhes-condominio.component.html'
 })
-export class DetalhesCondominioComponent implements OnInit {
-  public titulo: string = '';
-  public novoCondominio: boolean = false;
-  public mascaraTelefone: string = '(00) 0000-00009';
-  public formulario: FormGroup = new FormGroup({});
+export class DetalhesCondominioComponent extends FormularioBaseComponent<Condominio> {
+  public readonly rotaDaLista = '/condominios';
+  public readonly estados = ESTADOS;
 
-  private condominioId: number = 0;
-  private condominio: Condominio = {} as Condominio;
+  protected readonly tituloDeCriacao = 'Novo Condomínio';
+  protected readonly service = inject(CondominioService);
+  private readonly unidadeService = inject(UnidadeService);
+  private readonly cepService = inject(CepService);
+  private ultimoCep = '';
 
-  constructor(
-    private readonly formBuilder: FormBuilder,
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly condominioService: CondominioService,
-    private readonly unidadeService: UnidadeService,
-    private readonly cepService: CepService,
-    private readonly toastr: ToastrService,
-    private readonly spinner: NgxSpinnerService,
-    private readonly tratamentoErrosService: TratamentoErrosService,
-    private readonly dialog: MatDialog
-  ) { }
-
-  get formControl(): any {
-    return this.formulario.controls;
+  /** Ao sair do campo, só busca um CEP novo, para não desfazer ajustes feitos no endereço. */
+  public buscarCepAlterado(): void {
+    if (this.formulario.get('cep')?.value !== this.ultimoCep) this.buscarCep();
   }
 
-  ngOnInit(): void {
-    this.definirOperacao();
-    this.validarformulario();
-    this.carregarCondominio();
+  public buscarCep(): void {
+    const campo = this.formulario.get('cep');
 
-    this.formControl.telefone.valueChanges.subscribe((value: any) => {
-      this.atualizarMascaraTelefone(value);
+    if (!campo?.value || campo.invalid) return;
+
+    this.ultimoCep = campo.value;
+    this.spinner.show();
+
+    this.cepService.buscarPorCep(campo.value).pipe(finalize(() => this.spinner.hide())).subscribe({
+      next: endereco => this.preencherEndereco(endereco),
+      error: () => this.mensagens.erro('Não foi possível buscar o CEP. Preencha o endereço manualmente.')
     });
   }
 
-  public submeterFormulario(): void {
-    this.spinner.show();
+  protected criarFormulario(): FormGroup {
+    const { blocos, andares, unidadesPorAndar } = LIMITES_DO_CONDOMINIO;
+    const texto = (maximo: number) => ['', [Validators.required, Validators.minLength(2), Validators.maxLength(maximo)]];
+    const inteiro = (maximo: number) => ['', [Validators.required, ValidadorCampos.inteiroEntre(1, maximo)]];
 
-    if (this.formulario.invalid) {
-      this.spinner.hide();
+    return this.formBuilder.group({
+      nome: texto(100),
+      cnpj: ['', [Validators.required, ValidadorCampos.cnpj]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+      telefone: ['', [Validators.required, ValidadorCampos.telefone]],
+      cep: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
+      logradouro: texto(100),
+      numero: inteiro(9999),
+      bairro: texto(50),
+      cidade: texto(50),
+      estado: ['', Validators.required],
+      quantidadeBlocos: inteiro(blocos),
+      quantidadeAndares: inteiro(andares),
+      quantidadeUnidades: inteiro(unidadesPorAndar)
+    });
+  }
+
+  protected override preencher(condominio: Condominio): void {
+    super.preencher(condominio);
+    this.ultimoCep = condominio.cep;
+  }
+
+  protected descrever(condominio: Condominio): string {
+    return condominio.nome;
+  }
+
+  protected override aoSalvar(condominio: Condominio): void {
+    if (this.novo) this.oferecerCriacaoDeUnidades(condominio);
+  }
+
+  private preencherEndereco(endereco: EnderecoDoCep): void {
+    if (endereco.erro) {
+      this.mensagens.erro('CEP não encontrado!');
       return;
     }
 
-    const condominio: Partial<Condominio> = this.formulario.getRawValue();
-    let operacao: Observable<Condominio>;
-
-    if (this.novoCondominio) {
-      operacao = this.criarCondominio(condominio as Condominio);
-    } else {
-      condominio.id = this.condominioId;
-      operacao = this.atualizarCondominio(condominio as Condominio);
-    }
-
-    operacao.subscribe({
-      next: (response: any) => {
-        this.condominio = response;
-
-        if (this.novoCondominio) {
-          const dialogConfig = {
-            data: {
-              titulo: 'Confirmação de Criação de Unidades',
-              mensagem: `Para o condomínio "${this.condominio.nome}", você está prestes a criar ${this.condominio.quantidadeBlocos} blocos. Cada bloco terá ${this.condominio.quantidadeAndares} andares com ${this.condominio.quantidadeUnidades} unidades por andar. Deseja continuar?`,
-              informacaoAdicional: 'Esta operação não pode ser desfeita.',
-              textoBotaoCancelar: 'Cancelar',
-              textoBotaoConfirmar: 'Confirmar',
-            } as InformacoesConfirmacaoDialog
-          };
-
-          const dialogRef = this.dialog.open(ConfirmacaoDialogComponent, dialogConfig);
-
-          dialogRef.afterClosed().subscribe(result => {
-            if (result) {
-              const unidadesEmMassaDTO: UnidadesEmMassa = {
-                condominioId: this.condominio.id ? this.condominio.id : 0,
-                quantidadeBlocos: this.condominio.quantidadeBlocos ? this.condominio.quantidadeBlocos : 0,
-                quantidadeAndaresPorBloco: this.condominio.quantidadeAndares ? this.condominio.quantidadeAndares : 0,
-                quantidadeUnidadesPorAndar: this.condominio.quantidadeUnidades ? this.condominio.quantidadeUnidades : 0
-              };
-
-              this.unidadeService.adicionarEmMassa(unidadesEmMassaDTO).subscribe({
-                next: () => {
-                  this.toastr.success('Unidades criadas com sucesso!', 'Operação Realizada com Sucesso!');
-                },
-                error: (error: any) => this.tratarErros(error)
-              });
-            }
-          });
-        }
-
-        this.toastr.success(`Condomínio ${this.condominioId ? 'atualizado' : 'criado'} com sucesso!`, 'Operação Realizada com Sucesso!');
-        this.router.navigate(['/condominios']);
-      },
-      error: (error: any) => this.tratarErros(error),
-      complete: () => this.spinner.hide()
+    // CEPs únicos de cidades pequenas vêm sem logradouro e bairro
+    this.formulario.patchValue({
+      logradouro: endereco.logradouro ?? '',
+      bairro: endereco.bairro ?? '',
+      cidade: endereco.localidade,
+      estado: endereco.uf
     });
   }
 
-  public reiniciarFormulario(event: any): void {
-    event.preventDefault();
-    this.formulario.reset();
-    this.formulario.markAsPristine();
-    this.formulario.markAsUntouched();
-  }
+  private oferecerCriacaoDeUnidades(condominio: Condominio): void {
+    const { quantidadeBlocos, quantidadeAndares, quantidadeUnidades } = condominio;
+    const total = quantidadeBlocos * quantidadeAndares * quantidadeUnidades;
 
-  public buscarCep(event: Event) {
-    event.preventDefault();
-    const cep = this.formulario.get('cep')?.value;
-    if (cep) {
-      this.spinner.show();
-      this.cepService.buscarPorCep(cep).subscribe({
-        next: dados => {
-          this.spinner.hide();
-          if (dados.erro) {
-            this.toastr.error('CEP não encontrado!', 'Houve um erro!');
-            this.habilitarCamposEndereco();
-          } else {
-            this.habilitarCamposEndereco();
-
-            this.formulario.patchValue({
-              logradouro: dados.logradouro,
-              bairro: dados.bairro,
-              cidade: dados.localidade,
-              estado: dados.uf
-            });
-
-            this.desabilitarCamposEndereco();
-          }
-        },
-        error: () => {
-          this.spinner.hide();
-          this.toastr.error('Erro ao buscar o CEP!', 'Houve um erro!');
-
-          this.habilitarCamposEndereco();
-        }
-      });
-    }
-  }
-
-  private definirOperacao(): void {
-    this.route.paramMap.subscribe(params => {
-      this.condominioId = Number(params.get('id')) || 0;
-
-      if (this.condominioId == 0) {
-        this.novoCondominio = true;
-        this.titulo = 'Novo Condomínio';
-      } else {
-        this.novoCondominio = false;
-        this.titulo = 'Detalhes do Condomínio';
-      }
-    });
-  }
-
-  private carregarCondominio(): void {
-    if (!this.novoCondominio) {
+    this.dialogos.confirmar({
+      titulo: 'Criação de Unidades',
+      mensagem: `Deseja criar agora as ${total} unidades do condomínio "${condominio.nome}"?`,
+      informacaoAdicional: `São ${quantidadeBlocos} bloco(s), com ${quantidadeAndares} andar(es) e ${quantidadeUnidades} unidade(s) por andar. Também é possível cadastrar as unidades depois, uma a uma.`
+    }).pipe(switchMap(() => {
       this.spinner.show();
 
-      this.condominioService.obterCondominioPorId(this.condominioId).subscribe({
-        next: (condominio: Condominio) => {
-          this.condominio = { ...condominio };
-          this.formulario.patchValue(this.condominio);
-          this.titulo = 'Edição: ' + this.condominio.nome;
-        },
-        error: (error: any) => {
-          this.spinner.hide();
-          this.toastr.error(error.message, 'Houve um erro!');
-          console.error(error);
-        },
-        complete: () => this.spinner.hide()
-      });
-    }
-  }
-
-  private validarformulario(): void {
-    this.formulario = this.formBuilder.group({
-      nome: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      cnpj: ['', [Validators.required, ValidadorCampos.ValidaCNPJ]],
-      email: ['', [Validators.required, Validators.email]],
-      telefone: ['', [Validators.required, Validators.minLength(10)]],
-      cep: ['', [Validators.required, Validators.minLength(8)]],
-      logradouro: [{ value: '', disabled: true }],
-      numero: ['', [Validators.required, Validators.pattern("^[1-9][0-9]*$")]],
-      bairro: [{ value: '', disabled: true }],
-      cidade: [{ value: '', disabled: true }],
-      estado: [{ value: '', disabled: true }],
-      quantidadeUnidades: ['', [Validators.required, Validators.min(1), Validators.max(10)]],
-      quantidadeAndares: ['', [Validators.required, Validators.min(1), Validators.max(40)]],
-      quantidadeBlocos: ['', [Validators.required, Validators.min(1), Validators.max(20)]],
+      return this.unidadeService.adicionarEmMassa({
+        condominioId: condominio.id,
+        quantidadeBlocos,
+        quantidadeAndaresPorBloco: quantidadeAndares,
+        quantidadeUnidadesPorAndar: quantidadeUnidades
+      }).pipe(finalize(() => this.spinner.hide()));
+    })).subscribe({
+      next: () => this.mensagens.sucesso('Unidades criadas com sucesso!'),
+      error: erro => this.mensagens.erro(erro)
     });
-  }
-
-  private habilitarCamposEndereco() {
-    this.formulario.get('logradouro')?.enable();
-    this.formulario.get('logradouro')?.setValidators([Validators.required]);
-
-    this.formulario.get('bairro')?.enable();
-    this.formulario.get('bairro')?.setValidators([Validators.required, Validators.minLength(3), Validators.maxLength(50)]);
-
-    this.formulario.get('cidade')?.enable();
-    this.formulario.get('cidade')?.setValidators([Validators.required, Validators.minLength(3), Validators.maxLength(50)]);
-
-    this.formulario.get('estado')?.enable();
-    this.formulario.get('estado')?.setValidators([Validators.minLength(2), Validators.maxLength(2)]);
-  }
-
-  private desabilitarCamposEndereco() {
-    this.formulario.get('logradouro')?.disable();
-    this.formulario.get('bairro')?.disable();
-    this.formulario.get('cidade')?.disable();
-    this.formulario.get('estado')?.disable();
-  }
-
-  private atualizarCondominio(condominio: Condominio): Observable<Condominio> {
-    return this.condominioService.atualizar(condominio.id, condominio);
-  }
-
-  private criarCondominio(condominio: Condominio): Observable<Condominio> {
-    return this.condominioService.criar(condominio);
-  }
-
-  private tratarErros(erro: any): void {
-    this.spinner.hide();
-    this.tratamentoErrosService.tratarErro(erro).subscribe({
-      error: (mensagemErro: any) => {
-        if (mensagemErro.message && typeof mensagemErro.message === 'string') {
-          const mensagensErro = mensagemErro.message.split(',');
-          for (const mensagem of mensagensErro) {
-            this.toastr.error(mensagem.trim(), 'Houve um erro!');
-          }
-        }
-      }
-    });
-  }
-
-  private atualizarMascaraTelefone(value: string): void {
-    if (value) {
-      const numbers = value.replace(/\D/g, '');
-      this.mascaraTelefone = numbers.length > 10 ? '(00) 00000-0000' : '(00) 0000-00009';
-    } else {
-      this.mascaraTelefone = '(00) 0000-00009';
-    }
   }
 }
