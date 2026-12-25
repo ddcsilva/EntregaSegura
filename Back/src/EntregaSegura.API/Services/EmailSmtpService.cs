@@ -25,11 +25,14 @@ public class EmailSmtpService : IEmailService
             cliente.Credentials = new NetworkCredential(_options.Usuario, _options.Senha);
             cliente.EnableSsl = true;
 
-            await cliente.SendMailAsync(_options.Remetente, email, assunto, mensagem);
+            // SmtpClient.Timeout só vale para o envio síncrono: sem este limite, um servidor travado prenderia a requisição
+            using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(_options.LimiteEmSegundos));
+
+            await cliente.SendMailAsync(_options.Remetente, email, assunto, mensagem, limite.Token);
 
             return true;
         }
-        catch (Exception excecao) when (excecao is SmtpException or FormatException)
+        catch (Exception excecao) when (excecao is SmtpException or FormatException or OperationCanceledException)
         {
             // A mensagem não vai para o log porque pode conter uma senha provisória
             _logger.LogError(excecao, "Falha ao enviar o e-mail \"{Assunto}\"", assunto);

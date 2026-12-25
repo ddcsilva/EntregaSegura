@@ -21,4 +21,8 @@ public class EmailOptions
     [Required(ErrorMessage = "Configure Email:Remetente.")]
     [EmailAddress(ErrorMessage = "Email:Remetente não é um e-mail válido.")]
     public string Remetente { get; set; }
+
+    /// <summary>Tempo máximo de espera pelo servidor de e-mail.</summary>
+    [Range(1, 300, ErrorMessage = "Email:LimiteEmSegundos deve estar entre {1} e {2}.")]
+    public int LimiteEmSegundos { get; set; } = 20;
 }

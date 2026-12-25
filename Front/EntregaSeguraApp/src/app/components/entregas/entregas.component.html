@@ -50,7 +50,9 @@
                             <mat-icon>email</mat-icon>
                         </button>
                     </ng-container>
-                    <a mat-icon-button color="primary" [routerLink]="['/entregas', entrega.id]" aria-label="Ver detalhes" matTooltip="Ver detalhes">
+                    <a mat-icon-button color="primary" [routerLink]="['/entregas', entrega.id]"
+                       [attr.aria-label]="entrega.status === Status.Retirada ? 'Ver detalhes' : 'Editar'"
+                       [matTooltip]="entrega.status === Status.Retirada ? 'Ver detalhes' : 'Editar'">
                         <mat-icon>{{entrega.status === Status.Retirada ? 'visibility' : 'edit'}}</mat-icon>
                     </a>
                     <button mat-icon-button color="warn" *ngIf="entrega.status === Status.Recebida" (click)="excluir(entrega)" aria-label="Excluir" matTooltip="Excluir">

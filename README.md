@@ -109,6 +109,7 @@ Defina a configuração por variáveis de ambiente, trocando `:` por `__` (ex.: 
 | `Jwt:Chave` | sim | Segredo dos tokens, com 32 bytes ou mais |
 | `Email:Usuario`, `Email:Senha`, `Email:Remetente` | sim | Conta de envio. No Gmail, use uma senha de app |
 | `Email:Servidor`, `Email:Porta` | não | Padrão: `smtp.gmail.com` e `587` |
+| `Email:LimiteEmSegundos` | não | Espera máxima pelo servidor de e-mail. Padrão: `20` |
 | `Cors:Origens:0` | se o site estiver em outro endereço | Endereço do cliente, sem barra no final |
 | `Inicializacao:Administrador:Login`, `:Email`, `:Senha` | na primeira execução | Cria o primeiro administrador |
 | `Inicializacao:AplicarMigrations` | não | `true` aplica as migrations ao iniciar. Padrão: `false` |
