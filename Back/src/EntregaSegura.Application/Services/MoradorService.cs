@@ -1,9 +1,8 @@
-using AutoMapper;
 using EntregaSegura.Application.DTOs;
-using EntregaSegura.Application.Helpers;
 using EntregaSegura.Application.Interfaces;
+using EntregaSegura.Application.Mappings;
 using EntregaSegura.Domain.Entities;
-using EntregaSegura.Domain.Entities.Enums;
+using EntregaSegura.Domain.Enums;
 using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Validations;
 
@@ -12,244 +11,148 @@ namespace EntregaSegura.Application.Services;
 public class MoradorService : BaseService, IMoradorService
 {
     private readonly IMoradorRepository _moradorRepository;
-    private readonly IUsuarioRepository _usuarioRepository;
-    private readonly IPessoaRepository _pessoaRepository;
-    private readonly IUsuarioService _usuarioService;
     private readonly IUnidadeRepository _unidadeRepository;
     private readonly IEntregaRepository _entregaRepository;
-    private readonly IEmailService _emailService;
-    private readonly IMapper _mapper;
+    private readonly IContaDeAcessoService _contaDeAcesso;
+    private readonly IArmazenamentoDeFotos _armazenamentoDeFotos;
+    private readonly IUsuarioAtual _usuarioAtual;
 
     public MoradorService(IMoradorRepository moradorRepository,
-                          IUsuarioRepository usuarioRepository,
-                          IPessoaRepository pessoaRepository,
                           IUnidadeRepository unidadeRepository,
                           IEntregaRepository entregaRepository,
-                          IUsuarioService usuarioService,
-                          IEmailService emailService,
-                          IMapper mapper,
+                          IContaDeAcessoService contaDeAcesso,
+                          IArmazenamentoDeFotos armazenamentoDeFotos,
+                          IUsuarioAtual usuarioAtual,
                           INotificadorErros notificadorErros) : base(notificadorErros)
     {
         _moradorRepository = moradorRepository;
-        _usuarioRepository = usuarioRepository;
-        _pessoaRepository = pessoaRepository;
-        _usuarioService = usuarioService;
         _unidadeRepository = unidadeRepository;
         _entregaRepository = entregaRepository;
-        _emailService = emailService;
-        _mapper = mapper;
+        _contaDeAcesso = contaDeAcesso;
+        _armazenamentoDeFotos = armazenamentoDeFotos;
+        _usuarioAtual = usuarioAtual;
     }
 
-    public async Task<IEnumerable<MoradorDTO>> ObterTodosMoradoresAsync()
+    public async Task<IEnumerable<MoradorDTO>> ObterTodosAsync()
     {
-        var moradores = await _moradorRepository.BuscarTodosAsync();
-        return _mapper.Map<IEnumerable<MoradorDTO>>(moradores);
+        var moradores = await _moradorRepository.ObterTodosComDetalhesAsync(_usuarioAtual.ObterFiltroDeCondominio());
+        return moradores.Select(m => m.ParaDTO());
     }
 
-    public async Task<IEnumerable<MoradorDTO>> ObterTodosMoradoresComUnidadeECondominioAsync()
+    public async Task<IEnumerable<MoradorResumoDTO>> ObterResumoAsync()
     {
-        var moradores = await _moradorRepository.ObterTodosMoradoresComUnidadeECondominioAsync();
-        return _mapper.Map<IEnumerable<MoradorDTO>>(moradores);
+        var moradores = await _moradorRepository.ObterTodosComDetalhesAsync(_usuarioAtual.ObterFiltroDeCondominio());
+        return moradores.Select(m => m.ParaResumoDTO());
     }
 
-    public async Task<MoradorDTO> ObterMoradorPorIdAsync(int id, bool rastrearAlteracoes = false)
+    public async Task<MoradorDTO> ObterPorIdAsync(int id)
     {
-        var morador = await _moradorRepository.BuscarPorIdAsync(id, rastrearAlteracoes);
-        return _mapper.Map<MoradorDTO>(morador);
+        var morador = await BuscarPermitidoAsync(id);
+        return morador?.ParaDTO();
     }
 
-    public async Task<MoradorDTO> ObterMoradorPorIdComUnidadeECondominioAsync(int id)
+    public async Task<MoradorDTO> AdicionarAsync(MoradorDTO dto)
     {
-        var morador = await _moradorRepository.ObterMoradorPorIdComUnidadeECondominioAsync(id);
-        return _mapper.Map<MoradorDTO>(morador);
+        var pessoa = new Pessoa(dto.Pessoa?.Nome, dto.Pessoa?.Cpf, dto.Pessoa?.Telefone, dto.Pessoa?.Email);
+        var morador = new Morador(dto.Ramal, dto.UnidadeId, pessoa);
+
+        if (!await ValidarAsync(morador)) return null;
+
+        _moradorRepository.Adicionar(morador);
+        var senhaProvisoria = _contaDeAcesso.CriarUsuario(pessoa, PerfilUsuario.Morador);
+        await _moradorRepository.SalvarAlteracoesAsync();
+
+        // O cadastro já está salvo: uma falha no e-mail vira aviso, não erro
+        var acessoEnviado = await _contaDeAcesso.EnviarDadosDeAcessoAsync(pessoa, senhaProvisoria);
+
+        var criado = await ObterPorIdAsync(morador.Id);
+        criado.AcessoEnviado = acessoEnviado;
+
+        return criado;
     }
 
-    public async Task<bool> AdicionarAsync(MoradorDTO moradorDTO)
+    public async Task<MoradorDTO> AtualizarAsync(int id, MoradorDTO dto)
     {
-        var morador = _mapper.Map<Morador>(moradorDTO);
+        var morador = await BuscarPermitidoAsync(id, rastrearAlteracoes: true);
 
-        if (!await ValidarMorador(morador)) return false;
+        if (morador is null) return null;
 
-        var usuarioDTO = new UsuarioDTO
-        {
-            Login = morador.Pessoa.Email,
-            Senha = Criptografia.CriptografarSenha("123456"),
-            Perfil = PerfilUsuario.Morador
-        };
+        morador.Atualizar(dto.Ramal, dto.UnidadeId);
+        morador.Pessoa.Atualizar(dto.Pessoa?.Nome, dto.Pessoa?.Cpf, dto.Pessoa?.Telefone, dto.Pessoa?.Email);
 
-        using (_moradorRepository.IniciarTrasacaoAsync())
-        {
-            _moradorRepository.Adicionar(morador);
+        if (!await ValidarAsync(morador)) return null;
 
-            var adicionadoComSucesso = await _moradorRepository.SalvarAlteracoesAsync();
+        await _contaDeAcesso.AtualizarUsuarioAsync(morador.Pessoa, PerfilUsuario.Morador);
+        await _moradorRepository.SalvarAlteracoesAsync();
 
-            if (!adicionadoComSucesso)
-            {
-                Notificar("Ocorreu um erro ao adicionar o morador.");
-                await _moradorRepository.DescartarTransacaoAsync();
-                return false;
-            }
-
-            usuarioDTO.PessoaId = morador.PessoaId;
-
-            var usuarioRegistradoComSucesso = await _usuarioService.CriarContaUsuarioAsync(usuarioDTO);
-
-            if (usuarioRegistradoComSucesso == null)
-            {
-                Notificar("Ocorreu um erro ao adicionar o morador.");
-                await _moradorRepository.DescartarTransacaoAsync();
-                return false;
-            }
-
-            await _moradorRepository.SalvarTransacaoAsync();
-        }
-
-        (string assuntoEmail, string mensagemEmail) = ConstruirEmail(morador);
-
-        var emailEnviadoComSucesso = await _emailService.EnviarEmailAsync(morador.Pessoa.Email, assuntoEmail, mensagemEmail);
-
-        if (!emailEnviadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao enviar o e-mail de registro do usuário.");
-            return false;
-        }
-
-        moradorDTO.Id = morador.Id;
-
-        return true;
-    }
-
-    public async Task<bool> AtualizarAsync(MoradorDTO moradorDTO)
-    {
-        var morador = _mapper.Map<Morador>(moradorDTO);
-
-        if (!await ValidarMorador(morador, ehAtualizacao: true)) return false;
-
-        _moradorRepository.Atualizar(morador);
-
-        var atualizadoComSucesso = await _moradorRepository.SalvarAlteracoesAsync();
-
-        if (!atualizadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao atualizar o morador.");
-            return false;
-        }
-
-        return true;
+        return await ObterPorIdAsync(id);
     }
 
     public async Task<bool> RemoverAsync(int id)
     {
-        var morador = await _moradorRepository.BuscarPorIdAsync(id, rastrearAlteracoes: true);
+        var morador = await BuscarPermitidoAsync(id, rastrearAlteracoes: true);
 
-        if (morador == null)
+        if (morador is null) return false;
+
+        if (await _entregaRepository.ExisteAsync(e => e.MoradorId == id))
         {
-            Notificar("Morador não encontrado.");
+            Notificar("Este morador não pode ser removido pois existem registros associados a ele.", TipoErro.Conflito);
             return false;
         }
 
-        if (await TemAssociacoes(id))
-        {
-            Notificar("Este morador não pode ser removido pois existem registros associados a ele.");
-            return false;
-        }
+        _moradorRepository.Remover(morador);
+        var foto = await _contaDeAcesso.RemoverPessoaEUsuarioAsync(morador.Pessoa);
+        await _moradorRepository.SalvarAlteracoesAsync();
 
-        var usuario = await _usuarioRepository.ObterUsuarioPorPessoaAsync(morador.PessoaId, rastrearAlteracoes: true);
-        var pessoa = await _pessoaRepository.BuscarPorIdAsync(morador.PessoaId, rastrearAlteracoes: true);
-
-        using (_moradorRepository.IniciarTrasacaoAsync())
-        {
-            _usuarioRepository.Remover(usuario);
-
-            var usuarioRemovidoComSucesso = await _usuarioRepository.SalvarAlteracoesAsync();
-
-            if (!usuarioRemovidoComSucesso)
-            {
-                Notificar("Ocorreu um erro ao remover o morador.");
-                await _moradorRepository.DescartarTransacaoAsync();
-                return false;
-            }
-
-            _moradorRepository.Remover(morador);
-
-            var moradorRemovidoComSucesso = await _moradorRepository.SalvarAlteracoesAsync();
-
-            if (!moradorRemovidoComSucesso)
-            {
-                Notificar("Ocorreu um erro ao remover o morador.");
-                await _moradorRepository.DescartarTransacaoAsync();
-                return false;
-            }
-
-            await _moradorRepository.SalvarTransacaoAsync();
-
-            _pessoaRepository.Remover(pessoa);
-
-            var pessoaRemovidaComSucesso = await _pessoaRepository.SalvarAlteracoesAsync();
-
-            if (!pessoaRemovidaComSucesso)
-            {
-                Notificar("Ocorreu um erro ao remover o morador.");
-                await _moradorRepository.DescartarTransacaoAsync();
-                return false;
-            }
-        }
+        _armazenamentoDeFotos.Remover(foto);
 
         return true;
     }
 
-    public void Dispose()
+    public async Task<bool> ReenviarAcessoAsync(int id)
     {
-        _moradorRepository?.Dispose();
-    }
+        var morador = await BuscarPermitidoAsync(id, rastrearAlteracoes: true);
 
-    private (string, string) ConstruirEmail(Morador morador)
-    {
+        if (morador is null) return false;
 
-        string assuntoEmail = "Bem-vindo ao EntregaSegura!";
-        string mensagemEmail = $"Olá {morador.Pessoa.Nome},\n\n" +
-                               $"Sua conta no EntregaSegura foi criada com sucesso! " +
-                               $"Suas credenciais são:\n\n" +
-                               $"Usuário: {morador.Pessoa.Email}\n" +
-                               $"Senha: 123456 \n\n" +
-                               $"Atenciosamente,\n" +
-                               $"Equipe EntregaSegura";
+        var senhaProvisoria = await _contaDeAcesso.RedefinirSenhaAsync(morador.Pessoa);
 
-        return (assuntoEmail, mensagemEmail);
-    }
+        if (senhaProvisoria is null) return false;
 
-    private async Task<bool> ValidarMorador(Morador morador, bool ehAtualizacao = false)
-    {
-        if (!ExecutarValidacao(new MoradorValidator(), morador) && !ExecutarValidacao(new PessoaValidator(), morador.Pessoa)) return false;
-
-        if (!string.IsNullOrWhiteSpace(morador.Pessoa.Cpf)
-            && (await _moradorRepository.BuscarPorCondicaoAsync(c => c.Pessoa.Cpf == morador.Pessoa.Cpf && (ehAtualizacao ? c.Id != morador.Id : true))).Any())
+        // Envia antes de salvar: se o e-mail falhar, a senha atual continua valendo
+        if (!await _contaDeAcesso.EnviarDadosDeAcessoAsync(morador.Pessoa, senhaProvisoria))
         {
-            Notificar("Já existe um morador com este CPF informado.");
+            Notificar("Não foi possível enviar o e-mail com os dados de acesso. A senha não foi alterada.", TipoErro.ServicoExterno);
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(morador.Pessoa.Nome)
-            && (await _moradorRepository.BuscarPorCondicaoAsync(c => c.Pessoa.Nome == morador.Pessoa.Nome && (ehAtualizacao ? c.Id != morador.Id : true))).Any())
-        {
-            Notificar("Já existe um morador com este nome informado.");
-            return false;
-        }
-
-        if (!string.IsNullOrWhiteSpace(morador.Pessoa.Email)
-            && (await _moradorRepository.BuscarPorCondicaoAsync(c => c.Pessoa.Email == morador.Pessoa.Email && (ehAtualizacao ? c.Id != morador.Id : true))).Any())
-        {
-            Notificar("Já existe um morador com este e-mail informado.");
-            return false;
-        }
+        await _moradorRepository.SalvarAlteracoesAsync();
 
         return true;
     }
 
-    private async Task<bool> TemAssociacoes(int moradorId)
+    private async Task<Morador> BuscarPermitidoAsync(int id, bool rastrearAlteracoes = false)
     {
-        var possuiEntregas = await _entregaRepository.BuscarPorCondicaoAsync(e => e.MoradorId == moradorId);
+        var morador = await _moradorRepository.ObterComDetalhesAsync(id, rastrearAlteracoes);
 
-        return possuiEntregas.Any();
+        if (morador is not null && _usuarioAtual.PodeAcessarCondominio(morador.Unidade.CondominioId)) return morador;
+
+        Notificar("Morador não encontrado.", TipoErro.NaoEncontrado);
+        return null;
+    }
+
+    private async Task<bool> ValidarAsync(Morador morador)
+    {
+        var moradorValido = ExecutarValidacao(new MoradorValidator(), morador);
+        var pessoaValida = await _contaDeAcesso.ValidarPessoaAsync(morador.Pessoa);
+
+        if (!moradorValido || !pessoaValida) return false;
+
+        var unidade = await _unidadeRepository.BuscarPorIdAsync(morador.UnidadeId);
+
+        if (unidade is not null && _usuarioAtual.PodeAcessarCondominio(unidade.CondominioId)) return true;
+
+        Notificar("A unidade especificada não existe.");
+        return false;
     }
 }

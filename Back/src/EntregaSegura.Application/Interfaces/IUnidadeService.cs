@@ -2,16 +2,15 @@ using EntregaSegura.Application.DTOs;
 
 namespace EntregaSegura.Application.Interfaces;
 
-public interface IUnidadeService : IDisposable
+public interface IUnidadeService
 {
-    Task<IEnumerable<UnidadeDTO>> ObterTodasUnidadesAsync();
-    Task<UnidadeDTO> ObterUnidadePorIdAsync(int id, bool rastrearAlteracoes = false);
+    Task<IEnumerable<UnidadeDTO>> ObterTodasAsync();
+    Task<IEnumerable<UnidadeDTO>> ObterPorCondominioAsync(int condominioId);
+    Task<UnidadeDTO> ObterPorIdAsync(int id);
 
-    Task<bool> AdicionarAsync(UnidadeDTO unidadeDTO);
-    Task<bool> AtualizarAsync(UnidadeDTO unidadeDTO);
+    /// <returns>O registro salvo, ou nulo se houver erros no notificador.</returns>
+    Task<UnidadeDTO> AdicionarAsync(UnidadeDTO unidadeDTO);
+    Task<bool> AdicionarEmMassaAsync(UnidadesEmMassaDTO unidadesDTO);
+    Task<UnidadeDTO> AtualizarAsync(int id, UnidadeDTO unidadeDTO);
     Task<bool> RemoverAsync(int id);
-
-    Task<IEnumerable<UnidadeDTO>> ObterTodasUnidadesComCondominioAsync();
-    Task<IEnumerable<UnidadeDTO>> ObterTodasUnidadesPorCondominioAsync(int condominioId);
-    Task<bool> AdicionarUnidadesEmMassaAsync(UnidadesEmMassaDTO unidadesDTO);
 }

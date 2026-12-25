@@ -271,10 +271,10 @@ public class CondominioTests
     }
 
     [Fact]
-    public void Deve_Gerar_Erro_Quando_QuantidadeUnidades_For_Maior_Que_8()
+    public void Deve_Gerar_Erro_Quando_QuantidadeUnidades_For_Maior_Que_10()
     {
         var condominio = new Condominio("Condominio Paulista", "04.238.377/0001-80", "(11) 2345-6789", "condominio@condominio.com.br",
-            5, 9, 5, "Avenida Paulista", 1500, "01311000", "Bela Vista", "São Paulo", "SP");
+            5, 11, 5, "Avenida Paulista", 1500, "01311000", "Bela Vista", "São Paulo", "SP");
         var resultadoValidacao = _validator.Validate(condominio);
         resultadoValidacao.Errors.Should().Contain(failure => failure.PropertyName == nameof(condominio.QuantidadeUnidades));
     }
@@ -304,5 +304,20 @@ public class CondominioTests
             5, 5, 5, "Avenida Paulista", 1500, "01311000", "Bela Vista", "São Paulo", "SP");
         var resultadoValidacao = _validator.Validate(condominio);
         resultadoValidacao.IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(1, 1, 1, true)]
+    [InlineData(2, 3, 4, true)]
+    [InlineData(3, 1, 1, false)]
+    [InlineData(1, 4, 1, false)]
+    [InlineData(1, 1, 5, false)]
+    [InlineData(0, 1, 1, false)]
+    public void Deve_Comportar_Somente_Posicoes_Dentro_Das_Suas_Dimensoes(int bloco, int andar, int numero, bool esperado)
+    {
+        var condominio = new Condominio("Condominio Paulista", "22.264.404/0001-25", "(11) 2345-6789", "condominio@condominio.com.br",
+            quantidadeBlocos: 2, quantidadeUnidades: 4, quantidadeAndares: 3, "Avenida Paulista", 1500, "01311-000", "Bela Vista", "São Paulo", "sp");
+
+        condominio.Comporta(bloco, andar, numero).Should().Be(esperado);
     }
 }

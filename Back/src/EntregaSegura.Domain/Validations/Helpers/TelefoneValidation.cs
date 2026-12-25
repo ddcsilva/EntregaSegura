@@ -1,28 +1,18 @@
 using System.Text.RegularExpressions;
+using EntregaSegura.Domain.Common;
 
 namespace EntregaSegura.Domain.Validations.Helpers;
 
-public static class TelefoneValidation
+public static partial class TelefoneValidation
 {
-    private static readonly Regex _regexTelefone = new Regex(@"^([1-9]{2})?(9?[2-9]{1}[0-9]{3}[0-9]{4})$");
-
     public static bool ValidarTelefone(string telefone)
     {
-        if (string.IsNullOrWhiteSpace(telefone))
-            return false;
-            
-        telefone = RemoverCaracteresNaoNumericos(telefone);
+        telefone = telefone.RemoverMascara();
 
-        return NumeroTelefoneEhValido(telefone);
+        return telefone is not null && Formato().IsMatch(telefone);
     }
 
-    private static string RemoverCaracteresNaoNumericos(string telefone)
-    {
-        return Regex.Replace(telefone, @"[^\d]", "");
-    }
-
-    private static bool NumeroTelefoneEhValido(string telefone)
-    {
-        return _regexTelefone.IsMatch(telefone);
-    }
+    // DDD obrigatório, seguido de telefone fixo (8 dígitos) ou celular (9 dígitos)
+    [GeneratedRegex(@"\A[1-9]{2}9?[2-9][0-9]{7}\z")]
+    private static partial Regex Formato();
 }

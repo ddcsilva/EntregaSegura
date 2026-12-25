@@ -1,4 +1,3 @@
-
 using FluentValidation;
 using EntregaSegura.Domain.Entities;
 using EntregaSegura.Domain.Validations.Helpers;
@@ -9,6 +8,8 @@ public class CondominioValidator : AbstractValidator<Condominio>
 {
     public CondominioValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
         RuleFor(c => c.Nome)
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
             .Length(2, 100).WithMessage("O campo {PropertyName} deve ter entre {MinLength} e {MaxLength} caracteres");
@@ -28,15 +29,14 @@ public class CondominioValidator : AbstractValidator<Condominio>
 
         RuleFor(c => c.Cep)
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
-            .Matches("^[0-9]{8}$").WithMessage("O campo {PropertyName} deve estar no formato correto: 00000-000");
+            .Matches(@"\A[0-9]{8}\z").WithMessage("O campo {PropertyName} deve ter 8 números");
 
         RuleFor(c => c.Logradouro)
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
             .Length(2, 100).WithMessage("O campo {PropertyName} deve ter entre {MinLength} e {MaxLength} caracteres");
 
         RuleFor(c => c.Numero)
-            .GreaterThan(0).WithMessage("O campo {PropertyName} deve ser maior do que zero")
-            .LessThanOrEqualTo(9999).WithMessage("O campo {PropertyName} deve ser menor ou igual a 9999");
+            .InclusiveBetween(1, 9999).WithMessage("O campo {PropertyName} deve estar entre {From} e {To}");
 
         RuleFor(c => c.Bairro)
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
@@ -51,12 +51,15 @@ public class CondominioValidator : AbstractValidator<Condominio>
             .Must(EstadoValidation.ValidarEstado).WithMessage("O campo {PropertyName} fornecido não é um estado válido");
 
         RuleFor(c => c.QuantidadeBlocos)
-            .InclusiveBetween(1, 20).WithMessage("O campo {PropertyName} deve estar entre {MinValue} e {MaxValue}");
+            .InclusiveBetween(1, Condominio.MaximoDeBlocos)
+            .WithMessage("O campo {PropertyName} deve estar entre {From} e {To}");
 
         RuleFor(c => c.QuantidadeUnidades)
-            .InclusiveBetween(1, 8).WithMessage("O campo {PropertyName} deve estar entre {MinValue} e {MaxValue}");
+            .InclusiveBetween(1, Condominio.MaximoDeUnidadesPorAndar)
+            .WithMessage("O campo {PropertyName} deve estar entre {From} e {To}");
 
         RuleFor(c => c.QuantidadeAndares)
-            .InclusiveBetween(1, 40).WithMessage("O campo {PropertyName} deve estar entre {MinValue} e {MaxValue}");
+            .InclusiveBetween(1, Condominio.MaximoDeAndares)
+            .WithMessage("O campo {PropertyName} deve estar entre {From} e {To}");
     }
 }

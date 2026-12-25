@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -48,23 +47,7 @@ public class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
             .HasColumnType("varchar(100)")
             .HasComment("E-mail da pessoa");
 
-        builder.Property(p => p.DataCriacao)
-            .HasColumnName("PES_DATA_CRIACAO")
-            .HasColumnOrder(6)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação da pessoa")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(p => p.DataAtualizacao)
-            .HasColumnName("PES_DATA_ATUALIZACAO")
-            .HasColumnOrder(7)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização da pessoa")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
+        builder.ConfigurarDatasDeAuditoria("PES");
 
         builder.HasIndex(p => p.Cpf)
             .HasDatabaseName("IX_PESSOAS_CPF")

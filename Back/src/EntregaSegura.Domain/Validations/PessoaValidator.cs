@@ -8,21 +8,23 @@ public class PessoaValidator : AbstractValidator<Pessoa>
 {
     public PessoaValidator()
     {
-        RuleFor(m => m.Nome)
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
+        RuleFor(p => p.Nome)
             .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
             .Length(2, 100).WithMessage("O campo {PropertyName} precisa ter entre {MinLength} e {MaxLength} caracteres");
 
-        RuleFor(m => m.Cpf)
+        RuleFor(p => p.Cpf)
             .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
             .Must(CPFValidation.ValidarCPF).WithMessage("O campo {PropertyName} fornecido é inválido");
 
-        RuleFor(c => c.Telefone)
-           .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
-           .Must(TelefoneValidation.ValidarTelefone).WithMessage("O campo {PropertyName} fornecido é inválido");
-
-        RuleFor(m => m.Email)
+        RuleFor(p => p.Telefone)
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
-            .EmailAddress().WithMessage("O campo {PropertyName} fornecido é inválido")
-            .When(c => !string.IsNullOrWhiteSpace(c.Email));
+            .Must(TelefoneValidation.ValidarTelefone).WithMessage("O campo {PropertyName} fornecido é inválido");
+
+        RuleFor(p => p.Email)
+            .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
+            .MaximumLength(100).WithMessage("O campo {PropertyName} deve ter no máximo {MaxLength} caracteres")
+            .EmailAddress().WithMessage("O campo {PropertyName} fornecido é inválido");
     }
 }

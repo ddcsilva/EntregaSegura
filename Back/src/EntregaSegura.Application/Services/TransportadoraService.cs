@@ -1,7 +1,8 @@
-using AutoMapper;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
+using EntregaSegura.Application.Mappings;
 using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Enums;
 using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Validations;
 
@@ -11,136 +12,113 @@ public class TransportadoraService : BaseService, ITransportadoraService
 {
     private readonly ITransportadoraRepository _transportadoraRepository;
     private readonly IEntregaRepository _entregaRepository;
-    private readonly IMapper _mapper;
 
     public TransportadoraService(ITransportadoraRepository transportadoraRepository,
                                  IEntregaRepository entregaRepository,
-                                 IMapper mapper,
                                  INotificadorErros notificador) : base(notificador)
     {
         _transportadoraRepository = transportadoraRepository;
         _entregaRepository = entregaRepository;
-        _mapper = mapper;
     }
 
-    public async Task<IEnumerable<TransportadoraDTO>> ObterTodasTransportadorasAsync()
+    public async Task<IEnumerable<TransportadoraDTO>> ObterTodasAsync()
     {
         var transportadoras = await _transportadoraRepository.BuscarTodosAsync();
-        return _mapper.Map<IEnumerable<TransportadoraDTO>>(transportadoras);
+        return transportadoras.Select(t => t.ParaDTO());
     }
 
-    public async Task<TransportadoraDTO> ObterTransportadoraPorIdAsync(int id, bool rastrearAlteracoes = false)
+    public async Task<TransportadoraDTO> ObterPorIdAsync(int id)
     {
-        var transportadora = await _transportadoraRepository.BuscarPorIdAsync(id, rastrearAlteracoes);
-        return _mapper.Map<TransportadoraDTO>(transportadora);
+        var transportadora = await BuscarAsync(id);
+        return transportadora?.ParaDTO();
     }
 
-    public async Task<bool> AdicionarAsync(TransportadoraDTO transportadoraDTO)
+    public async Task<TransportadoraDTO> AdicionarAsync(TransportadoraDTO dto)
     {
-        var transportadora = _mapper.Map<Transportadora>(transportadoraDTO);
+        var transportadora = new Transportadora(dto.Nome, dto.Cnpj, dto.Telefone, dto.Email);
 
-        if (!await ValidarTransportadora(transportadora)) return false;
+        if (!await ValidarAsync(transportadora)) return null;
 
         _transportadoraRepository.Adicionar(transportadora);
+        await _transportadoraRepository.SalvarAlteracoesAsync();
 
-        var adicionadoComSucesso = await _transportadoraRepository.SalvarAlteracoesAsync();
-
-        if (!adicionadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao adicionar a transportadora.");
-            return false;
-        }
-
-        transportadoraDTO.Id = transportadora.Id;
-
-        return true;
+        return transportadora.ParaDTO();
     }
 
-    public async Task<bool> AtualizarAsync(TransportadoraDTO transportadoraDTO)
+    public async Task<TransportadoraDTO> AtualizarAsync(int id, TransportadoraDTO dto)
     {
-        var transportadora = _mapper.Map<Transportadora>(transportadoraDTO);
+        var transportadora = await BuscarAsync(id, rastrearAlteracoes: true);
 
-        if (!await ValidarTransportadora(transportadora, ehAtualizacao: true)) return false;
+        if (transportadora is null) return null;
 
-        _transportadoraRepository.Atualizar(transportadora);
+        transportadora.Atualizar(dto.Nome, dto.Cnpj, dto.Telefone, dto.Email);
 
-        var atualizadoComSucesso = await _transportadoraRepository.SalvarAlteracoesAsync();
+        if (!await ValidarAsync(transportadora)) return null;
 
-        if (!atualizadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao atualizar a transportadora.");
-            return false;
-        }
+        await _transportadoraRepository.SalvarAlteracoesAsync();
 
-        return true;
+        return transportadora.ParaDTO();
     }
 
     public async Task<bool> RemoverAsync(int id)
     {
-        var transportadora = await _transportadoraRepository.BuscarPorIdAsync(id, rastrearAlteracoes: true);
+        var transportadora = await BuscarAsync(id, rastrearAlteracoes: true);
 
-        if (transportadora == null)
-        {
-            Notificar("Transportadora não encontrada.");
-            return false;
-        }
+        if (transportadora is null) return false;
 
-        if (await TemAssociacoes(id))
+        if (await _entregaRepository.ExisteAsync(e => e.TransportadoraId == id))
         {
-            Notificar("Esta transportadora não pode ser removida pois existem registros associados a ela.");
+            Notificar("Esta transportadora não pode ser removida pois existem registros associados a ela.", TipoErro.Conflito);
             return false;
         }
 
         _transportadoraRepository.Remover(transportadora);
-
-        var removidoComSucesso = await _transportadoraRepository.SalvarAlteracoesAsync();
-
-        if (!removidoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao remover a transportadora.");
-            return false;
-        }
+        await _transportadoraRepository.SalvarAlteracoesAsync();
 
         return true;
     }
 
-    public void Dispose()
+    private async Task<Transportadora> BuscarAsync(int id, bool rastrearAlteracoes = false)
     {
-        _transportadoraRepository?.Dispose();
+        var transportadora = await _transportadoraRepository.BuscarPorIdAsync(id, rastrearAlteracoes);
+
+        if (transportadora is null) Notificar("Transportadora não encontrada.", TipoErro.NaoEncontrado);
+
+        return transportadora;
     }
 
-    private async Task<bool> ValidarTransportadora(Transportadora transportadora, bool ehAtualizacao = false)
+    private async Task<bool> ValidarAsync(Transportadora transportadora)
     {
         if (!ExecutarValidacao(new TransportadoraValidator(), transportadora)) return false;
 
-        if (!string.IsNullOrWhiteSpace(transportadora.Cnpj)
-            && (await _transportadoraRepository.BuscarPorCondicaoAsync(c => c.Cnpj == transportadora.Cnpj && (ehAtualizacao ? c.Id != transportadora.Id : true))).Any())
+        if (await _transportadoraRepository.ExisteAsync(t => t.Nome == transportadora.Nome && t.Id != transportadora.Id))
         {
-            Notificar("Já existe uma transportadora com este CNPJ.");
+            Notificar("Já existe uma transportadora com este nome.", TipoErro.Conflito);
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(transportadora.Nome)
-            && (await _transportadoraRepository.BuscarPorCondicaoAsync(c => c.Nome == transportadora.Nome && (ehAtualizacao ? c.Id != transportadora.Id : true))).Any())
+        // CNPJ, telefone e e-mail são opcionais: só há conflito quando foram informados
+        if (transportadora.Cnpj is not null
+            && await _transportadoraRepository.ExisteAsync(t => t.Cnpj == transportadora.Cnpj && t.Id != transportadora.Id))
         {
-            Notificar("Já existe uma transportadora com este nome.");
+            Notificar("Já existe uma transportadora com este CNPJ.", TipoErro.Conflito);
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(transportadora.Email)
-            && (await _transportadoraRepository.BuscarPorCondicaoAsync(c => c.Email == transportadora.Email && (ehAtualizacao ? c.Id != transportadora.Id : true))).Any())
+        if (transportadora.Telefone is not null
+            && await _transportadoraRepository.ExisteAsync(t => t.Telefone == transportadora.Telefone && t.Id != transportadora.Id))
         {
-            Notificar("Já existe uma transportadora com este e-mail.");
+            Notificar("Já existe uma transportadora com este telefone.", TipoErro.Conflito);
+            return false;
+        }
+
+        if (transportadora.Email is not null
+            && await _transportadoraRepository.ExisteAsync(t => t.Email == transportadora.Email && t.Id != transportadora.Id))
+        {
+            Notificar("Já existe uma transportadora com este e-mail.", TipoErro.Conflito);
             return false;
         }
 
         return true;
-    }
-
-    private async Task<bool> TemAssociacoes(int transportadoraId)
-    {
-        var temEntregas = await _entregaRepository.BuscarPorCondicaoAsync(e => e.TransportadoraId == transportadoraId);
-
-        return temEntregas.Any();
     }
 }

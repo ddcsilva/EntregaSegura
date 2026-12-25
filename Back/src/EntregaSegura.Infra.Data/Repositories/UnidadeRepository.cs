@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using EntregaSegura.Domain.Entities;
 using EntregaSegura.Domain.Interfaces;
@@ -10,10 +9,22 @@ public class UnidadeRepository : RepositoryBase<Unidade>, IUnidadeRepository
 {
     public UnidadeRepository(EntregaSeguraContext context) : base(context) { }
 
-    public async Task<IEnumerable<Unidade>> ObterTodasUnidadesComCondominioAsync(bool rastrearAlteracoes = false)
+    public async Task<IReadOnlyList<Unidade>> ObterTodasComCondominioAsync(int? condominioId)
     {
-        return !rastrearAlteracoes
-            ? await _dbSet.Include(u => u.Condominio).AsNoTracking().ToListAsync()
-            : await _dbSet.Include(u => u.Condominio).ToListAsync();
+        return await Consultar(rastrearAlteracoes: false)
+            .Include(u => u.Condominio)
+            .Where(u => condominioId == null || u.CondominioId == condominioId)
+            .OrderBy(u => u.Condominio.Nome)
+            .ThenBy(u => u.Bloco)
+            .ThenBy(u => u.Andar)
+            .ThenBy(u => u.Numero)
+            .ToListAsync();
+    }
+
+    public Task<Unidade> ObterComCondominioAsync(int id, bool rastrearAlteracoes = false)
+    {
+        return Consultar(rastrearAlteracoes)
+            .Include(u => u.Condominio)
+            .FirstOrDefaultAsync(u => u.Id == id);
     }
 }

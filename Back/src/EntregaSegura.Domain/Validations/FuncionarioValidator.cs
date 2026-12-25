@@ -1,20 +1,27 @@
 using FluentValidation;
 using EntregaSegura.Domain.Entities;
-using EntregaSegura.Domain.Validations.Helpers;
 
 namespace EntregaSegura.Domain.Validations;
 
 public class FuncionarioValidator : AbstractValidator<Funcionario>
 {
-    public FuncionarioValidator()
+    public FuncionarioValidator(DateOnly hoje)
     {
-        RuleFor(c => c.DataAdmissao.Date)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
-            .LessThanOrEqualTo(DateTime.Today).WithMessage("O campo {PropertyName} precisa ser menor ou igual à data atual");
+        RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(c => c.DataDemissao)
-            .GreaterThanOrEqualTo(c => c.DataAdmissao).WithMessage("O campo {PropertyName} precisa ser maior ou igual à data de admissão")
-            .LessThanOrEqualTo(DateTime.Today).WithMessage("O campo {PropertyName} precisa ser menor ou igual à data atual")
-            .When(c => c.DataDemissao.HasValue);
+        RuleFor(f => f.Cargo)
+            .IsInEnum().WithMessage("O campo {PropertyName} precisa ser fornecido");
+
+        RuleFor(f => f.CondominioId)
+            .GreaterThan(0).WithMessage("O campo {PropertyName} precisa ser fornecido");
+
+        RuleFor(f => f.DataAdmissao)
+            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
+            .LessThanOrEqualTo(hoje).WithMessage("O campo {PropertyName} precisa ser menor ou igual à data atual");
+
+        RuleFor(f => f.DataDemissao)
+            .GreaterThanOrEqualTo(f => f.DataAdmissao).WithMessage("O campo {PropertyName} precisa ser maior ou igual à data de admissão")
+            .LessThanOrEqualTo(hoje).WithMessage("O campo {PropertyName} precisa ser menor ou igual à data atual")
+            .When(f => f.DataDemissao.HasValue);
     }
 }

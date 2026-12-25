@@ -1,76 +1,25 @@
+using System.Text.RegularExpressions;
+using EntregaSegura.Domain.Common;
+
 namespace EntregaSegura.Domain.Validations.Helpers;
 
-public static class CNPJValidation
+public static partial class CNPJValidation
 {
+    private static readonly int[] PesosPrimeiroDigito = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    private static readonly int[] PesosSegundoDigito = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+    /// <summary>Aceita o CNPJ numérico e o alfanumérico, emitido pela Receita Federal desde julho de 2026.</summary>
     public static bool ValidarCNPJ(string cnpj)
     {
-        if (VerificarSeEstaVazioOuNulo(cnpj))
+        cnpj = cnpj.RemoverMascara()?.ToUpperInvariant();
+
+        if (cnpj is null || !Formato().IsMatch(cnpj) || DigitoVerificador.TemTodosOsCaracteresIguais(cnpj))
             return false;
 
-        cnpj = LimparCNPJ(cnpj);
-
-        if (!VerificarTamanho(cnpj) || VerificarSequenciaInvalida(cnpj))
-            return false;
-
-        string primeiraParte = cnpj.Substring(0, 12);
-        string digitoCalculado = CalcularDigito(primeiraParte);
-
-        return cnpj.EndsWith(digitoCalculado);
+        return cnpj[12] == DigitoVerificador.Calcular(cnpj.AsSpan(0, 12), PesosPrimeiroDigito)
+            && cnpj[13] == DigitoVerificador.Calcular(cnpj.AsSpan(0, 13), PesosSegundoDigito);
     }
 
-    private static bool VerificarSeEstaVazioOuNulo(string cnpj)
-    {
-        return string.IsNullOrWhiteSpace(cnpj);
-    }
-
-    public static string LimparCNPJ(string cnpj)
-    {
-        return new string(cnpj.Where(char.IsDigit).ToArray());
-    }
-
-
-    private static bool VerificarTamanho(string cnpj)
-    {
-        return cnpj.Length == 14;
-    }
-
-    private static bool VerificarSequenciaInvalida(string cnpj)
-    {
-        return cnpj == "00000000000000" ||
-            cnpj == "11111111111111" ||
-            cnpj == "22222222222222" ||
-            cnpj == "33333333333333" ||
-            cnpj == "44444444444444" ||
-            cnpj == "55555555555555" ||
-            cnpj == "66666666666666" ||
-            cnpj == "77777777777777" ||
-            cnpj == "88888888888888" ||
-            cnpj == "99999999999999";
-    }
-
-    private static string CalcularDigito(string cnpj)
-    {
-        int[] multiplicador1 = new int[12] { 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
-        int[] multiplicador2 = new int[13] { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
-        int soma;
-        string digito;
-        string tempCnpj;
-
-        soma = 0;
-        tempCnpj = cnpj;
-
-        for (int i = 0; i < 12; i++)
-            soma += int.Parse(tempCnpj[i].ToString()) * multiplicador1[i];
-
-        digito = (soma % 11 < 2) ? "0" : (11 - soma % 11).ToString();
-        tempCnpj = tempCnpj + digito;
-        soma = 0;
-
-        for (int i = 0; i < 13; i++)
-            soma += int.Parse(tempCnpj[i].ToString()) * multiplicador2[i];
-
-        digito = digito + ((soma % 11 < 2) ? "0" : (11 - soma % 11).ToString());
-
-        return digito;
-    }
+    [GeneratedRegex(@"\A[0-9A-Z]{12}[0-9]{2}\z")]
+    private static partial Regex Formato();
 }

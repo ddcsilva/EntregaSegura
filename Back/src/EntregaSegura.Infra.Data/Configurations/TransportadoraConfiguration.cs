@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -45,30 +44,7 @@ public class TransportadoraConfiguration : IEntityTypeConfiguration<Transportado
             .HasColumnType("varchar(100)")
             .HasComment("E-mail da transportadora");
 
-        builder.Property(e => e.DataCriacao)
-            .HasColumnName("TRA_DATA_CRIACAO")
-            .HasColumnOrder(6)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação da transportadora")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(e => e.DataAtualizacao)
-            .HasColumnName("TRA_DATA_ATUALIZACAO")
-            .HasColumnOrder(7)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização da transportadora")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
-
-        // Uma transportadora possui várias entregas e uma entrega possui uma transportadora
-        builder.HasMany(t => t.Entregas)
-            .WithOne(e => e.Transportadora)
-            .HasForeignKey(e => e.TransportadoraId)
-            .HasConstraintName("FK_ENTREGA_TRANSPORTADORA")
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.ConfigurarDatasDeAuditoria("TRA");
 
         builder.HasIndex(e => e.Cnpj)
             .HasDatabaseName("IX_TRANSPORTADORAS_CNPJ")

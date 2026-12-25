@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -24,13 +23,11 @@ public class FuncionarioConfiguration : IEntityTypeConfiguration<Funcionario>
             .HasColumnName("FUN_DATA_ADMISSAO")
             .HasColumnOrder(2)
             .IsRequired()
-            .HasColumnType("datetime")
             .HasComment("Data de admissão do funcionário");
 
         builder.Property(f => f.DataDemissao)
             .HasColumnName("FUN_DATA_DEMISSAO")
             .HasColumnOrder(3)
-            .HasColumnType("datetime")
             .HasComment("Data de demissão do funcionário");
 
         builder.Property(f => f.Cargo)
@@ -45,23 +42,7 @@ public class FuncionarioConfiguration : IEntityTypeConfiguration<Funcionario>
             .IsRequired()
             .HasComment("Chave estrangeira da pessoa");
 
-        builder.Property(f => f.DataCriacao)
-            .HasColumnName("FUN_DATA_CRIACAO")
-            .HasColumnOrder(6)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação do funcionário")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(f => f.DataAtualizacao)
-            .HasColumnName("FUN_DATA_ATUALIZACAO")
-            .HasColumnOrder(7)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização do funcionário")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
+        builder.ConfigurarDatasDeAuditoria("FUN");
 
         builder.Property(f => f.CondominioId)
             .HasColumnName("FUN_CONDOMINIO_ID")
@@ -73,12 +54,6 @@ public class FuncionarioConfiguration : IEntityTypeConfiguration<Funcionario>
             .WithMany(c => c.Funcionarios)
             .HasForeignKey(f => f.CondominioId)
             .HasConstraintName("FK_FUNCIONARIO_CONDOMINIO")
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(f => f.Entregas)
-            .WithOne(u => u.Funcionario)
-            .HasForeignKey(u => u.FuncionarioId)
-            .HasConstraintName("FK_FUNCIONARIO_ENTREGA")
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(f => f.Pessoa)

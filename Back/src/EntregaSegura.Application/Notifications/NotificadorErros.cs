@@ -1,29 +1,15 @@
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Models;
 
 namespace EntregaSegura.Application.Notifications;
 
 public class NotificadorErros : INotificadorErros
 {
-    private readonly List<NotificacaoErros> _notificacoes;
+    private readonly List<NotificacaoErros> _notificacoes = [];
 
-    public NotificadorErros()
-    {
-        _notificacoes = new List<NotificacaoErros>();
-    }
+    public void Handle(NotificacaoErros notificacao) => _notificacoes.Add(notificacao);
 
-    public void Handle(NotificacaoErros notificacao)
-    {
-        _notificacoes.Add(notificacao);
-    }
+    public IReadOnlyList<NotificacaoErros> ObterNotificacoes() => _notificacoes;
 
-    public List<NotificacaoErros> ObterNotificacoes()
-    {
-        return _notificacoes;
-    }
-    
-    public bool TemNotificacoes()
-    {
-        return _notificacoes.Any();
-    }
+    public bool TemNotificacoes() => _notificacoes.Count > 0;
 }

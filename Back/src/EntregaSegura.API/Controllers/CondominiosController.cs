@@ -1,11 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
+using EntregaSegura.API.Autenticacao;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
 [Route("api/condominios")]
+[Authorize(Roles = PerfisDeAcesso.Gestao)]
 public class CondominiosController : MainController
 {
     private readonly ICondominioService _condominioService;
@@ -16,67 +19,38 @@ public class CondominiosController : MainController
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<CondominioDTO>>> ObterTodosCondominios()
+    public async Task<ActionResult<IEnumerable<CondominioDTO>>> ObterTodos()
     {
-        var condominios = await _condominioService.ObterTodosCondominiosAsync();
-        return Ok(condominios);
+        return Resposta(await _condominioService.ObterTodosAsync());
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<CondominioDTO>> ObterCondominioPorId(int id)
+    public async Task<ActionResult<CondominioDTO>> ObterPorId(int id)
     {
-        var condominio = await _condominioService.ObterCondominioPorIdAsync(id);
-
-        if (condominio == null) return NotFound();
-
-        return Ok(condominio);
+        return Resposta(await _condominioService.ObterPorIdAsync(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Adicionar([FromBody] CondominioDTO condominioDTO)
+    [Authorize(Roles = PerfisDeAcesso.Administrador)]
+    public async Task<ActionResult<CondominioDTO>> Adicionar(CondominioDTO condominioDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _condominioService.AdicionarAsync(condominioDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return CreatedAtAction(nameof(ObterCondominioPorId), new { condominioDTO.Id }, condominioDTO);
+        var criado = await _condominioService.AdicionarAsync(condominioDTO);
+        return RespostaDeCriacao(nameof(ObterPorId), criado, registro => registro.Id);
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<CondominioDTO>> Atualizar(int id, CondominioDTO condominioDTO)
     {
-        var condominio = await _condominioService.ObterCondominioPorIdAsync(id);
+        if (!IdsConferem(id, condominioDTO.Id)) return Resposta();
 
-        if (condominio == null) return NotFound();
-
-        if (id != condominioDTO.Id)
-        {
-            NotificarErro("Erro ao atualizar condomínio: Id da requisição difere do Id do objeto");
-            return CustomResponse();
-        }
-
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _condominioService.AtualizarAsync(condominioDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(condominioDTO);
+        return Resposta(await _condominioService.AtualizarAsync(id, condominioDTO));
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Administrador)]
     public async Task<ActionResult> Remover(int id)
     {
-        var condominioDTO = await _condominioService.ObterCondominioPorIdAsync(id);
-
-        if (condominioDTO == null) return NotFound();
-
         await _condominioService.RemoverAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return NoContent();
+        return Resposta();
     }
 }

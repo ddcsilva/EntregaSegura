@@ -1,6 +1,6 @@
 using FluentValidation;
-using FluentValidation.Results;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Enums;
+using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Models;
 
 namespace EntregaSegura.Application.Services;
@@ -14,27 +14,18 @@ public abstract class BaseService
         _notificadorErros = notificadorErros;
     }
 
-    protected void Notificar(ValidationResult validationResult)
+    protected void Notificar(string mensagem, TipoErro tipo = TipoErro.Validacao)
     {
-        foreach (var error in validationResult.Errors)
-        {
-            Notificar(error.ErrorMessage);
-        }
+        _notificadorErros.Handle(new NotificacaoErros(mensagem, tipo));
     }
 
-    protected void Notificar(string mensagem)
+    protected bool ExecutarValidacao<T>(IValidator<T> validador, T instancia)
     {
-        _notificadorErros.Handle(new NotificacaoErros(mensagem));
-    }
+        var resultado = validador.Validate(instancia);
 
-    protected bool ExecutarValidacao<TV, TE>(TV validacao, TE entidade) where TV : AbstractValidator<TE> where TE : EntityBase
-    {
-        var validator = validacao.Validate(entidade);
+        foreach (var erro in resultado.Errors)
+            Notificar(erro.ErrorMessage);
 
-        if (validator.IsValid) return true;
-
-        Notificar(validator);
-
-        return false;
+        return resultado.IsValid;
     }
 }

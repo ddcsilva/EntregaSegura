@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -32,7 +31,7 @@ public class CondominioConfiguration : IEntityTypeConfiguration<Condominio>
             .HasColumnOrder(3)
             .IsRequired()
             .HasColumnType("varchar(14)")
-            .HasComment("CNPJ do condomínio"); ;
+            .HasComment("CNPJ do condomínio");
 
         builder.Property(c => c.Telefone)
             .HasColumnName("CND_TELEFONE")
@@ -95,7 +94,7 @@ public class CondominioConfiguration : IEntityTypeConfiguration<Condominio>
             .HasColumnOrder(12)
             .IsRequired()
             .HasColumnType("int")
-            .HasComment("Quantidade de unidades do condomínio");
+            .HasComment("Quantidade de unidades por andar");
 
         builder.Property(c => c.QuantidadeBlocos)
             .HasColumnName("CND_QTD_BLOCOS")
@@ -109,39 +108,9 @@ public class CondominioConfiguration : IEntityTypeConfiguration<Condominio>
             .HasColumnOrder(14)
             .IsRequired()
             .HasColumnType("int")
-            .HasComment("Quantidade de andares do condomínio");
+            .HasComment("Quantidade de andares por bloco");
 
-        builder.Property(c => c.DataCriacao)
-            .HasColumnName("CND_DATA_CRIACAO")
-            .HasColumnOrder(15)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação do condomínio")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(c => c.DataAtualizacao)
-            .HasColumnName("CND_DATA_ATUALIZACAO")
-            .HasColumnOrder(16)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização do condomínio")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
-
-        // Um condomínio possui várias unidades e uma unidade pertence a um condomínio
-        builder.HasMany(c => c.Unidades)
-            .WithOne(u => u.Condominio)
-            .HasForeignKey(u => u.CondominioId)
-            .HasConstraintName("FK_CONDOMINIO_UNIDADE")
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // Um condomínio possui vários funcionários e um funcionário pertence a um condomínio
-        builder.HasMany(c => c.Funcionarios)
-            .WithOne(f => f.Condominio)
-            .HasForeignKey(f => f.CondominioId)
-            .HasConstraintName("FK_CONDOMINIO_FUNCIONARIO")
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.ConfigurarDatasDeAuditoria("CND");
 
         builder.HasIndex(c => c.Cnpj)
             .HasDatabaseName("IX_CONDOMINIOS_CNPJ")

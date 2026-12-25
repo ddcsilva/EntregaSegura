@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -23,6 +22,7 @@ public class UnidadeConfiguration : IEntityTypeConfiguration<Unidade>
         builder.Property(u => u.CondominioId)
             .HasColumnName("CON_ID")
             .HasColumnOrder(2)
+            .IsRequired()
             .HasComment("Chave estrangeira do condomínio");
 
         builder.Property(u => u.Numero)
@@ -35,30 +35,18 @@ public class UnidadeConfiguration : IEntityTypeConfiguration<Unidade>
         builder.Property(u => u.Andar)
             .HasColumnName("UND_ANDAR")
             .HasColumnOrder(4)
+            .IsRequired()
             .HasColumnType("int")
             .HasComment("Andar da unidade");
 
         builder.Property(u => u.Bloco)
             .HasColumnName("UND_BLOCO")
             .HasColumnOrder(5)
+            .IsRequired()
             .HasColumnType("int")
             .HasComment("Bloco da unidade");
 
-        builder.Property(u => u.DataCriacao)
-            .HasColumnName("UND_DATA_CRIACAO")
-            .HasColumnOrder(6)
-            .IsRequired()
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação da unidade")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(u => u.DataAtualizacao)
-            .HasColumnName("UND_DATA_ATUALIZACAO")
-            .HasColumnOrder(7)
-            .IsRequired()
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização da unidade")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
+        builder.ConfigurarDatasDeAuditoria("UND");
 
         builder.HasOne(u => u.Condominio)
             .WithMany(c => c.Unidades)
@@ -66,13 +54,8 @@ public class UnidadeConfiguration : IEntityTypeConfiguration<Unidade>
             .HasConstraintName("FK_UNIDADES_CONDOMINIOS")
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany(u => u.Moradores)
-            .WithOne(m => m.Unidade)
-            .HasForeignKey(m => m.UnidadeId)
-            .HasConstraintName("FK_MORADORES_UNIDADES")
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(u => new { u.CondominioId, u.Numero, u.Bloco })
-            .HasDatabaseName("IX_UNIDADES_CONDOMINIO_NUMERO_BLOCO");
+        builder.HasIndex(u => new { u.CondominioId, u.Bloco, u.Andar, u.Numero })
+            .HasDatabaseName("IX_UNIDADES_CONDOMINIO_BLOCO_ANDAR_NUMERO")
+            .IsUnique();
     }
 }

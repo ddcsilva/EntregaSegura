@@ -1,10 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
-using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.API.Autenticacao;
 using EntregaSegura.Application.DTOs;
+using EntregaSegura.Application.Interfaces;
+using EntregaSegura.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
+/// <summary>As consultas trazem só o que o usuário logado pode ver: a unidade do morador ou o condomínio da equipe.</summary>
 [Route("api/entregas")]
 public class EntregasController : MainController
 {
@@ -15,98 +18,56 @@ public class EntregasController : MainController
         _entregaService = entregaService;
     }
 
-    [HttpGet("{emailUsuario}/{perfilUsuario}")]
-    public async Task<ActionResult<IEnumerable<EntregaDTO>>> ObterTodasEntregas(string emailUsuario = null, string perfilUsuario = null)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<EntregaDTO>>> ObterTodas()
     {
-        var entregas = await _entregaService.ObterTodasEntregasComMoradoresEUnidadesEFuncionariosETransportadorasAsync(emailUsuario, perfilUsuario);
-        return Ok(entregas);
+        return Resposta(await _entregaService.ObterTodasAsync());
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<EntregaDTO>> ObterEntregaPorId(int id)
+    public async Task<ActionResult<EntregaDTO>> ObterPorId(int id)
     {
-        var entrega = await _entregaService.ObterEntregaPorIdAsync(id);
-
-        if (entrega == null) return NotFound();
-
-        return Ok(entrega);
+        return Resposta(await _entregaService.ObterPorIdAsync(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Adicionar([FromBody] EntregaDTO entregaDTO)
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
+    public async Task<ActionResult<EntregaDTO>> Adicionar(EntregaDTO entregaDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _entregaService.AdicionarAsync(entregaDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return CreatedAtAction(nameof(ObterEntregaPorId), new { entregaDTO.Id }, entregaDTO);
+        var criado = await _entregaService.AdicionarAsync(entregaDTO);
+        return RespostaDeCriacao(nameof(ObterPorId), criado, registro => registro.Id);
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
     public async Task<ActionResult<EntregaDTO>> Atualizar(int id, EntregaDTO entregaDTO)
     {
-        var entrega = await _entregaService.ObterEntregaPorIdAsync(id);
+        if (!IdsConferem(id, entregaDTO.Id)) return Resposta();
 
-        if (entrega == null) return NotFound();
-
-        if (id != entregaDTO.Id)
-        {
-            NotificarErro("Erro ao atualizar a entrega: Id da requisição difere do Id do objeto");
-            return CustomResponse();
-        }
-
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _entregaService.AtualizarAsync(entregaDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(entregaDTO);
+        return Resposta(await _entregaService.AtualizarAsync(id, entregaDTO));
     }
 
-    [HttpPut]
-    [Route("confirmar-retirada/{id:int}")]
+    [HttpPut("confirmar-retirada/{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
     public async Task<ActionResult> ConfirmarRetirada(int id)
     {
-        var entregaDTO = await _entregaService.ObterEntregaPorIdAsync(id);
-
-        if (entregaDTO == null) return NotFound();
-
         await _entregaService.ConfirmarRetiradaAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok();
+        return Resposta();
     }
 
-    [HttpPut]
-    [Route("notificar-entrega/{id:int}")]
-    public async Task<ActionResult> NotificarEntrega(int id)
+    [HttpPut("notificar-entrega/{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
+    public async Task<ActionResult> Notificar(int id)
     {
-        var entregaDTO = await _entregaService.ObterEntregaPorIdAsync(id);
-
-        if (entregaDTO == null) return NotFound();
-
-        await _entregaService.NotificarEntregaAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok();
+        await _entregaService.NotificarAsync(id);
+        return Resposta();
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
     public async Task<ActionResult> Remover(int id)
     {
-        var entregaDTO = await _entregaService.ObterEntregaPorIdAsync(id);
-
-        if (entregaDTO == null) return NotFound();
-
         await _entregaService.RemoverAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return NoContent();
+        return Resposta();
     }
 }

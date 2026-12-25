@@ -1,18 +1,17 @@
 using EntregaSegura.Application.DTOs;
-using EntregaSegura.Domain.Entities.Enums;
 
 namespace EntregaSegura.Application.Interfaces;
 
-public interface IFuncionarioService : IDisposable
+public interface IFuncionarioService
 {
-    Task<IEnumerable<FuncionarioDTO>> ObterTodosFuncionariosAsync();
-    Task<FuncionarioDTO> ObterFuncionarioPorIdAsync(int id, bool rastrearAlteracoes = false);
+    Task<IEnumerable<FuncionarioDTO>> ObterTodosAsync();
+    Task<FuncionarioDTO> ObterPorIdAsync(int id);
 
-    Task<bool> AdicionarAsync(FuncionarioDTO funcionario);
-    Task<bool> AtualizarAsync(FuncionarioDTO funcionario);
+    /// <returns>O registro salvo, ou nulo se houver erros no notificador.</returns>
+    Task<FuncionarioDTO> AdicionarAsync(FuncionarioDTO funcionarioDTO);
+    Task<FuncionarioDTO> AtualizarAsync(int id, FuncionarioDTO funcionarioDTO);
     Task<bool> RemoverAsync(int id);
 
-    Task<IEnumerable<FuncionarioDTO>> ObterTodosFuncionariosECondominiosAsync();
-    Task<FuncionarioDTO> ObterFuncionarioPorIdECondominioAsync(int id);
-    Task<FuncionarioDTO> ObterFuncionarioIdPorPessoaIdAsync(int pessoaId);
+    /// <summary>Gera uma nova senha provisória e a envia por e-mail.</summary>
+    Task<bool> ReenviarAcessoAsync(int id);
 }

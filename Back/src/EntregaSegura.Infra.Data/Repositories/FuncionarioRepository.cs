@@ -9,54 +9,22 @@ public class FuncionarioRepository : RepositoryBase<Funcionario>, IFuncionarioRe
 {
     public FuncionarioRepository(EntregaSeguraContext context) : base(context) { }
 
-    public async Task<IEnumerable<Funcionario>> ObterTodosFuncionariosECondominiosAsync(bool rastrearAlteracoes = false)
+    public async Task<IReadOnlyList<Funcionario>> ObterTodosComDetalhesAsync()
     {
-        IQueryable<Funcionario> query = _context.Funcionarios
+        return await IncluirDetalhes(Consultar(rastrearAlteracoes: false))
+            .OrderBy(f => f.Pessoa.Nome)
+            .ToListAsync();
+    }
+
+    public Task<Funcionario> ObterComDetalhesAsync(int id, bool rastrearAlteracoes = false)
+    {
+        return IncluirDetalhes(Consultar(rastrearAlteracoes)).FirstOrDefaultAsync(f => f.Id == id);
+    }
+
+    private static IQueryable<Funcionario> IncluirDetalhes(IQueryable<Funcionario> consulta)
+    {
+        return consulta
             .Include(f => f.Pessoa)
             .Include(f => f.Condominio);
-
-        if (!rastrearAlteracoes)
-            query = query.AsNoTracking();
-
-        return await query.ToListAsync();
-    }
-
-    public async Task<Funcionario> ObterFuncionarioPorIdECondominioAsync(int id, bool rastrearAlteracoes = false)
-    {
-        IQueryable<Funcionario> query = _context.Funcionarios
-            .Include(f => f.Pessoa)
-            .Include(f => f.Condominio)
-            .Where(f => f.Id == id);
-
-        if (!rastrearAlteracoes)
-            query = query.AsNoTracking();
-
-        return await query.FirstOrDefaultAsync();
-    }
-
-    public async Task<Funcionario> ObterFuncionarioPorEmailAsync(string email, bool rastrearAlteracoes = false)
-    {
-        IQueryable<Funcionario> query = _context.Funcionarios
-            .Include(f => f.Pessoa)
-            .Include(f => f.Condominio)
-            .Where(f => f.Pessoa.Email == email);
-
-        if (!rastrearAlteracoes)
-            query = query.AsNoTracking();
-
-        return await query.FirstOrDefaultAsync();
-    }
-
-    public async Task<Funcionario> ObterFuncionarioIdPorPessoaIdAsync(int pessoaId, bool rastrearAlteracoes = false)
-    {
-        IQueryable<Funcionario> query = _context.Funcionarios
-            .Include(f => f.Pessoa)
-            .Include(f => f.Condominio)
-            .Where(f => f.PessoaId == pessoaId);
-
-        if (!rastrearAlteracoes)
-            query = query.AsNoTracking();
-
-        return await query.FirstOrDefaultAsync();
     }
 }

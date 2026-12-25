@@ -5,14 +5,13 @@ namespace EntregaSegura.Domain.Validations;
 
 public class EntregaValidator : AbstractValidator<Entrega>
 {
-    public EntregaValidator()
+    public EntregaValidator(DateOnly hoje)
     {
-        RuleFor(e => e.DataRecebimento)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido");
+        RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(e => e.DataRetirada)
-            .GreaterThanOrEqualTo(c => c.DataRecebimento).WithMessage("O campo {PropertyName} precisa ser maior ou igual à data de recebimento")
-            .When(c => c.DataRetirada.HasValue);
+        RuleFor(e => e.DataRecebimento)
+            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
+            .LessThanOrEqualTo(hoje).WithMessage("O campo {PropertyName} não pode ser maior que a data atual");
 
         RuleFor(e => e.Descricao)
             .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
@@ -22,12 +21,12 @@ public class EntregaValidator : AbstractValidator<Entrega>
             .IsInEnum().WithMessage("O campo {PropertyName} precisa ser fornecido");
 
         RuleFor(e => e.TransportadoraId)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido");
+            .GreaterThan(0).WithMessage("O campo {PropertyName} precisa ser fornecido");
 
         RuleFor(e => e.MoradorId)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido");
+            .GreaterThan(0).WithMessage("O campo {PropertyName} precisa ser fornecido");
 
         RuleFor(e => e.FuncionarioId)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido");
+            .GreaterThan(0).WithMessage("O campo {PropertyName} precisa ser fornecido");
     }
 }

@@ -1,12 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\EntregaSegura.Application\EntregaSegura.Application.csproj" />
-    <ProjectReference Include="..\EntregaSegura.Domain\EntregaSegura.Domain.csproj" />
     <ProjectReference Include="..\EntregaSegura.Infra.Data\EntregaSegura.Infra.Data.csproj" />
   </ItemGroup>
 

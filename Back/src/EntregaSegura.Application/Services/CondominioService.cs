@@ -1,7 +1,8 @@
-using AutoMapper;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
+using EntregaSegura.Application.Mappings;
 using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Enums;
 using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Validations;
 
@@ -9,142 +10,137 @@ namespace EntregaSegura.Application.Services;
 
 public class CondominioService : BaseService, ICondominioService
 {
+    private const string NaoEncontrado = "Condomínio não encontrado.";
+
     private readonly ICondominioRepository _condominioRepository;
     private readonly IUnidadeRepository _unidadeRepository;
     private readonly IFuncionarioRepository _funcionarioRepository;
-    private readonly IMapper _mapper;
+    private readonly IUsuarioAtual _usuarioAtual;
 
     public CondominioService(ICondominioRepository condominioRepository,
                              IUnidadeRepository unidadeRepository,
                              IFuncionarioRepository funcionarioRepository,
-                             IMapper mapper,
+                             IUsuarioAtual usuarioAtual,
                              INotificadorErros notificador) : base(notificador)
     {
         _condominioRepository = condominioRepository;
         _unidadeRepository = unidadeRepository;
         _funcionarioRepository = funcionarioRepository;
-        _mapper = mapper;
+        _usuarioAtual = usuarioAtual;
     }
 
-    public async Task<IEnumerable<CondominioDTO>> ObterTodosCondominiosAsync()
+    public async Task<IEnumerable<CondominioDTO>> ObterTodosAsync()
     {
-        var condominios = await _condominioRepository.BuscarTodosAsync();
-        return _mapper.Map<IEnumerable<CondominioDTO>>(condominios);
+        var condominioId = _usuarioAtual.ObterFiltroDeCondominio();
+        var condominios = await _condominioRepository.BuscarPorCondicaoAsync(c => condominioId == null || c.Id == condominioId);
+
+        return condominios.Select(c => c.ParaDTO());
     }
 
-    public async Task<CondominioDTO> ObterCondominioPorIdAsync(int id, bool rastrearAlteracoes = false)
+    public async Task<CondominioDTO> ObterPorIdAsync(int id)
     {
-        var condominio = await _condominioRepository.BuscarPorIdAsync(id, rastrearAlteracoes);
-        return _mapper.Map<CondominioDTO>(condominio);
+        var condominio = await BuscarPermitidoAsync(id);
+        return condominio?.ParaDTO();
     }
 
-    public async Task<bool> AdicionarAsync(CondominioDTO condominioDTO)
+    public async Task<CondominioDTO> AdicionarAsync(CondominioDTO dto)
     {
-        var condominio = _mapper.Map<Condominio>(condominioDTO);
+        var condominio = new Condominio(dto.Nome, dto.Cnpj, dto.Telefone, dto.Email,
+            dto.QuantidadeBlocos, dto.QuantidadeUnidades, dto.QuantidadeAndares,
+            dto.Logradouro, dto.Numero, dto.Cep, dto.Bairro, dto.Cidade, dto.Estado);
 
-        if (!await ValidarCondominio(condominio)) return false;
+        if (!await ValidarAsync(condominio)) return null;
 
         _condominioRepository.Adicionar(condominio);
+        await _condominioRepository.SalvarAlteracoesAsync();
 
-        var adicionadoComSucesso = await _condominioRepository.SalvarAlteracoesAsync();
-
-        if (!adicionadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao adicionar o condomínio.");
-            return false;
-        }
-
-        condominioDTO.Id = condominio.Id;
-
-        return true;
+        return condominio.ParaDTO();
     }
 
-    public async Task<bool> AtualizarAsync(CondominioDTO condominioDTO)
+    public async Task<CondominioDTO> AtualizarAsync(int id, CondominioDTO dto)
     {
-        var condominio = _mapper.Map<Condominio>(condominioDTO);
+        var condominio = await BuscarPermitidoAsync(id, rastrearAlteracoes: true);
 
-        if (!await ValidarCondominio(condominio, ehAtualizacao: true)) return false;
+        if (condominio is null) return null;
 
-        _condominioRepository.Atualizar(condominio);
+        condominio.Atualizar(dto.Nome, dto.Cnpj, dto.Telefone, dto.Email,
+            dto.QuantidadeBlocos, dto.QuantidadeUnidades, dto.QuantidadeAndares,
+            dto.Logradouro, dto.Numero, dto.Cep, dto.Bairro, dto.Cidade, dto.Estado);
 
-        var atualizadoComSucesso = await _condominioRepository.SalvarAlteracoesAsync();
+        if (!await ValidarAsync(condominio)) return null;
 
-        if (!atualizadoComSucesso)
+        if (await TemUnidadesForaDosLimitesAsync(condominio))
         {
-            Notificar("Ocorreu um erro ao atualizar o condomínio.");
-            return false;
+            Notificar("Existem unidades cadastradas além das novas quantidades de blocos, andares ou unidades por andar.", TipoErro.Conflito);
+            return null;
         }
 
-        return true;
+        await _condominioRepository.SalvarAlteracoesAsync();
+
+        return condominio.ParaDTO();
     }
 
     public async Task<bool> RemoverAsync(int id)
     {
-        var condominio = await _condominioRepository.BuscarPorIdAsync(id);
+        var condominio = await BuscarPermitidoAsync(id, rastrearAlteracoes: true);
 
-        if (condominio == null)
-        {
-            Notificar("Não foi possível encontrar o condomínio informado.");
-            return false;
-        }
+        if (condominio is null) return false;
 
-        if (await TemAssociacoes(id))
+        if (await _unidadeRepository.ExisteAsync(u => u.CondominioId == id)
+            || await _funcionarioRepository.ExisteAsync(f => f.CondominioId == id))
         {
-            Notificar("Este condomínio não pode ser removido pois existem registros associados a ele.");
+            Notificar("Este condomínio não pode ser removido pois existem registros associados a ele.", TipoErro.Conflito);
             return false;
         }
 
         _condominioRepository.Remover(condominio);
-
-        var removidoComSucesso = await _condominioRepository.SalvarAlteracoesAsync();
-
-        if (!removidoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao remover o condomínio.");
-            return false;
-        }
+        await _condominioRepository.SalvarAlteracoesAsync();
 
         return true;
     }
 
-    public void Dispose()
+    private async Task<Condominio> BuscarPermitidoAsync(int id, bool rastrearAlteracoes = false)
     {
-        _condominioRepository?.Dispose();
+        var condominio = _usuarioAtual.PodeAcessarCondominio(id)
+            ? await _condominioRepository.BuscarPorIdAsync(id, rastrearAlteracoes)
+            : null;
+
+        if (condominio is null) Notificar(NaoEncontrado, TipoErro.NaoEncontrado);
+
+        return condominio;
     }
 
-    private async Task<bool> ValidarCondominio(Condominio condominio, bool ehAtualizacao = false)
+    private async Task<bool> ValidarAsync(Condominio condominio)
     {
         if (!ExecutarValidacao(new CondominioValidator(), condominio)) return false;
 
-        if (!string.IsNullOrWhiteSpace(condominio.Cnpj)
-            && (await _condominioRepository.BuscarPorCondicaoAsync(c => c.Cnpj == condominio.Cnpj && (ehAtualizacao ? c.Id != condominio.Id : true))).Any())
+        if (await _condominioRepository.ExisteAsync(c => c.Cnpj == condominio.Cnpj && c.Id != condominio.Id))
         {
-            Notificar("Já existe um condomínio com este CNPJ.");
+            Notificar("Já existe um condomínio com este CNPJ.", TipoErro.Conflito);
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(condominio.Nome)
-            && (await _condominioRepository.BuscarPorCondicaoAsync(c => c.Nome == condominio.Nome && (ehAtualizacao ? c.Id != condominio.Id : true))).Any())
+        if (await _condominioRepository.ExisteAsync(c => c.Nome == condominio.Nome && c.Id != condominio.Id))
         {
-            Notificar("Já existe um condomínio com este Nome.");
+            Notificar("Já existe um condomínio com este nome.", TipoErro.Conflito);
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(condominio.Email)
-            && (await _condominioRepository.BuscarPorCondicaoAsync(c => c.Email == condominio.Email && (ehAtualizacao ? c.Id != condominio.Id : true))).Any())
+        if (await _condominioRepository.ExisteAsync(c => c.Email == condominio.Email && c.Id != condominio.Id))
         {
-            Notificar("Já existe um condomínio com este E-mail.");
+            Notificar("Já existe um condomínio com este e-mail.", TipoErro.Conflito);
             return false;
         }
 
         return true;
     }
 
-    private async Task<bool> TemAssociacoes(int condominioId)
+    private Task<bool> TemUnidadesForaDosLimitesAsync(Condominio condominio)
     {
-        var temUnidades = await _unidadeRepository.BuscarPorCondicaoAsync(u => u.CondominioId == condominioId);
-        var temFuncionarios = await _funcionarioRepository.BuscarPorCondicaoAsync(f => f.Id == condominioId);
-
-        return temUnidades.Any() || temFuncionarios.Any();
+        return _unidadeRepository.ExisteAsync(u =>
+            u.CondominioId == condominio.Id
+            && (u.Bloco > condominio.QuantidadeBlocos
+                || u.Andar > condominio.QuantidadeAndares
+                || u.Numero > condominio.QuantidadeUnidades));
     }
 }

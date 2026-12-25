@@ -1,12 +1,14 @@
-using System.Net;
-using Microsoft.AspNetCore.Mvc;
+using EntregaSegura.API.Autenticacao;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
 [Route("api/unidades")]
+[Authorize(Roles = PerfisDeAcesso.Gestao)]
 public class UnidadesController : MainController
 {
     private readonly IUnidadeService _unidadeService;
@@ -17,86 +19,49 @@ public class UnidadesController : MainController
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<UnidadeDTO>>> ObterTodasUnidades()
+    public async Task<ActionResult<IEnumerable<UnidadeDTO>>> ObterTodas()
     {
-        var unidades = await _unidadeService.ObterTodasUnidadesComCondominioAsync();
-        return Ok(unidades);
+        return Resposta(await _unidadeService.ObterTodasAsync());
     }
 
     [HttpGet("por-condominio/{condominioId:int}")]
-    public async Task<ActionResult<IEnumerable<UnidadeDTO>>> ObterTodasUnidadesPorCondominio(int condominioId)
+    public async Task<ActionResult<IEnumerable<UnidadeDTO>>> ObterPorCondominio(int condominioId)
     {
-        var unidades = await _unidadeService.ObterTodasUnidadesPorCondominioAsync(condominioId);
-        return Ok(unidades);
+        return Resposta(await _unidadeService.ObterPorCondominioAsync(condominioId));
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<UnidadeDTO>> ObterUnidadePorId(int id)
+    public async Task<ActionResult<UnidadeDTO>> ObterPorId(int id)
     {
-        var unidade = await _unidadeService.ObterUnidadePorIdAsync(id);
-
-        if (unidade == null) return NotFound(); 
-
-        return Ok(unidade);
+        return Resposta(await _unidadeService.ObterPorIdAsync(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Adicionar([FromBody] UnidadeDTO unidadeDTO)
+    public async Task<ActionResult<UnidadeDTO>> Adicionar(UnidadeDTO unidadeDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _unidadeService.AdicionarAsync(unidadeDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return CreatedAtAction(nameof(ObterUnidadePorId), new { unidadeDTO.Id }, unidadeDTO);
-    }
-
-    [HttpPost("adicionar-em-massa")]
-    public async Task<ActionResult> AdicionarUnidadesEmMassa(UnidadesEmMassaDTO unidadesEmMassaDTO)
-    {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _unidadeService.AdicionarUnidadesEmMassaAsync(unidadesEmMassaDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return CreatedAtAction(nameof(ObterTodasUnidadesPorCondominio), new { condominioId = unidadesEmMassaDTO.CondominioId }, unidadesEmMassaDTO);
+        var criado = await _unidadeService.AdicionarAsync(unidadeDTO);
+        return RespostaDeCriacao(nameof(ObterPorId), criado, registro => registro.Id);
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<UnidadeDTO>> Atualizar(int id, UnidadeDTO unidadeDTO)
     {
-        var unidade = await _unidadeService.ObterUnidadePorIdAsync(id);
+        if (!IdsConferem(id, unidadeDTO.Id)) return Resposta();
 
-        if (unidade == null) return NotFound();
+        return Resposta(await _unidadeService.AtualizarAsync(id, unidadeDTO));
+    }
 
-        if (id != unidadeDTO.Id)
-        {
-            NotificarErro("Erro ao atualizar a unidade, id informado não é o mesmo que foi passado na query");
-            return CustomResponse();
-        }
-
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _unidadeService.AtualizarAsync(unidadeDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(unidadeDTO);
+    [HttpPost("adicionar-em-massa")]
+    public async Task<ActionResult> AdicionarEmMassa(UnidadesEmMassaDTO unidadesDTO)
+    {
+        await _unidadeService.AdicionarEmMassaAsync(unidadesDTO);
+        return Resposta();
     }
 
     [HttpDelete("{id:int}")]
     public async Task<ActionResult> Remover(int id)
     {
-        var unidade = await _unidadeService.ObterUnidadePorIdAsync(id);
-
-        if (unidade == null) return NotFound();
-
         await _unidadeService.RemoverAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return NoContent();
+        return Resposta();
     }
 }

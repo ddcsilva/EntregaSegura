@@ -30,8 +30,21 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .HasColumnName("USR_SENHA")
             .HasColumnOrder(3)
             .IsRequired()
-            .HasColumnType("varchar(50)")
-            .HasComment("Senha do usuário");
+            .HasColumnType("varchar(200)")
+            .HasComment("Hash da senha do usuário");
+
+        builder.Property(u => u.DeveTrocarSenha)
+            .HasColumnName("USR_DEVE_TROCAR_SENHA")
+            .HasColumnOrder(7)
+            .IsRequired()
+            .HasComment("Indica que a senha é provisória e deve ser trocada no próximo acesso");
+
+        builder.Property(u => u.SeloDeSeguranca)
+            .HasColumnName("USR_SELO_SEGURANCA")
+            .HasColumnOrder(8)
+            .IsRequired()
+            .HasColumnType("varchar(32)")
+            .HasComment("Muda com senha, login ou perfil e invalida os tokens já emitidos");
 
         builder.Property(u => u.Perfil)
             .HasColumnName("USR_PERFIL")
@@ -51,19 +64,7 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .IsRequired()
             .HasComment("Chave estrangeira da pessoa do usuário");
 
-        builder.Property(u => u.DataCriacao)
-            .HasColumnName("USR_DATA_CRIACAO")
-            .HasColumnOrder(7)
-            .IsRequired()
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação do usuário");
-
-        builder.Property(u => u.DataAtualizacao)
-            .HasColumnName("USR_DATA_ATUALIZACAO")
-            .HasColumnOrder(8)
-            .IsRequired()
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de atualização do usuário");
+        builder.ConfigurarDatasDeAuditoria("USR");
 
         builder.HasOne(u => u.Pessoa)
             .WithOne()

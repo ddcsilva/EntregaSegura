@@ -1,72 +1,66 @@
+using EntregaSegura.API.Autenticacao;
+using EntregaSegura.API.Extensions;
 using EntregaSegura.Application.DTOs;
-using EntregaSegura.Application.Helpers;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace EntregaSegura.API.Controllers;
 
+/// <summary>Tudo aqui se refere ao próprio usuário logado; não há como informar outro.</summary>
 [Route("api/usuario")]
 public class UsuarioController : MainController
 {
-    private readonly IUsuarioService _usuarioService;
-    private readonly IImagemService _imagemService;
+    private const int TamanhoMaximoDaFoto = 2 * 1024 * 1024;
 
-    public UsuarioController(
-        INotificadorErros notificadorErros,
-        IUsuarioService usuarioService,
-        IImagemService imagemService) : base(notificadorErros)
+    // Folga para os cabeçalhos do formulário e para responder com uma mensagem clara perto do limite
+    private const int TamanhoMaximoDaRequisicao = 2 * TamanhoMaximoDaFoto;
+
+    private readonly IUsuarioService _usuarioService;
+
+    public UsuarioController(IUsuarioService usuarioService, INotificadorErros notificadorErros) : base(notificadorErros)
     {
         _usuarioService = usuarioService;
-        _imagemService = imagemService;
     }
 
-    [AllowAnonymous]
     [HttpPost("autenticacao")]
-    public async Task<ActionResult> Autenticar([FromBody] UsuarioDTO usuarioDTO)
+    [AllowAnonymous]
+    [EnableRateLimiting(ApiExtensions.LimiteDeAutenticacao)]
+    public async Task<ActionResult<TokenDTO>> Autenticar(CredenciaisDTO credenciaisDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        var usuario = await _usuarioService.ObterUsuarioPorLoginAsync(usuarioDTO.Login);
-
-        if (usuario == null)
-        {
-            NotificarErro("Usuário ou senha inválidos");
-            return CustomResponse();
-        }
-
-        if (!Criptografia.VerificarSenha(usuarioDTO.Senha, usuario.Senha))
-        {
-            NotificarErro("Usuário ou senha inválidos");
-            return CustomResponse();
-        }
-
-        usuario.Token = _usuarioService.GerarToken(usuario);
-
-        return Ok(new
-        {
-            Message = "Usuário autenticado com sucesso",
-            Token = usuario.Token
-        });
+        return Resposta(await _usuarioService.AutenticarAsync(credenciaisDTO));
     }
 
-    [HttpPost("carregar-foto/{login}")]
-    public async Task<IActionResult> CarregarFoto(string login, IFormFile foto)
+    [HttpGet("me")]
+    [PermiteSenhaProvisoria]
+    public async Task<ActionResult<UsuarioLogadoDTO>> ObterUsuarioLogado()
     {
-        var usuario = await _usuarioService.ObterUsuarioPorLoginAsync(login);
+        return Resposta(await _usuarioService.ObterUsuarioLogadoAsync());
+    }
 
-        if (usuario == null) return NotFound();
+    [HttpPut("senha")]
+    [PermiteSenhaProvisoria]
+    [EnableRateLimiting(ApiExtensions.LimiteDeAutenticacao)]
+    public async Task<ActionResult<TokenDTO>> AlterarSenha(AlterarSenhaDTO alterarSenhaDTO)
+    {
+        return Resposta(await _usuarioService.AlterarSenhaAsync(alterarSenhaDTO));
+    }
 
-        var nomeArquivo = Guid.NewGuid() + Path.GetExtension(foto.FileName);
-
-        var caminhoFoto = await _imagemService.Carregar(foto, nomeArquivo);
-
-        if (!await _usuarioService.AtualizarFotoUsuarioAsync(login, caminhoFoto))
+    [HttpPost("foto")]
+    [RequestSizeLimit(TamanhoMaximoDaRequisicao)]
+    public async Task<ActionResult> AtualizarFoto(IFormFile foto)
+    {
+        if (foto is null || foto.Length is 0 or > TamanhoMaximoDaFoto)
         {
-            return CustomResponse();
+            NotificarErro("Envie uma foto de até 2 MB.");
+            return Resposta();
         }
 
-        return Ok(caminhoFoto);
+        await using var conteudo = foto.OpenReadStream();
+        var caminho = await _usuarioService.AtualizarFotoAsync(conteudo);
+
+        return Resposta(new { foto = caminho });
     }
 }

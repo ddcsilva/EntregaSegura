@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -41,45 +40,30 @@ public class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
         builder.Property(e => e.DataRecebimento)
             .HasColumnName("ETG_DATA_RECEBIMENTO")
             .HasColumnOrder(5)
-            .HasColumnType("datetime")
             .IsRequired()
             .HasComment("Data de recebimento da entrega");
 
         builder.Property(e => e.DataRetirada)
             .HasColumnName("ETG_DATA_RETIRADA")
             .HasColumnOrder(6)
-            .HasColumnType("datetime")
-            .HasComment("Data de retirada da entrega");
+            .HasComment("Data e hora da retirada da entrega, em UTC");
 
         builder.Property(e => e.Descricao)
             .HasColumnName("ETG_DESCRICAO")
             .HasColumnOrder(7)
-            .HasColumnType("varchar(200)")
+            .IsRequired()
+            .HasColumnType("varchar(100)")
             .HasComment("Descrição da entrega");
 
         builder.Property(e => e.Status)
             .HasColumnName("ETG_STATUS")
             .HasColumnOrder(8)
             .IsRequired()
+            // Impede que duas requisições simultâneas partam do mesmo status (ex.: notificar e retirar)
+            .IsConcurrencyToken()
             .HasComment("Status da entrega");
 
-        builder.Property(e => e.DataCriacao)
-            .HasColumnName("ETG_DATA_CRIACAO")
-            .HasColumnOrder(9)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação da entrega")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(e => e.DataAtualizacao)
-            .HasColumnName("ETG_DATA_ATUALIZACAO")
-            .HasColumnOrder(10)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização da entrega")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
+        builder.ConfigurarDatasDeAuditoria("ETG");
 
         // Uma entrega pertence a apenas uma transportadora e uma transportadora pode ter várias entregas
         builder.HasOne(e => e.Transportadora)
@@ -95,7 +79,7 @@ public class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
             .HasConstraintName("FK_ENTREGA_MORADOR")
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Uma entrega só pode ser manipulada por um funcionário e um funcionário pode manipular várias entregas
+        // Uma entrega é recebida por um funcionário e um funcionário pode receber várias entregas
         builder.HasOne(e => e.Funcionario)
             .WithMany(f => f.Entregas)
             .HasForeignKey(e => e.FuncionarioId)

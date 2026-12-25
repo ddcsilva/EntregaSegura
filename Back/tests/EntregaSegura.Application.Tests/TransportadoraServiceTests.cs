@@ -1,142 +1,114 @@
-﻿using Moq;
-using AutoMapper;
 using System.Linq.Expressions;
-using EntregaSegura.Domain.Entities;
 using EntregaSegura.Application.DTOs;
+using EntregaSegura.Application.Notifications;
 using EntregaSegura.Application.Services;
+using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Enums;
 using EntregaSegura.Domain.Interfaces;
 using FluentAssertions;
+using Moq;
 
 namespace EntregaSegura.Application.Tests;
 
 public class TransportadoraServiceTests
 {
-    private readonly Mock<ITransportadoraRepository> _transportadoraRepositoryMock;
-    private readonly Mock<IEntregaRepository> _entregaRepositoryMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly Mock<INotificadorErros> _notificadorErrosMock;
+    private readonly Mock<ITransportadoraRepository> _transportadoraRepository = new();
+    private readonly Mock<IEntregaRepository> _entregaRepository = new();
+    private readonly NotificadorErros _notificador = new();
     private readonly TransportadoraService _service;
 
     public TransportadoraServiceTests()
     {
-        _transportadoraRepositoryMock = new Mock<ITransportadoraRepository>();
-        _entregaRepositoryMock = new Mock<IEntregaRepository>();
-        _mapperMock = new Mock<IMapper>();
-        _notificadorErrosMock = new Mock<INotificadorErros>();
-
-        _service = new TransportadoraService(
-            _transportadoraRepositoryMock.Object,
-            _entregaRepositoryMock.Object,
-            _mapperMock.Object,
-            _notificadorErrosMock.Object);
+        _service = new TransportadoraService(_transportadoraRepository.Object, _entregaRepository.Object, _notificador);
     }
 
     [Fact]
-    public async Task Deve_Adicionar_Transportadora_Com_Sucesso()
+    public async Task Deve_Obter_Todas_As_Transportadoras()
     {
-        // Arrange
-        var transportadoraDTO = new TransportadoraDTO { Nome = "Transportadora", Cnpj = "22.264.404/0001-25", Telefone = "(11) 2345-6789", Email = "empresa@empresa.com.br" };
-        var transportadora = new Transportadora("Transportadora", "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br");
+        _transportadoraRepository.Setup(r => r.BuscarTodosAsync()).ReturnsAsync([Criar("Transportadora A"), Criar("Transportadora B")]);
 
-        _mapperMock.Setup(m => m.Map<Transportadora>(transportadoraDTO)).Returns(transportadora);
-        _transportadoraRepositoryMock
-            .Setup(r => r.BuscarPorCondicaoAsync(It.IsAny<Expression<Func<Transportadora, bool>>>(), false))
-            .ReturnsAsync(new List<Transportadora>());
-        _transportadoraRepositoryMock.Setup(r => r.SalvarAlteracoesAsync()).ReturnsAsync(true);
+        var resultado = await _service.ObterTodasAsync();
 
-        // Act
-        await _service.AdicionarAsync(transportadoraDTO);
-
-        // Assert
-        _transportadoraRepositoryMock.Verify(r => r.Adicionar(transportadora), Times.Once);
-        _transportadoraRepositoryMock.Verify(r => r.SalvarAlteracoesAsync(), Times.Once);
-    }
-
-    [Fact]
-    public async Task Deve_Atualizar_Transportadora_Com_Sucesso()
-    {
-        // Arrange
-        var transportadoraDTO = new TransportadoraDTO { Id = 1, Nome = "Transportadora", Cnpj = "22.264.404/0001-25", Telefone = "(11) 2345-6789", Email = "empresa@empresa.com.br" };
-        var transportadora = new Transportadora("Transportadora", "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br");
-
-        _mapperMock.Setup(m => m.Map<Transportadora>(transportadoraDTO)).Returns(transportadora);
-        _transportadoraRepositoryMock
-            .Setup(r => r.BuscarPorIdAsync(transportadoraDTO.Id, false))
-            .ReturnsAsync(transportadora);
-        _transportadoraRepositoryMock.Setup(r => r.SalvarAlteracoesAsync()).ReturnsAsync(true);
-
-        // Act
-        await _service.AtualizarAsync(transportadoraDTO);
-
-        // Assert
-        _transportadoraRepositoryMock.Verify(r => r.Atualizar(transportadora), Times.Once);
-        _transportadoraRepositoryMock.Verify(r => r.SalvarAlteracoesAsync(), Times.Once);
-    }
-
-    [Fact]
-    public async Task Deve_Remover_Transportadora_Com_Sucesso()
-    {
-        // Arrange
-        var id = 1;
-        var transportadora = new Transportadora("Transportadora", "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br");
-
-        _transportadoraRepositoryMock
-            .Setup(r => r.BuscarPorIdAsync(id, true))
-            .ReturnsAsync(transportadora);
-        _transportadoraRepositoryMock.Setup(r => r.SalvarAlteracoesAsync()).ReturnsAsync(true);
-
-        // Act
-        await _service.RemoverAsync(id);
-
-        // Assert
-        _transportadoraRepositoryMock.Verify(r => r.Remover(transportadora), Times.Once);
-        _transportadoraRepositoryMock.Verify(r => r.SalvarAlteracoesAsync(), Times.Once);
-    }
-
-    [Fact]
-    public async Task Deve_Obter_Todas_Transportadoras()
-    {
-        // Arrange
-        var transportadoras = new List<Transportadora>
-        {
-            new Transportadora("Transportadora1", "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br"),
-            new Transportadora("Transportadora2", "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br")
-        };
-        var transportadorasDTO = new List<TransportadoraDTO>
-        {
-            new TransportadoraDTO { Nome = "Transportadora1", Cnpj = "22.264.404/0001-25", Telefone = "(11) 2345-6789", Email = "empresa@empresa.com.br" },
-            new TransportadoraDTO { Nome = "Transportadora2", Cnpj = "22.264.404/0001-25", Telefone = "(11) 2345-6789", Email = "empresa@empresa.com.br" }
-        };
-
-        _transportadoraRepositoryMock
-            .Setup(r => r.BuscarTodosAsync(false))
-            .ReturnsAsync(transportadoras);
-        _mapperMock.Setup(m => m.Map<IEnumerable<TransportadoraDTO>>(transportadoras)).Returns(transportadorasDTO);
-
-        // Act
-        var result = await _service.ObterTodasTransportadorasAsync();
-
-        // Assert
-        result.Should().BeEquivalentTo(transportadorasDTO);
+        resultado.Select(t => t.Nome).Should().Equal("Transportadora A", "Transportadora B");
     }
 
     [Fact]
     public async Task Deve_Obter_Transportadora_Por_Id()
     {
-        // Arrange
-        var id = 1;
-        var transportadora = new Transportadora("Transportadora", "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br");
-        var transportadoraDTO = new TransportadoraDTO { Id = id, Nome = "Transportadora", Cnpj = "22.264.404/0001-25", Telefone = "(11) 2345-6789", Email = "empresa@empresa.com.br" };
+        _transportadoraRepository.Setup(r => r.BuscarPorIdAsync(1, false)).ReturnsAsync(Criar("Transportadora A"));
 
-        _transportadoraRepositoryMock
-            .Setup(r => r.BuscarPorIdAsync(id, true))
-            .ReturnsAsync(transportadora);
-        _mapperMock.Setup(m => m.Map<TransportadoraDTO>(transportadora)).Returns(transportadoraDTO);
+        var resultado = await _service.ObterPorIdAsync(1);
 
-        // Act
-        var result = await _service.ObterTransportadoraPorIdAsync(id);
-
-        // Assert
-        result.Should().BeEquivalentTo(transportadoraDTO);
+        resultado.Nome.Should().Be("Transportadora A");
     }
+
+    [Fact]
+    public async Task Deve_Notificar_Quando_Transportadora_Nao_Existir()
+    {
+        (await _service.ObterPorIdAsync(1)).Should().BeNull();
+
+        DeveTerNotificado(TipoErro.NaoEncontrado);
+    }
+
+    [Fact]
+    public async Task Deve_Adicionar_Transportadora_Somente_Com_O_Nome()
+    {
+        var resultado = await _service.AdicionarAsync(new TransportadoraDTO { Nome = "Transportadora A", Cnpj = "", Telefone = "", Email = "" });
+
+        resultado.Cnpj.Should().BeNull();
+        _transportadoraRepository.Verify(r => r.Adicionar(It.IsAny<Transportadora>()), Times.Once);
+        _transportadoraRepository.Verify(r => r.SalvarAlteracoesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task Nao_Deve_Salvar_Quando_Nome_Ja_Existir()
+    {
+        _transportadoraRepository.Setup(r => r.ExisteAsync(It.IsAny<Expression<Func<Transportadora, bool>>>())).ReturnsAsync(true);
+
+        (await _service.AdicionarAsync(new TransportadoraDTO { Nome = "Transportadora A" })).Should().BeNull();
+
+        DeveTerNotificado(TipoErro.Conflito);
+        NaoDeveTerSalvo();
+    }
+
+    [Fact]
+    public async Task Nao_Deve_Salvar_Dados_Invalidos()
+    {
+        _transportadoraRepository.Setup(r => r.BuscarPorIdAsync(1, true)).ReturnsAsync(Criar("Transportadora A"));
+
+        (await _service.AtualizarAsync(1, new TransportadoraDTO { Nome = "" })).Should().BeNull();
+
+        DeveTerNotificado(TipoErro.Validacao);
+        NaoDeveTerSalvo();
+    }
+
+    [Fact]
+    public async Task Deve_Remover_Transportadora_Sem_Entregas()
+    {
+        var transportadora = Criar("Transportadora A");
+        _transportadoraRepository.Setup(r => r.BuscarPorIdAsync(1, true)).ReturnsAsync(transportadora);
+
+        (await _service.RemoverAsync(1)).Should().BeTrue();
+
+        _transportadoraRepository.Verify(r => r.Remover(transportadora), Times.Once);
+        _transportadoraRepository.Verify(r => r.SalvarAlteracoesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task Nao_Deve_Remover_Transportadora_Com_Entregas()
+    {
+        _transportadoraRepository.Setup(r => r.BuscarPorIdAsync(1, true)).ReturnsAsync(Criar("Transportadora A"));
+        _entregaRepository.Setup(r => r.ExisteAsync(It.IsAny<Expression<Func<Entrega, bool>>>())).ReturnsAsync(true);
+
+        (await _service.RemoverAsync(1)).Should().BeFalse();
+
+        DeveTerNotificado(TipoErro.Conflito);
+        NaoDeveTerSalvo();
+    }
+
+    private static Transportadora Criar(string nome) => new(nome, "22.264.404/0001-25", "(11) 2345-6789", "empresa@empresa.com.br");
+
+    private void DeveTerNotificado(TipoErro tipo) => _notificador.ObterNotificacoes().Should().Contain(n => n.Tipo == tipo);
+
+    private void NaoDeveTerSalvo() => _transportadoraRepository.Verify(r => r.SalvarAlteracoesAsync(), Times.Never);
 }

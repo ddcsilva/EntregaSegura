@@ -9,30 +9,23 @@ public class MoradorRepository : RepositoryBase<Morador>, IMoradorRepository
 {
     public MoradorRepository(EntregaSeguraContext context) : base(context) { }
 
-    public async Task<IEnumerable<Morador>> ObterTodosMoradoresComUnidadeECondominioAsync(bool rastrearAlteracoes = false)
+    public async Task<IReadOnlyList<Morador>> ObterTodosComDetalhesAsync(int? condominioId)
     {
-        IQueryable<Morador> query = _context.Moradores
-            .Include(m => m.Pessoa)
-            .Include(m => m.Unidade)
-                .ThenInclude(u => u.Condominio);
-
-        if (!rastrearAlteracoes)
-            query = query.AsNoTracking();
-
-        return await query.ToListAsync();
+        return await IncluirDetalhes(Consultar(rastrearAlteracoes: false))
+            .Where(m => condominioId == null || m.Unidade.CondominioId == condominioId)
+            .OrderBy(m => m.Pessoa.Nome)
+            .ToListAsync();
     }
 
-    public async Task<Morador> ObterMoradorPorIdComUnidadeECondominioAsync(int id, bool rastrearAlteracoes = false)
+    public Task<Morador> ObterComDetalhesAsync(int id, bool rastrearAlteracoes = false)
     {
-        IQueryable<Morador> query = _context.Moradores
+        return IncluirDetalhes(Consultar(rastrearAlteracoes)).FirstOrDefaultAsync(m => m.Id == id);
+    }
+
+    private static IQueryable<Morador> IncluirDetalhes(IQueryable<Morador> consulta)
+    {
+        return consulta
             .Include(m => m.Pessoa)
-            .Include(m => m.Unidade)
-                .ThenInclude(u => u.Condominio)
-            .Where(m => m.Id == id);
-
-        if (!rastrearAlteracoes)
-            query = query.AsNoTracking();
-
-        return await query.FirstOrDefaultAsync();
+            .Include(m => m.Unidade).ThenInclude(u => u.Condominio);
     }
 }

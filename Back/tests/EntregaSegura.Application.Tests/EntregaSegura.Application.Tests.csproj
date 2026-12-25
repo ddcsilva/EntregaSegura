@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\EntregaSegura.Infra.IoC\EntregaSegura.Infra.IoC.csproj" />
+    <ProjectReference Include="..\..\src\EntregaSegura.Application\EntregaSegura.Application.csproj" />
   </ItemGroup>
 
 </Project>

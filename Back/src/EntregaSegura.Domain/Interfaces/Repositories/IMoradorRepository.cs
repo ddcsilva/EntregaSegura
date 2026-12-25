@@ -4,6 +4,7 @@ namespace EntregaSegura.Domain.Interfaces;
 
 public interface IMoradorRepository : IRepositoryBase<Morador>
 {
-    Task<IEnumerable<Morador>> ObterTodosMoradoresComUnidadeECondominioAsync(bool rastrearAlteracoes = false);
-    Task<Morador> ObterMoradorPorIdComUnidadeECondominioAsync(int id, bool rastrearAlteracoes = false);
+    /// <param name="condominioId">Nulo para trazer os moradores de todos os condomínios.</param>
+    Task<IReadOnlyList<Morador>> ObterTodosComDetalhesAsync(int? condominioId);
+    Task<Morador> ObterComDetalhesAsync(int id, bool rastrearAlteracoes = false);
 }

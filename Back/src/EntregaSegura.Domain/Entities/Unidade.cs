@@ -2,16 +2,13 @@ namespace EntregaSegura.Domain.Entities;
 
 public sealed class Unidade : EntityBase
 {
-    private readonly IList<Morador> _moradores;
+    private readonly List<Morador> _moradores = [];
+
+    private Unidade() { }
 
     public Unidade(int numero, int andar, int bloco, int condominioId)
     {
-        Numero = numero;
-        Andar = andar;
-        Bloco = bloco;
-        CondominioId = condominioId;
-
-        _moradores = new List<Morador>();
+        Atualizar(numero, andar, bloco, condominioId);
     }
 
     public int Numero { get; private set; }
@@ -19,7 +16,17 @@ public sealed class Unidade : EntityBase
     public int Bloco { get; private set; }
     public int CondominioId { get; private set; }
 
+    public string Descricao => $"Unidade {Numero}, Bloco {Bloco}, {Andar}º andar";
+
     // Propriedades de Navegação
     public Condominio Condominio { get; private set; }
-    public IReadOnlyCollection<Morador> Moradores => _moradores.ToArray();
+    public IReadOnlyCollection<Morador> Moradores => _moradores;
+
+    public void Atualizar(int numero, int andar, int bloco, int condominioId)
+    {
+        Numero = numero;
+        Andar = andar;
+        Bloco = bloco;
+        CondominioId = condominioId;
+    }
 }

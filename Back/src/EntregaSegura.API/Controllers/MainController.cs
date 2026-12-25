@@ -1,14 +1,15 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.API.Erros;
+using EntregaSegura.Domain.Enums;
+using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
 [ApiController]
 [Authorize]
-public class MainController : ControllerBase
+public abstract class MainController : ControllerBase
 {
     private readonly INotificadorErros _notificadorErros;
 
@@ -17,47 +18,49 @@ public class MainController : ControllerBase
         _notificadorErros = notificadorErros;
     }
 
-    protected bool OperacaoValida()
+    protected ActionResult Resposta(object resultado = null)
     {
-        return !_notificadorErros.TemNotificacoes();
+        if (_notificadorErros.TemNotificacoes()) return RespostaComErros();
+
+        return resultado is null ? NoContent() : Ok(resultado);
     }
 
-    protected ActionResult CustomResponse(object result = null)
+    /// <param name="acao">Ação que consulta o registro criado.</param>
+    /// <param name="obterId">Só é chamado quando não há erros, porque neste caso o registro é nulo.</param>
+    protected ActionResult RespostaDeCriacao<T>(string acao, T registro, Func<T, int> obterId)
     {
-        if (OperacaoValida())
-        {
-            return Ok(new
-            {
-                success = true,
-                data = result
-            });
-        }
+        if (_notificadorErros.TemNotificacoes()) return RespostaComErros();
 
-        return BadRequest(new
-        {
-            success = false,
-            errors = _notificadorErros.ObterNotificacoes().Select(n => n.Mensagem)
-        });
+        return CreatedAtAction(acao, new { id = obterId(registro) }, registro);
     }
 
-    protected ActionResult CustomResponse(ModelStateDictionary modelState)
+    protected bool IdsConferem(int idDaRota, int idDoCorpo)
     {
-        if (!modelState.IsValid) NotificarErroModelInvalida(modelState);
-        return CustomResponse();
-    }
+        if (idDaRota == idDoCorpo) return true;
 
-    protected void NotificarErroModelInvalida(ModelStateDictionary modelState)
-    {
-        var erros = modelState.Values.SelectMany(e => e.Errors);
-        foreach (var erro in erros)
-        {
-            var errorMsg = erro.Exception == null ? erro.ErrorMessage : erro.Exception.Message;
-            NotificarErro(errorMsg);
-        }
+        NotificarErro("O Id informado na rota é diferente do Id enviado no corpo da requisição.");
+        return false;
     }
 
     protected void NotificarErro(string mensagem)
     {
         _notificadorErros.Handle(new NotificacaoErros(mensagem));
+    }
+
+    private ObjectResult RespostaComErros()
+    {
+        var notificacoes = _notificadorErros.ObterNotificacoes();
+
+        var status = notificacoes[0].Tipo switch
+        {
+            TipoErro.NaoAutenticado => StatusCodes.Status401Unauthorized,
+            TipoErro.AcessoNegado => StatusCodes.Status403Forbidden,
+            TipoErro.NaoEncontrado => StatusCodes.Status404NotFound,
+            TipoErro.Conflito => StatusCodes.Status409Conflict,
+            TipoErro.ServicoExterno => StatusCodes.Status502BadGateway,
+            _ => StatusCodes.Status400BadRequest
+        };
+
+        return StatusCode(status, new RespostaDeErro(notificacoes.Select(n => n.Mensagem).ToArray()));
     }
 }

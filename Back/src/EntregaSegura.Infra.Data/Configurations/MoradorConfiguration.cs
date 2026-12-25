@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using EntregaSegura.Domain.Entities;
 
@@ -39,23 +38,7 @@ public class MoradorConfiguration : IEntityTypeConfiguration<Morador>
             .IsRequired()
             .HasComment("Chave estrangeira da pessoa do morador");
 
-        builder.Property(m => m.DataCriacao)
-            .HasColumnName("MOR_DATA_CRIACAO")
-            .HasColumnOrder(5)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data de criação do morador")
-            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
-
-        builder.Property(m => m.DataAtualizacao)
-            .HasColumnName("MOR_DATA_ATUALIZACAO")
-            .HasColumnOrder(6)
-            .IsRequired()
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("GETDATE()")
-            .HasComment("Data da última atualização do morador")
-            .Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
+        builder.ConfigurarDatasDeAuditoria("MOR");
 
         builder.HasOne(m => m.Unidade)
             .WithMany(u => u.Moradores)
@@ -67,12 +50,6 @@ public class MoradorConfiguration : IEntityTypeConfiguration<Morador>
             .WithOne()
             .HasForeignKey<Morador>(m => m.PessoaId)
             .HasConstraintName("FK_MORADORES_PESSOA")
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(m => m.Entregas)
-            .WithOne(e => e.Morador)
-            .HasForeignKey(e => e.MoradorId)
-            .HasConstraintName("FK_MORADORES_ENTREGAS")
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

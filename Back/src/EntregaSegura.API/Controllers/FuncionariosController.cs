@@ -1,93 +1,61 @@
-using Microsoft.AspNetCore.Mvc;
+using EntregaSegura.API.Autenticacao;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
 [Route("api/funcionarios")]
+[Authorize(Roles = PerfisDeAcesso.Administrador)]
 public class FuncionariosController : MainController
 {
     private readonly IFuncionarioService _funcionarioService;
 
-    public FuncionariosController(IFuncionarioService funcionarioService,
-                                  INotificadorErros notificadorErros) : base(notificadorErros)
+    public FuncionariosController(IFuncionarioService funcionarioService, INotificadorErros notificadorErros) : base(notificadorErros)
     {
         _funcionarioService = funcionarioService;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<FuncionarioDTO>>> ObterTodosFuncionarios()
+    public async Task<ActionResult<IEnumerable<FuncionarioDTO>>> ObterTodos()
     {
-        var funcionarios = await _funcionarioService.ObterTodosFuncionariosECondominiosAsync();
-        return Ok(funcionarios);
+        return Resposta(await _funcionarioService.ObterTodosAsync());
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<FuncionarioDTO>> ObterFuncionarioPorId(int id)
+    public async Task<ActionResult<FuncionarioDTO>> ObterPorId(int id)
     {
-        var funcionario = await _funcionarioService.ObterFuncionarioPorIdECondominioAsync(id);
-
-        if (funcionario == null) return NotFound();
-
-        return Ok(funcionario);
-    }
-
-    [HttpGet("pessoa/{pessoaId}")]
-    public async Task<ActionResult<int>> ObterFuncionarioIdPorPessoaId(int pessoaId)
-    {
-        var funcionario = await _funcionarioService.ObterFuncionarioIdPorPessoaIdAsync(pessoaId);
-
-        if (funcionario == null) return NotFound();
-
-        return Ok(funcionario.Id);
+        return Resposta(await _funcionarioService.ObterPorIdAsync(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Adicionar([FromBody] FuncionarioDTO funcionarioDTO)
+    public async Task<ActionResult<FuncionarioDTO>> Adicionar(FuncionarioDTO funcionarioDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _funcionarioService.AdicionarAsync(funcionarioDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return CreatedAtAction(nameof(ObterFuncionarioPorId), new { funcionarioDTO.Id }, funcionarioDTO);
+        var criado = await _funcionarioService.AdicionarAsync(funcionarioDTO);
+        return RespostaDeCriacao(nameof(ObterPorId), criado, registro => registro.Id);
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<FuncionarioDTO>> Atualizar(int id, FuncionarioDTO funcionarioDTO)
     {
-        var funcionario = await _funcionarioService.ObterFuncionarioPorIdAsync(id);
+        if (!IdsConferem(id, funcionarioDTO.Id)) return Resposta();
 
-        if (funcionario == null) return NotFound();
+        return Resposta(await _funcionarioService.AtualizarAsync(id, funcionarioDTO));
+    }
 
-        if (id != funcionarioDTO.Id)
-        {
-            NotificarErro("Erro ao atualizar funcionário: Id da requisição difere do Id do objeto");
-            return CustomResponse();
-        }
-
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _funcionarioService.AtualizarAsync(funcionarioDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(funcionarioDTO);
+    [HttpPost("{id:int}/reenviar-acesso")]
+    public async Task<ActionResult> ReenviarAcesso(int id)
+    {
+        await _funcionarioService.ReenviarAcessoAsync(id);
+        return Resposta();
     }
 
     [HttpDelete("{id:int}")]
     public async Task<ActionResult> Remover(int id)
     {
-        var funcionarioDTO = await _funcionarioService.ObterFuncionarioPorIdAsync(id);
-
-        if (funcionarioDTO == null) return NotFound();
-
         await _funcionarioService.RemoverAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return NoContent();
+        return Resposta();
     }
 }

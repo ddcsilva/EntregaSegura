@@ -1,80 +1,83 @@
 using System.Linq.Expressions;
+using EntregaSegura.Domain.Common;
 using EntregaSegura.Domain.Entities;
 using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Infra.Data.Contexts;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace EntregaSegura.Infra.Data.Repositories;
 
 public abstract class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    protected EntregaSeguraContext _context;
-    protected DbSet<TEntity> _dbSet;
+    protected readonly EntregaSeguraContext _context;
+    protected readonly DbSet<TEntity> _dbSet;
 
-    public RepositoryBase(EntregaSeguraContext context)
+    protected RepositoryBase(EntregaSeguraContext context)
     {
         _context = context;
-        _dbSet = _context.Set<TEntity>();
+        _dbSet = context.Set<TEntity>();
     }
 
-    public async Task<IEnumerable<TEntity>> BuscarTodosAsync(bool rastrearAlteracoes = false)
+    public async Task<IReadOnlyList<TEntity>> BuscarTodosAsync()
     {
-        return !rastrearAlteracoes
-            ? await _dbSet.AsNoTracking().ToListAsync()
-            : await _dbSet.ToListAsync();
+        return await _dbSet.AsNoTracking().ToListAsync();
     }
 
-    public async Task<IEnumerable<TEntity>> BuscarPorCondicaoAsync(Expression<Func<TEntity, bool>> expression, bool rastrearAlteracoes = false)
+    public async Task<IReadOnlyList<TEntity>> BuscarPorCondicaoAsync(Expression<Func<TEntity, bool>> condicao)
     {
-        return !rastrearAlteracoes
-            ? await _dbSet.AsNoTracking().Where(expression).ToListAsync()
-            : await _dbSet.Where(expression).ToListAsync();
+        return await _dbSet.AsNoTracking().Where(condicao).ToListAsync();
     }
 
-    public async Task<TEntity> BuscarPorIdAsync(int id, bool rastrearAlteracoes = false)
+    public Task<TEntity> BuscarPorIdAsync(int id, bool rastrearAlteracoes = false)
     {
-        return !rastrearAlteracoes
-            ? await _dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id)
-            : await _dbSet.FirstOrDefaultAsync(x => x.Id == id);
+        return Consultar(rastrearAlteracoes).FirstOrDefaultAsync(entidade => entidade.Id == id);
+    }
+
+    public Task<bool> ExisteAsync(Expression<Func<TEntity, bool>> condicao)
+    {
+        return _dbSet.AnyAsync(condicao);
     }
 
     public void Adicionar(TEntity entity)
     {
-        _context.Add(entity);
+        _dbSet.Add(entity);
     }
 
-    public void Atualizar(TEntity entity)
+    public void AdicionarVarios(IEnumerable<TEntity> entities)
     {
-        _context.Update(entity);
+        _dbSet.AddRange(entities);
     }
 
     public void Remover(TEntity entity)
     {
-        _context.Remove(entity);
+        _dbSet.Remove(entity);
     }
 
-    public async Task<bool> SalvarAlteracoesAsync()
+    public async Task SalvarAlteracoesAsync()
     {
-        return await _context.SaveChangesAsync() > 0;
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException excecao) when (EhConflitoDeDados(excecao))
+        {
+            throw new ConflitoDeDadosException(excecao);
+        }
     }
 
-    public async Task IniciarTrasacaoAsync()
+    protected IQueryable<TEntity> Consultar(bool rastrearAlteracoes)
     {
-        await _context.Database.BeginTransactionAsync();
-    }
-    
-    public async Task SalvarTransacaoAsync()
-    {
-        await _context.Database.CommitTransactionAsync();
+        return rastrearAlteracoes ? _dbSet : _dbSet.AsNoTracking();
     }
 
-    public async Task DescartarTransacaoAsync()
+    private static bool EhConflitoDeDados(DbUpdateException excecao)
     {
-        await _context.Database.RollbackTransactionAsync();
-    }
+        const int indiceUnicoViolado = 2601;
+        const int restricaoUnicaViolada = 2627;
+        const int chaveEstrangeiraViolada = 547;
 
-    public void Dispose()
-    {
-        _context?.Dispose();
+        return excecao is DbUpdateConcurrencyException
+            || excecao.InnerException is SqlException { Number: indiceUnicoViolado or restricaoUnicaViolada or chaveEstrangeiraViolada };
     }
 }

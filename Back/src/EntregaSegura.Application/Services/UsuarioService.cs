@@ -1,168 +1,124 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-using System.Text.RegularExpressions;
-using AutoMapper;
 using EntregaSegura.Application.DTOs;
+using EntregaSegura.Application.Helpers;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
-using EntregaSegura.Domain.Entities.Enums;
+using EntregaSegura.Application.Mappings;
+using EntregaSegura.Domain.Common;
+using EntregaSegura.Domain.Enums;
 using EntregaSegura.Domain.Interfaces;
 using EntregaSegura.Domain.Validations;
-using Microsoft.IdentityModel.Tokens;
 
 namespace EntregaSegura.Application.Services;
 
 public class UsuarioService : BaseService, IUsuarioService
 {
+    private static string _hashFicticio;
+
     private readonly IUsuarioRepository _usuarioRepository;
-    private readonly IMapper _mapper;
+    private readonly IHashDeSenha _hashDeSenha;
+    private readonly IGeradorDeToken _geradorDeToken;
+    private readonly IArmazenamentoDeFotos _armazenamentoDeFotos;
+    private readonly IUsuarioAtual _usuarioAtual;
+    private readonly TimeProvider _relogio;
 
     public UsuarioService(IUsuarioRepository usuarioRepository,
-                             IMapper mapper,
-                             INotificadorErros notificador) : base(notificador)
+                          IHashDeSenha hashDeSenha,
+                          IGeradorDeToken geradorDeToken,
+                          IArmazenamentoDeFotos armazenamentoDeFotos,
+                          IUsuarioAtual usuarioAtual,
+                          TimeProvider relogio,
+                          INotificadorErros notificador) : base(notificador)
     {
         _usuarioRepository = usuarioRepository;
-        _mapper = mapper;
+        _hashDeSenha = hashDeSenha;
+        _geradorDeToken = geradorDeToken;
+        _armazenamentoDeFotos = armazenamentoDeFotos;
+        _usuarioAtual = usuarioAtual;
+        _relogio = relogio;
     }
 
-    public async Task<UsuarioDTO> ObterUsuarioPorLoginAsync(string login, bool rastrearAlteracoes = false)
+    public async Task<TokenDTO> AutenticarAsync(CredenciaisDTO dto)
     {
-        var usuario = await _usuarioRepository.ObterUsuarioPorLoginComDadosPessoaAsync(login, rastrearAlteracoes);
-        return _mapper.Map<UsuarioDTO>(usuario);
-    }
+        var usuario = await _usuarioRepository.ObterPorLoginAsync(dto.Login.NormalizarEmail());
 
-    public async Task<bool> AtualizarFotoUsuarioAsync(string login, string caminhoFoto)
-    {
-        var usuario = await _usuarioRepository.ObterUsuarioPorLoginComDadosPessoaAsync(login, true);
+        // Sem usuário, verifica um hash qualquer: o tempo de resposta não pode revelar quais logins existem
+        var hash = usuario?.Senha ?? (_hashFicticio ??= _hashDeSenha.Gerar(Guid.NewGuid().ToString()));
+        var senhaCorreta = _hashDeSenha.Verificar(hash, dto.Senha, out var precisaAtualizarHash);
 
-        if (usuario == null)
+        if (usuario is null || !senhaCorreta)
         {
-            Notificar("Usuário não encontrado.");
-            return false;
-        }
-
-        usuario.AtualizarFoto(caminhoFoto);
-
-        _usuarioRepository.Atualizar(usuario);
-
-        var atualizadoComSucesso = await _usuarioRepository.SalvarAlteracoesAsync();
-
-        if (!atualizadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao atualizar a foto do usuário.");
-            return false;
-        }
-
-        return true;
-    }
-
-    public async Task<UsuarioDTO> CriarContaUsuarioAsync(UsuarioDTO usuarioDTO)
-    {
-        var usuario = _mapper.Map<Usuario>(usuarioDTO);
-
-        if (!await ValidarUsuario(usuario)) return null;
-
-        _usuarioRepository.Adicionar(usuario);
-
-        var adicionadoComSucesso = await _usuarioRepository.SalvarAlteracoesAsync();
-
-        if (!adicionadoComSucesso)
-        {
-            Notificar("Ocorreu um erro ao adicionar o usuário.");
+            Notificar("Usuário ou senha inválidos.", TipoErro.NaoAutenticado);
             return null;
         }
 
-        usuarioDTO.Id = usuario.Id;
+        var dadosDeAcesso = await _usuarioRepository.ObterDadosDeAcessoAsync(usuario.Id);
 
-        return usuarioDTO;
+        if (!dadosDeAcesso.EstaAtivo(_relogio.ObterDataDeHoje()))
+        {
+            Notificar("Seu acesso foi encerrado. Procure a administração do condomínio.", TipoErro.NaoAutenticado);
+            return null;
+        }
+
+        if (precisaAtualizarHash)
+        {
+            usuario.AtualizarHashDaSenha(_hashDeSenha.Gerar(dto.Senha));
+            await _usuarioRepository.SalvarAlteracoesAsync();
+        }
+
+        return new TokenDTO { Token = _geradorDeToken.Gerar(usuario) };
     }
 
-    public string GerarToken(UsuarioDTO usuarioDTO)
+    public async Task<UsuarioLogadoDTO> ObterUsuarioLogadoAsync()
     {
-        var perfil = "";
-        switch (usuarioDTO.Perfil)
-        {
-            case PerfilUsuario.Administrador:
-                perfil = "Administrador";
-                break;
-            case PerfilUsuario.Sindico:
-                perfil = "Sindico";
-                break;
-            case PerfilUsuario.Funcionario:
-                perfil = "Funcionario";
-                break;
-            case PerfilUsuario.Morador:
-                perfil = "Morador";
-                break;
-        }
-
-        var jwtTokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes("ChaveSecretaParaCriacaoDoToken");
-        var identity = new ClaimsIdentity(new Claim[]
-        {
-            new Claim("Id", usuarioDTO.Pessoa.Id.ToString()),
-            new Claim("Nome", usuarioDTO.Pessoa.Nome),
-            new Claim("Email", usuarioDTO.Pessoa.Email),
-            new Claim("Perfil", perfil),
-            new Claim("Foto", usuarioDTO.Foto ?? "")
-        });
-
-        var credentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256);
-
-        var tokenDescriptor = new SecurityTokenDescriptor
-        {
-            Subject = identity,
-            Expires = DateTime.UtcNow.AddDays(1),
-            SigningCredentials = credentials
-        };
-
-        var token = jwtTokenHandler.CreateToken(tokenDescriptor);
-
-        return jwtTokenHandler.WriteToken(token);
+        var usuario = await _usuarioRepository.ObterComPessoaAsync(_usuarioAtual.Id);
+        return usuario.ParaDTO();
     }
 
-    public void Dispose()
+    public async Task<TokenDTO> AlterarSenhaAsync(AlterarSenhaDTO dto)
     {
-        _usuarioRepository?.Dispose();
+        var usuario = await _usuarioRepository.ObterComPessoaAsync(_usuarioAtual.Id);
+
+        if (!_hashDeSenha.Verificar(usuario.Senha, dto.SenhaAtual, out _))
+        {
+            Notificar("A senha atual está incorreta.");
+            return null;
+        }
+
+        if (!ExecutarValidacao(new SenhaValidator(), dto.NovaSenha)) return null;
+
+        if (dto.NovaSenha == dto.SenhaAtual)
+        {
+            Notificar("A nova senha deve ser diferente da atual.");
+            return null;
+        }
+
+        usuario.AlterarSenha(_hashDeSenha.Gerar(dto.NovaSenha));
+        await _usuarioRepository.SalvarAlteracoesAsync();
+
+        return new TokenDTO { Token = _geradorDeToken.Gerar(usuario) };
     }
 
-    private async Task<bool> ValidarUsuario(Usuario usuario, bool ehAtualizacao = false)
+    public async Task<string> AtualizarFotoAsync(Stream conteudo)
     {
-        if (!ExecutarValidacao(new UsuarioValidator(), usuario)) return false;
+        var inicioDoArquivo = new byte[IdentificadorDeImagem.BytesNecessarios];
+        var bytesLidos = await conteudo.ReadAtLeastAsync(inicioDoArquivo, inicioDoArquivo.Length, throwOnEndOfStream: false);
+        conteudo.Position = 0;
 
-        if (ehAtualizacao && !VerificarForcaSenha(usuario.Senha)) return false;
+        var extensao = IdentificadorDeImagem.ObterExtensao(inicioDoArquivo.AsSpan(0, bytesLidos));
 
-        if (!string.IsNullOrWhiteSpace(usuario.Login)
-            && (await _usuarioRepository.BuscarPorCondicaoAsync(u => u.Login == usuario.Login && u.Id != usuario.Id)).Any())
+        if (extensao is null)
         {
-            Notificar("Já existe um usuário com o e-mail informado.");
-            return false;
+            Notificar("Envie uma imagem no formato JPEG, PNG ou WebP.");
+            return null;
         }
 
-        return true;
-    }
+        var usuario = await _usuarioRepository.ObterComPessoaAsync(_usuarioAtual.Id);
+        var fotoAnterior = usuario.Foto;
 
-    private bool VerificarForcaSenha(string senha)
-    {
-        if (senha.Length < 8)
-        {
-            Notificar("A senha deve conter no mínimo 8 caracteres.");
-            return false;
-        }
+        usuario.AtualizarFoto(await _armazenamentoDeFotos.SalvarAsync(conteudo, extensao));
+        await _usuarioRepository.SalvarAlteracoesAsync();
 
-        if (!(Regex.IsMatch(senha, "[a-z]") && Regex.IsMatch(senha, "[A-Z]") && Regex.IsMatch(senha, "[0-9]")))
-        {
-            Notificar("A senha deve conter letras maiúsculas, minúsculas e números.");
-            return false;
-        }
+        _armazenamentoDeFotos.Remover(fotoAnterior);
 
-        if (!Regex.IsMatch(senha, "[<>@!#$%^&*()_+\\[\\]{}|',./~`\\-=]"))
-        {
-            Notificar("A senha deve conter pelo menos um caractere especial.");
-            return false;
-        }
-
-        return true;
+        return usuario.Foto;
     }
 }

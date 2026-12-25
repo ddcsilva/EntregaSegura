@@ -1,26 +1,24 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using EntregaSegura.Application.Interfaces;
 using EntregaSegura.Application.Notifications;
 using EntregaSegura.Application.Services;
-using EntregaSegura.Domain.Entities;
 using EntregaSegura.Domain.Interfaces;
+using EntregaSegura.Infra.Data.Contexts;
+using EntregaSegura.Infra.Data.Inicializacao;
 using EntregaSegura.Infra.Data.Repositories;
 
 namespace EntregaSegura.Infra.IoC;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection ResolveDependencies(this IServiceCollection services)
+    public static IServiceCollection AddAplicacao(this IServiceCollection services, string connectionString)
     {
-        ResolverDependenciasRepository(services);
-        ResolverDependenciasServices(services);
-        ResolverOutrasDependencias(services);
+        services.AddSingleton(TimeProvider.System);
 
-        return services;
-    }
+        services.AddDbContext<EntregaSeguraContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<InicializadorDeBanco>();
 
-    private static void ResolverDependenciasRepository(this IServiceCollection services)
-    {
         services.AddScoped<ICondominioRepository, CondominioRepository>();
         services.AddScoped<IEntregaRepository, EntregaRepository>();
         services.AddScoped<IPessoaRepository, PessoaRepository>();
@@ -29,10 +27,9 @@ public static class DependencyInjection
         services.AddScoped<ITransportadoraRepository, TransportadoraRepository>();
         services.AddScoped<IUnidadeRepository, UnidadeRepository>();
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
-    }
 
-    private static void ResolverDependenciasServices(this IServiceCollection services)
-    {
+        services.AddScoped<INotificadorErros, NotificadorErros>();
+        services.AddScoped<IContaDeAcessoService, ContaDeAcessoService>();
         services.AddScoped<ICondominioService, CondominioService>();
         services.AddScoped<IEntregaService, EntregaService>();
         services.AddScoped<IFuncionarioService, FuncionarioService>();
@@ -40,12 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ITransportadoraService, TransportadoraService>();
         services.AddScoped<IUnidadeService, UnidadeService>();
         services.AddScoped<IUsuarioService, UsuarioService>();
-        services.AddScoped<IImagemService, ImagemService>();
-        services.AddScoped<IEmailService, EmailService>();
-    }
 
-    private static void ResolverOutrasDependencias(this IServiceCollection services)
-    {
-        services.AddScoped<INotificadorErros, NotificadorErros>();
+        return services;
     }
 }

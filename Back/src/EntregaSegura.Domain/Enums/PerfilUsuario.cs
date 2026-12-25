@@ -1,4 +1,4 @@
-namespace EntregaSegura.Domain.Entities.Enums;
+namespace EntregaSegura.Domain.Enums;
 
 public enum PerfilUsuario
 {

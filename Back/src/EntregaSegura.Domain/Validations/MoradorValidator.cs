@@ -1,6 +1,5 @@
 using FluentValidation;
 using EntregaSegura.Domain.Entities;
-using EntregaSegura.Domain.Validations.Helpers;
 
 namespace EntregaSegura.Domain.Validations;
 
@@ -8,12 +7,10 @@ public class MoradorValidator : AbstractValidator<Morador>
 {
     public MoradorValidator()
     {
-        RuleFor(c => c.Ramal)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido")
-            .GreaterThanOrEqualTo(1).WithMessage("O campo {PropertyName} não pode ser menor que 1")
-            .LessThanOrEqualTo(9999).WithMessage("O campo {PropertyName} não pode ser maior que 9999");
+        RuleFor(m => m.Ramal)
+            .InclusiveBetween(1, 9999).WithMessage("O campo {PropertyName} deve estar entre {From} e {To}");
 
         RuleFor(m => m.UnidadeId)
-            .NotEmpty().WithMessage("O campo {PropertyName} precisa ser fornecido");
+            .GreaterThan(0).WithMessage("O campo {PropertyName} precisa ser fornecido");
     }
 }

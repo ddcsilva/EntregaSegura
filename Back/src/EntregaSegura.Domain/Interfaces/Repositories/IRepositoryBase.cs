@@ -3,19 +3,21 @@ using EntregaSegura.Domain.Entities;
 
 namespace EntregaSegura.Domain.Interfaces;
 
-public interface IRepositoryBase<TEntity> : IDisposable where TEntity : EntityBase
+public interface IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    Task<IEnumerable<TEntity>> BuscarTodosAsync(bool rastrearAlteracoe = false);
-    Task<IEnumerable<TEntity>> BuscarPorCondicaoAsync(Expression<Func<TEntity, bool>> expression, bool rastrearAlteracoes = false);
+    Task<IReadOnlyList<TEntity>> BuscarTodosAsync();
+    Task<IReadOnlyList<TEntity>> BuscarPorCondicaoAsync(Expression<Func<TEntity, bool>> condicao);
     Task<TEntity> BuscarPorIdAsync(int id, bool rastrearAlteracoes = false);
+    Task<bool> ExisteAsync(Expression<Func<TEntity, bool>> condicao);
 
     void Adicionar(TEntity entity);
-    void Atualizar(TEntity entity);
+    void AdicionarVarios(IEnumerable<TEntity> entities);
     void Remover(TEntity entity);
-    
-    Task<bool> SalvarAlteracoesAsync();
 
-    Task IniciarTrasacaoAsync();
-    Task SalvarTransacaoAsync();
-    Task DescartarTransacaoAsync();
+    /// <summary>
+    /// Grava em uma única transação tudo o que foi alterado na requisição,
+    /// inclusive por outros repositórios.
+    /// </summary>
+    /// <exception cref="Common.ConflitoDeDadosException">Os dados conflitam com outra operação.</exception>
+    Task SalvarAlteracoesAsync();
 }

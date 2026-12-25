@@ -1,12 +1,14 @@
-using System.Net;
-using Microsoft.AspNetCore.Mvc;
+using EntregaSegura.API.Autenticacao;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
 [Route("api/transportadoras")]
+[Authorize(Roles = PerfisDeAcesso.Equipe)]
 public class TransportadorasController : MainController
 {
     private readonly ITransportadoraService _transportadoraService;
@@ -17,67 +19,36 @@ public class TransportadorasController : MainController
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<TransportadoraDTO>>> ObterTodasTransportadoras()
+    public async Task<ActionResult<IEnumerable<TransportadoraDTO>>> ObterTodas()
     {
-        var transportadoras = await _transportadoraService.ObterTodasTransportadorasAsync();
-        return Ok(transportadoras);
+        return Resposta(await _transportadoraService.ObterTodasAsync());
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<TransportadoraDTO>> ObterTransportadoraPorId(int id)
+    public async Task<ActionResult<TransportadoraDTO>> ObterPorId(int id)
     {
-        var transportadora = await _transportadoraService.ObterTransportadoraPorIdAsync(id);
-
-        if (transportadora == null) return NotFound();
-
-        return Ok(transportadora);
+        return Resposta(await _transportadoraService.ObterPorIdAsync(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Adicionar([FromBody] TransportadoraDTO transportadoraDTO)
+    public async Task<ActionResult<TransportadoraDTO>> Adicionar(TransportadoraDTO transportadoraDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _transportadoraService.AdicionarAsync(transportadoraDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(transportadoraDTO);
+        var criado = await _transportadoraService.AdicionarAsync(transportadoraDTO);
+        return RespostaDeCriacao(nameof(ObterPorId), criado, registro => registro.Id);
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<TransportadoraDTO>> Atualizar(int id, TransportadoraDTO transportadoraDTO)
     {
-        var transportadora = await _transportadoraService.ObterTransportadoraPorIdAsync(id);
+        if (!IdsConferem(id, transportadoraDTO.Id)) return Resposta();
 
-        if (transportadora == null) return NotFound();
-
-        if (id != transportadoraDTO.Id)
-        {
-            NotificarErro("Erro ao atualizar a transportadora: Id da requisição difere do Id do objeto");
-            return CustomResponse();
-        }
-
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _transportadoraService.AtualizarAsync(transportadoraDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(transportadoraDTO);
+        return Resposta(await _transportadoraService.AtualizarAsync(id, transportadoraDTO));
     }
 
     [HttpDelete("{id:int}")]
     public async Task<ActionResult> Remover(int id)
     {
-        var transportadoraDTO = await _transportadoraService.ObterTransportadoraPorIdAsync(id);
-
-        if (transportadoraDTO == null) return NotFound();
-
         await _transportadoraService.RemoverAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return NoContent();
+        return Resposta();
     }
 }

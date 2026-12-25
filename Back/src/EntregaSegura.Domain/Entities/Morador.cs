@@ -2,15 +2,15 @@ namespace EntregaSegura.Domain.Entities;
 
 public sealed class Morador : EntityBase
 {
-    private readonly IList<Entrega> _entregas;
+    private readonly List<Entrega> _entregas = [];
 
-    public Morador(int ramal, int unidadeId, int pessoaId)
+    private Morador() { }
+
+    public Morador(int ramal, int unidadeId, Pessoa pessoa)
     {
         Ramal = ramal;
         UnidadeId = unidadeId;
-        PessoaId = pessoaId;
-
-        _entregas = new List<Entrega>();
+        Pessoa = pessoa;
     }
 
     public int Ramal { get; private set; }
@@ -20,5 +20,11 @@ public sealed class Morador : EntityBase
     // Propriedades de Navegação
     public Unidade Unidade { get; private set; }
     public Pessoa Pessoa { get; private set; }
-    public IReadOnlyCollection<Entrega> Entregas => _entregas.ToArray();
+    public IReadOnlyCollection<Entrega> Entregas => _entregas;
+
+    public void Atualizar(int ramal, int unidadeId)
+    {
+        Ramal = ramal;
+        UnidadeId = unidadeId;
+    }
 }

@@ -1,7 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
+using EntregaSegura.API.Autenticacao;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
-using EntregaSegura.Domain.Entities;
+using EntregaSegura.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EntregaSegura.API.Controllers;
 
@@ -10,74 +12,63 @@ public class MoradoresController : MainController
 {
     private readonly IMoradorService _moradorService;
 
-    public MoradoresController(IMoradorService moradorService,
-                               INotificadorErros notificadorErros) : base(notificadorErros)
+    public MoradoresController(IMoradorService moradorService, INotificadorErros notificadorErros) : base(notificadorErros)
     {
         _moradorService = moradorService;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MoradorDTO>>> ObterTodosMoradores()
+    [Authorize(Roles = PerfisDeAcesso.Gestao)]
+    public async Task<ActionResult<IEnumerable<MoradorDTO>>> ObterTodos()
     {
-        var moradores = await _moradorService.ObterTodosMoradoresComUnidadeECondominioAsync();
-        return Ok(moradores);
+        return Resposta(await _moradorService.ObterTodosAsync());
+    }
+
+    /// <summary>Lista para escolher o destinatário de uma entrega, sem dados pessoais.</summary>
+    [HttpGet("resumo")]
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
+    public async Task<ActionResult<IEnumerable<MoradorResumoDTO>>> ObterResumo()
+    {
+        return Resposta(await _moradorService.ObterResumoAsync());
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<MoradorDTO>> ObterMoradorPorId(int id)
+    [Authorize(Roles = PerfisDeAcesso.Gestao)]
+    public async Task<ActionResult<MoradorDTO>> ObterPorId(int id)
     {
-        var morador = await _moradorService.ObterMoradorPorIdComUnidadeECondominioAsync(id);
-
-        if (morador == null) return NotFound();
-
-        return Ok(morador);
+        return Resposta(await _moradorService.ObterPorIdAsync(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Adicionar([FromBody] MoradorDTO moradorDTO)
+    [Authorize(Roles = PerfisDeAcesso.Gestao)]
+    public async Task<ActionResult<MoradorDTO>> Adicionar(MoradorDTO moradorDTO)
     {
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _moradorService.AdicionarAsync(moradorDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return CreatedAtAction(nameof(ObterMoradorPorId), new { moradorDTO.Id }, moradorDTO);
+        var criado = await _moradorService.AdicionarAsync(moradorDTO);
+        return RespostaDeCriacao(nameof(ObterPorId), criado, registro => registro.Id);
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Gestao)]
     public async Task<ActionResult<MoradorDTO>> Atualizar(int id, MoradorDTO moradorDTO)
     {
-        var morador = await _moradorService.ObterMoradorPorIdAsync(id);
+        if (!IdsConferem(id, moradorDTO.Id)) return Resposta();
 
-        if (morador == null) return NotFound();
+        return Resposta(await _moradorService.AtualizarAsync(id, moradorDTO));
+    }
 
-        if (id != moradorDTO.Id)
-        {
-            NotificarErro("Erro ao atualizar morador: Id da requisição difere do Id do objeto");
-            return CustomResponse();
-        }
-
-        if (!ModelState.IsValid) return CustomResponse(ModelState);
-
-        await _moradorService.AtualizarAsync(moradorDTO);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return Ok(moradorDTO);
+    [HttpPost("{id:int}/reenviar-acesso")]
+    [Authorize(Roles = PerfisDeAcesso.Gestao)]
+    public async Task<ActionResult> ReenviarAcesso(int id)
+    {
+        await _moradorService.ReenviarAcessoAsync(id);
+        return Resposta();
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = PerfisDeAcesso.Gestao)]
     public async Task<ActionResult> Remover(int id)
     {
-        var moradorDTO = await _moradorService.ObterMoradorPorIdAsync(id);
-
-        if (moradorDTO == null) return NotFound();
-
         await _moradorService.RemoverAsync(id);
-
-        if (!OperacaoValida()) return CustomResponse();
-
-        return NoContent();
+        return Resposta();
     }
 }

@@ -2,12 +2,13 @@ using EntregaSegura.Application.DTOs;
 
 namespace EntregaSegura.Application.Interfaces;
 
-public interface ITransportadoraService : IDisposable
+public interface ITransportadoraService
 {
-    Task<IEnumerable<TransportadoraDTO>> ObterTodasTransportadorasAsync();
-    Task<TransportadoraDTO> ObterTransportadoraPorIdAsync(int id, bool rastrearAlteracoes = false);
+    Task<IEnumerable<TransportadoraDTO>> ObterTodasAsync();
+    Task<TransportadoraDTO> ObterPorIdAsync(int id);
 
-    Task<bool> AdicionarAsync(TransportadoraDTO transportadoraDTO);
-    Task<bool> AtualizarAsync(TransportadoraDTO transportadoraDTO);
+    /// <returns>O registro salvo, ou nulo se houver erros no notificador.</returns>
+    Task<TransportadoraDTO> AdicionarAsync(TransportadoraDTO transportadoraDTO);
+    Task<TransportadoraDTO> AtualizarAsync(int id, TransportadoraDTO transportadoraDTO);
     Task<bool> RemoverAsync(int id);
 }

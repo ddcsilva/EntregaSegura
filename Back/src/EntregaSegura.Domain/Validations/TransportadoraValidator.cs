@@ -8,6 +8,8 @@ public class TransportadoraValidator : AbstractValidator<Transportadora>
 {
     public TransportadoraValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
         RuleFor(c => c.Nome)
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
             .Length(2, 100).WithMessage("O campo {PropertyName} deve ter entre {MinLength} e {MaxLength} caracteres");

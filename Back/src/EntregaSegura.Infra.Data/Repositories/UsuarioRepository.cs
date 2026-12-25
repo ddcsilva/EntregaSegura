@@ -1,36 +1,51 @@
 using EntregaSegura.Domain.Entities;
 using EntregaSegura.Domain.Interfaces;
+using EntregaSegura.Domain.Models;
 using EntregaSegura.Infra.Data.Contexts;
 using Microsoft.EntityFrameworkCore;
 
-namespace EntregaSegura.Infra.Data.Repositories
+namespace EntregaSegura.Infra.Data.Repositories;
+
+public class UsuarioRepository : RepositoryBase<Usuario>, IUsuarioRepository
 {
-    public class UsuarioRepository : RepositoryBase<Usuario>, IUsuarioRepository
+    public UsuarioRepository(EntregaSeguraContext context) : base(context) { }
+
+    public Task<Usuario> ObterPorLoginAsync(string login)
     {
-        public UsuarioRepository(EntregaSeguraContext context) : base(context) { }
+        return _dbSet.Include(u => u.Pessoa).FirstOrDefaultAsync(u => u.Login == login);
+    }
 
-        public async Task<Usuario> ObterUsuarioPorLoginComDadosPessoaAsync(string login, bool rastrearAlteracoes = false)
-        {
-            IQueryable<Usuario> query = _context.Usuarios
-                .Include(u => u.Pessoa)
-                .Where(u => u.Login == login);
+    public Task<Usuario> ObterComPessoaAsync(int id)
+    {
+        return _dbSet.Include(u => u.Pessoa).FirstOrDefaultAsync(u => u.Id == id);
+    }
 
-            if (!rastrearAlteracoes)
-                query = query.AsNoTracking();
+    public Task<Usuario> ObterPorPessoaAsync(int pessoaId)
+    {
+        return _dbSet.FirstOrDefaultAsync(u => u.PessoaId == pessoaId);
+    }
 
-            return await query.FirstOrDefaultAsync();
-        }
+    public Task<DadosDeAcesso> ObterDadosDeAcessoAsync(int usuarioId)
+    {
+        var consulta =
+            from usuario in _context.Usuarios
+            where usuario.Id == usuarioId
+            from funcionario in _context.Funcionarios.Where(f => f.PessoaId == usuario.PessoaId).DefaultIfEmpty()
+            from morador in _context.Moradores.Where(m => m.PessoaId == usuario.PessoaId).DefaultIfEmpty()
+            select new DadosDeAcesso
+            {
+                UsuarioId = usuario.Id,
+                Perfil = usuario.Perfil,
+                SeloDeSeguranca = usuario.SeloDeSeguranca,
+                DeveTrocarSenha = usuario.DeveTrocarSenha,
+                FuncionarioId = funcionario == null ? null : funcionario.Id,
+                DataDemissao = funcionario == null ? null : funcionario.DataDemissao,
+                CondominioId = funcionario != null
+                    ? funcionario.CondominioId
+                    : morador != null ? morador.Unidade.CondominioId : null,
+                UnidadeId = morador == null ? null : morador.UnidadeId
+            };
 
-        public async Task<Usuario> ObterUsuarioPorPessoaAsync(int pessoaId, bool rastrearAlteracoes = false)
-        {
-            IQueryable<Usuario> query = _context.Usuarios
-                .Include(u => u.Pessoa)
-                .Where(u => u.PessoaId == pessoaId);
-
-            if (!rastrearAlteracoes)
-                query = query.AsNoTracking();
-
-            return await query.FirstOrDefaultAsync();
-        }
+        return consulta.AsNoTracking().FirstOrDefaultAsync();
     }
 }
