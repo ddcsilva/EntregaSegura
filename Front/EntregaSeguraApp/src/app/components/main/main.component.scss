@@ -32,7 +32,7 @@ mat-divider {
 }
 
 .menu-button {
-  --mdc-text-button-label-text-color: white;
+  --mat-button-text-label-text-color: white;
 
   width: 100%;
   justify-content: flex-start;
@@ -46,7 +46,7 @@ mat-divider {
 
   &:hover,
   &.ativo {
-    --mdc-text-button-label-text-color: #00aaff;
+    --mat-button-text-label-text-color: #00aaff;
   }
 }
 
