@@ -54,8 +54,8 @@ p {
     white-space: nowrap;
   }
 
-  th.mat-header-cell,
-  td.mat-cell {
+  th.mat-mdc-header-cell,
+  td.mat-mdc-cell {
     padding-right: 16px;
   }
 }
@@ -102,7 +102,7 @@ p {
   max-width: 900px;
   margin: 1em auto;
 
-  .mat-form-field,
+  .mat-mdc-form-field,
   .botao-largo {
     width: 100%;
   }

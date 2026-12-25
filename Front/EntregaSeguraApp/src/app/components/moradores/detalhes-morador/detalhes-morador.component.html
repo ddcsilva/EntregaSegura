@@ -13,7 +13,7 @@
 
         <div class="campos">
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Condomínio</mat-label>
                     <mat-select formControlName="condominioId" required>
                         <mat-option *ngFor="let condominio of condominios" [value]="condominio.id">{{condominio.nome}}</mat-option>
@@ -24,7 +24,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Unidade</mat-label>
                     <mat-select formControlName="unidadeId" required>
                         <mat-option *ngFor="let unidade of unidades" [value]="unidade.id">{{unidade.descricaoUnidade}}</mat-option>
@@ -35,7 +35,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Ramal</mat-label>
                     <input formControlName="ramal" matInput type="number" required>
                     <mat-icon matSuffix>phone_in_talk</mat-icon>

@@ -50,7 +50,7 @@ describe('Telas', () => {
 
   const linhas = (tela: ComponentFixture<unknown>): string[] => {
     tela.detectChanges();
-    return Array.from(tela.nativeElement.querySelectorAll('tr.mat-row') as NodeListOf<HTMLElement>).map(linha => linha.innerText);
+    return Array.from(tela.nativeElement.querySelectorAll('tr.mat-mdc-row') as NodeListOf<HTMLElement>).map(linha => linha.innerText);
   };
 
   afterEach(() => localStorage.clear());

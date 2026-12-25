@@ -4,7 +4,7 @@
 
         <div class="campos">
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Nome</mat-label>
                     <input formControlName="nome" matInput required>
                     <mat-icon matSuffix>business</mat-icon>
@@ -13,7 +13,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>CNPJ</mat-label>
                     <input formControlName="cnpj" matInput mask="AA.AAA.AAA/AAAA-00" class="maiusculas" required>
                     <mat-icon matSuffix>business_center</mat-icon>
@@ -22,7 +22,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>E-mail</mat-label>
                     <input formControlName="email" matInput type="email" required>
                     <mat-icon matSuffix>mail</mat-icon>
@@ -31,7 +31,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Telefone</mat-label>
                     <input formControlName="telefone" matInput mask="(00) 0000-0000||(00) 00000-0000" required>
                     <mat-icon matSuffix>phone</mat-icon>
@@ -44,7 +44,7 @@
 
         <div class="campos">
             <div class="campo-com-botao">
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>CEP</mat-label>
                     <input formControlName="cep" matInput mask="00000-000" (blur)="buscarCepAlterado()" required>
                     <mat-error>{{erroDe('cep')}}</mat-error>
@@ -55,7 +55,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Logradouro</mat-label>
                     <input formControlName="logradouro" matInput required>
                     <mat-icon matSuffix>location_on</mat-icon>
@@ -64,7 +64,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Número</mat-label>
                     <input formControlName="numero" matInput type="number" required>
                     <mat-icon matSuffix>place</mat-icon>
@@ -73,7 +73,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Bairro</mat-label>
                     <input formControlName="bairro" matInput required>
                     <mat-icon matSuffix>place</mat-icon>
@@ -82,7 +82,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Cidade</mat-label>
                     <input formControlName="cidade" matInput required>
                     <mat-icon matSuffix>place</mat-icon>
@@ -91,7 +91,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Estado</mat-label>
                     <mat-select formControlName="estado" required>
                         <mat-option *ngFor="let estado of estados" [value]="estado">{{estado}}</mat-option>
@@ -106,7 +106,7 @@
 
         <div class="campos">
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Quantidade de Blocos</mat-label>
                     <input formControlName="quantidadeBlocos" matInput type="number" required>
                     <mat-icon matSuffix>apartment</mat-icon>
@@ -115,7 +115,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Andares por Bloco</mat-label>
                     <input formControlName="quantidadeAndares" matInput type="number" required>
                     <mat-icon matSuffix>apartment</mat-icon>
@@ -124,7 +124,7 @@
             </div>
 
             <div>
-                <mat-form-field appearance="standard">
+                <mat-form-field>
                     <mat-label>Unidades por Andar</mat-label>
                     <input formControlName="quantidadeUnidades" matInput type="number" required>
                     <mat-icon matSuffix>apartment</mat-icon>

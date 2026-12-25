@@ -24,7 +24,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { NgxMaskModule } from 'ngx-mask';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AlterarSenhaComponent } from './components/alterar-senha/alterar-senha.component';
@@ -108,9 +108,10 @@ registerLocaleData(ptBr);
     MatTableModule,
     MatToolbarModule,
     MatTooltipModule,
-    NgxMaskModule.forRoot()
+    NgxMaskDirective
   ],
   providers: [
+    provideNgxMask(),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DateAdapter, useClass: DataBrasileiraAdapter },
     { provide: MatPaginatorIntl, useFactory: obterPaginatorIntlPortugues },
