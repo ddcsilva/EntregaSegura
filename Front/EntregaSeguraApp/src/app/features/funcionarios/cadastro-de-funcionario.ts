@@ -17,10 +17,27 @@ import { MatInput } from '@angular/material/input';
 import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
 
 @Component({
-    selector: 'app-detalhes-funcionario',
-    templateUrl: './cadastro-de-funcionario.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatButton, MatIcon, CamposDePessoa, MatFormField, MatLabel, MatSelect, MatOption, MatSuffix, MatError, MatInput, MatDatepickerInput, MatDatepickerToggle, MatDatepicker]
+  selector: 'app-detalhes-funcionario',
+  templateUrl: './cadastro-de-funcionario.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MolduraDeFormulario,
+    MatButton,
+    MatIcon,
+    CamposDePessoa,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatSuffix,
+    MatError,
+    MatInput,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatDatepicker
+  ]
 })
 export class CadastroDeFuncionario extends FormularioDePessoa<Funcionario> implements OnInit {
   public readonly rotaDaLista = '/funcionarios';
@@ -34,7 +51,7 @@ export class CadastroDeFuncionario extends FormularioDePessoa<Funcionario> imple
 
   override ngOnInit(): void {
     super.ngOnInit();
-    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => this.condominios = condominios);
+    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => (this.condominios = condominios));
   }
 
   protected criarFormulario(): FormGroup {

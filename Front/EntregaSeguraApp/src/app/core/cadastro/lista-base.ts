@@ -65,7 +65,7 @@ export abstract class ListaBase<T extends { id: number }> implements OnInit {
 
   protected carregar(): void {
     this.service.obterTodos().subscribe({
-      next: itens => this.dataSource.data = itens,
+      next: itens => (this.dataSource.data = itens),
       error: erro => this.mensagens.erro(erro)
     });
   }

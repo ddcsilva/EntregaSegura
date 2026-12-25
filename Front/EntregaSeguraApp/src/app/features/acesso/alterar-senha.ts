@@ -12,10 +12,10 @@ import { MatFormField, MatLabel, MatError, MatHint } from '@angular/material/for
 import { MatInput } from '@angular/material/input';
 
 @Component({
-    selector: 'app-alterar-senha',
-    templateUrl: './alterar-senha.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatFormField, MatLabel, MatInput, MatError, MatHint]
+  selector: 'app-alterar-senha',
+  templateUrl: './alterar-senha.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatFormField, MatLabel, MatInput, MatError, MatHint]
 })
 export class AlterarSenha {
   private readonly formBuilder = inject(FormBuilder);
@@ -34,7 +34,9 @@ export class AlterarSenha {
 
   constructor() {
     // A confirmação precisa ser conferida de novo quando a senha muda
-    this.formulario.get('novaSenha')?.valueChanges.subscribe(() => this.formulario.get('confirmacao')?.updateValueAndValidity());
+    this.formulario
+      .get('novaSenha')
+      ?.valueChanges.subscribe(() => this.formulario.get('confirmacao')?.updateValueAndValidity());
   }
 
   public salvar(): void {
@@ -49,13 +51,16 @@ export class AlterarSenha {
 
     this.salvando = true;
 
-    this.usuarioService.alterarSenha(senhaAtual, novaSenha).pipe(finalize(() => this.salvando = false)).subscribe({
-      next: () => {
-        this.mensagens.sucesso('Senha alterada com sucesso!');
-        this.router.navigate(['/entregas']);
-      },
-      error: erro => this.mensagens.erro(erro)
-    });
+    this.usuarioService
+      .alterarSenha(senhaAtual, novaSenha)
+      .pipe(finalize(() => (this.salvando = false)))
+      .subscribe({
+        next: () => {
+          this.mensagens.sucesso('Senha alterada com sucesso!');
+          this.router.navigate(['/entregas']);
+        },
+        error: erro => this.mensagens.erro(erro)
+      });
   }
 
   public limpar(): void {

@@ -18,5 +18,10 @@ export const ITENS_DO_MENU = [
   { rota: '/moradores', icone: 'people', texto: 'Moradores', perfis: PERFIS_POR_AREA.moradores },
   { rota: '/entregas', icone: 'inventory', texto: 'Entregas', perfis: PERFIS_POR_AREA.entregas },
   { rota: '/funcionarios', icone: 'work', texto: 'Funcionários', perfis: PERFIS_POR_AREA.funcionarios },
-  { rota: '/transportadoras', icone: 'local_shipping', texto: 'Transportadoras', perfis: PERFIS_POR_AREA.transportadoras }
+  {
+    rota: '/transportadoras',
+    icone: 'local_shipping',
+    texto: 'Transportadoras',
+    perfis: PERFIS_POR_AREA.transportadoras
+  }
 ];

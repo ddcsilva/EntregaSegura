@@ -3,7 +3,6 @@ import { FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angula
 import { switchMap } from 'rxjs';
 import { Condominio } from './condominio.model';
 import { CondominiosApi } from './condominios-api';
-import { UnidadesApi } from '@app/features/unidades';
 import { FormularioBase } from '@app/core/cadastro/formulario-base';
 import { ESTADOS } from './estados';
 import { LIMITES_DO_CONDOMINIO } from './limites-do-condominio';
@@ -18,10 +17,24 @@ import { MatMiniFabButton } from '@angular/material/button';
 import { MatSelect, MatOption } from '@angular/material/select';
 
 @Component({
-    selector: 'app-detalhes-condominio',
-    templateUrl: './cadastro-de-condominio.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatFormField, MatLabel, MatInput, MatIcon, MatSuffix, MatError, NgxMaskDirective, MatMiniFabButton, MatSelect, MatOption]
+  selector: 'app-detalhes-condominio',
+  templateUrl: './cadastro-de-condominio.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MolduraDeFormulario,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatIcon,
+    MatSuffix,
+    MatError,
+    NgxMaskDirective,
+    MatMiniFabButton,
+    MatSelect,
+    MatOption
+  ]
 })
 export class CadastroDeCondominio extends FormularioBase<Condominio> {
   public readonly rotaDaLista = '/condominios';
@@ -29,7 +42,6 @@ export class CadastroDeCondominio extends FormularioBase<Condominio> {
 
   protected readonly tituloDeCriacao = 'Novo Condomínio';
   protected readonly service = inject(CondominiosApi);
-  private readonly unidadeService = inject(UnidadesApi);
   private readonly cepService = inject(CepApi);
   private ultimoCep = '';
 
@@ -53,7 +65,10 @@ export class CadastroDeCondominio extends FormularioBase<Condominio> {
 
   protected criarFormulario(): FormGroup {
     const { blocos, andares, unidadesPorAndar } = LIMITES_DO_CONDOMINIO;
-    const texto = (maximo: number) => ['', [Validators.required, Validators.minLength(2), Validators.maxLength(maximo)]];
+    const texto = (maximo: number) => [
+      '',
+      [Validators.required, Validators.minLength(2), Validators.maxLength(maximo)]
+    ];
     const inteiro = (maximo: number) => ['', [Validators.required, ValidadorCampos.inteiroEntre(1, maximo)]];
 
     return this.formBuilder.group({
@@ -105,18 +120,16 @@ export class CadastroDeCondominio extends FormularioBase<Condominio> {
     const { quantidadeBlocos, quantidadeAndares, quantidadeUnidades } = condominio;
     const total = quantidadeBlocos * quantidadeAndares * quantidadeUnidades;
 
-    this.dialogos.confirmar({
-      titulo: 'Criação de Unidades',
-      mensagem: `Deseja criar agora as ${total} unidades do condomínio "${condominio.nome}"?`,
-      informacaoAdicional: `São ${quantidadeBlocos} bloco(s), com ${quantidadeAndares} andar(es) e ${quantidadeUnidades} unidade(s) por andar. Também é possível cadastrar as unidades depois, uma a uma.`
-    }).pipe(switchMap(() => this.unidadeService.adicionarEmMassa({
-      condominioId: condominio.id,
-      quantidadeBlocos,
-      quantidadeAndaresPorBloco: quantidadeAndares,
-      quantidadeUnidadesPorAndar: quantidadeUnidades
-    }))).subscribe({
-      next: () => this.mensagens.sucesso('Unidades criadas com sucesso!'),
-      error: erro => this.mensagens.erro(erro)
-    });
+    this.dialogos
+      .confirmar({
+        titulo: 'Criação de Unidades',
+        mensagem: `Deseja criar agora as ${total} unidades do condomínio "${condominio.nome}"?`,
+        informacaoAdicional: `São ${quantidadeBlocos} bloco(s), com ${quantidadeAndares} andar(es) e ${quantidadeUnidades} unidade(s) por andar. Também é possível cadastrar as unidades depois, uma a uma.`
+      })
+      .pipe(switchMap(() => this.service.criarUnidades(condominio)))
+      .subscribe({
+        next: () => this.mensagens.sucesso('Unidades criadas com sucesso!'),
+        error: erro => this.mensagens.erro(erro)
+      });
   }
 }

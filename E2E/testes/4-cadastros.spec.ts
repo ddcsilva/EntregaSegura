@@ -68,11 +68,12 @@ test.describe('administrador', () => {
 
   test('unidade: respeita o tamanho do condomínio, edita e exclui', async ({ tela }) => {
     // O Jardim das Flores tem 1 bloco, 3 andares e 4 unidades por andar, todas já cadastradas
+    const linhaDoTerceiroAndar = (numero: number) => tela.page.getByRole('row', { name: new RegExp(`^1 3 ${numero} `) });
     const noTerceiroAndar = async (numero: number) => {
       await tela.ir('/unidades');
       await tela.escolher('Condomínio', JARDIM_DAS_FLORES);
       await tela.pesquisar(String(numero));
-      return tela.linhas(new RegExp(`^\\s*1\\s+3\\s+${numero}\\s`));
+      return linhaDoTerceiroAndar(numero);
     };
 
     await (await noTerceiroAndar(4)).getByLabel('Excluir').click();
@@ -84,7 +85,7 @@ test.describe('administrador', () => {
     await tela.preencher({ 'Número': 4 });
     await tela.salvar();
     await expect(await noTerceiroAndar(4)).toHaveCount(1);
-    await expect(tela.linhas(/^\s*1\s+3\s+3\s/)).toHaveCount(0);
+    await expect(linhaDoTerceiroAndar(3)).toHaveCount(0);
 
     await tela.ir('/unidades/novo');
     await tela.escolher('Condomínio', JARDIM_DAS_FLORES);

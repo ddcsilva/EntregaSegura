@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Perfil } from './perfil';
 import { Avisos } from '@app/core/avisos/avisos';
-import { criarToken } from '../../../testes/token';
+import { criarToken } from '@testes/token';
 import { autenticacaoGuard } from './autenticacao.guard';
 import { perfilGuard } from './perfil.guard';
 

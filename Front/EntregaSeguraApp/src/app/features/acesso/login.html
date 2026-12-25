@@ -4,19 +4,25 @@
     <form [formGroup]="formulario" (ngSubmit)="entrar()">
       <mat-form-field class="login-input" appearance="outline">
         <mat-label>E-mail ou usuário</mat-label>
-        <input formControlName="login" matInput autocomplete="username" required>
+        <input formControlName="login" matInput autocomplete="username" required />
         <mat-icon matSuffix>mail_outline</mat-icon>
         <mat-error>Por favor, insira seu e-mail ou usuário.</mat-error>
       </mat-form-field>
 
       <mat-form-field class="login-input" appearance="outline">
         <mat-label>Senha</mat-label>
-        <input type="password" formControlName="senha" matInput autocomplete="current-password" required>
+        <input type="password" formControlName="senha" matInput autocomplete="current-password" required />
         <mat-icon matSuffix>lock</mat-icon>
         <mat-error>Por favor, insira sua senha.</mat-error>
       </mat-form-field>
 
-      <button [disabled]="formulario.invalid || carregando" mat-raised-button color="primary" class="login-button" type="submit">
+      <button
+        [disabled]="formulario.invalid || carregando"
+        mat-raised-button
+        color="primary"
+        class="login-button"
+        type="submit"
+      >
         <div class="button-content">
           @if (carregando) {
             <mat-spinner color="accent" diameter="20" />

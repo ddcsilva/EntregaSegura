@@ -14,10 +14,22 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 
 @Component({
-    selector: 'app-detalhes-unidade',
-    templateUrl: './cadastro-de-unidade.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatFormField, MatLabel, MatSelect, MatOption, MatIcon, MatSuffix, MatError, MatInput]
+  selector: 'app-detalhes-unidade',
+  templateUrl: './cadastro-de-unidade.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MolduraDeFormulario,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatIcon,
+    MatSuffix,
+    MatError,
+    MatInput
+  ]
 })
 export class CadastroDeUnidade extends FormularioBase<Unidade> implements OnInit {
   public readonly rotaDaLista = '/unidades';
@@ -29,7 +41,7 @@ export class CadastroDeUnidade extends FormularioBase<Unidade> implements OnInit
 
   override ngOnInit(): void {
     super.ngOnInit();
-    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => this.condominios = condominios);
+    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => (this.condominios = condominios));
   }
 
   protected criarFormulario(): FormGroup {

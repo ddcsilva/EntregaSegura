@@ -1,8 +1,10 @@
-<h2 mat-dialog-title>{{dados.titulo}}</h2>
+<h2 mat-dialog-title>{{ dados.titulo }}</h2>
 <mat-dialog-content class="mat-typography">
-  <p><strong>{{dados.mensagem}}</strong></p>
+  <p>
+    <strong>{{ dados.mensagem }}</strong>
+  </p>
   @if (dados.informacaoAdicional) {
-    <p>{{dados.informacaoAdicional}}</p>
+    <p>{{ dados.informacaoAdicional }}</p>
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">

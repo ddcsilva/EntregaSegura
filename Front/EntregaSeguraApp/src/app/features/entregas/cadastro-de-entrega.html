@@ -1,5 +1,12 @@
 <form [formGroup]="formulario" (ngSubmit)="salvar()">
-  <app-moldura-formulario icone="inventory" [titulo]="titulo" [rotaDeVolta]="rotaDaLista" [salvando]="salvando" [somenteLeitura]="formulario.disabled" (limpar)="limpar()">
+  <app-moldura-formulario
+    icone="inventory"
+    [titulo]="titulo"
+    [rotaDeVolta]="rotaDaLista"
+    [salvando]="salvando"
+    [somenteLeitura]="formulario.disabled"
+    (limpar)="limpar()"
+  >
     <h2>Informações da Entrega</h2>
 
     <div class="campos">
@@ -8,11 +15,11 @@
           <mat-label>Transportadora</mat-label>
           <mat-select formControlName="transportadoraId" required>
             @for (transportadora of transportadoras; track transportadora) {
-              <mat-option [value]="transportadora.id">{{transportadora.nome}}</mat-option>
+              <mat-option [value]="transportadora.id">{{ transportadora.nome }}</mat-option>
             }
           </mat-select>
           <mat-icon matSuffix>local_shipping</mat-icon>
-          <mat-error>{{erroDe('transportadoraId')}}</mat-error>
+          <mat-error>{{ erroDe('transportadoraId') }}</mat-error>
         </mat-form-field>
       </div>
 
@@ -21,30 +28,37 @@
           <mat-label>Morador</mat-label>
           <mat-select formControlName="moradorId" required>
             @for (morador of moradores; track morador) {
-              <mat-option [value]="morador.id">{{morador.nome}} ({{morador.descricaoUnidade}})</mat-option>
+              <mat-option [value]="morador.id">{{ morador.nome }} ({{ morador.descricaoUnidade }})</mat-option>
             }
           </mat-select>
           <mat-icon matSuffix>person</mat-icon>
-          <mat-error>{{erroDe('moradorId')}}</mat-error>
+          <mat-error>{{ erroDe('moradorId') }}</mat-error>
         </mat-form-field>
       </div>
 
       <div>
         <mat-form-field>
           <mat-label>Descrição</mat-label>
-          <input formControlName="descricao" matInput required>
+          <input formControlName="descricao" matInput required />
           <mat-icon matSuffix>notes</mat-icon>
-          <mat-error>{{erroDe('descricao')}}</mat-error>
+          <mat-error>{{ erroDe('descricao') }}</mat-error>
         </mat-form-field>
       </div>
 
       <div>
         <mat-form-field>
           <mat-label>Data de Recebimento</mat-label>
-          <input formControlName="dataRecebimento" matInput placeholder="dd/mm/aaaa" [matDatepicker]="seletorDataRecebimento" [max]="hoje" required>
+          <input
+            formControlName="dataRecebimento"
+            matInput
+            placeholder="dd/mm/aaaa"
+            [matDatepicker]="seletorDataRecebimento"
+            [max]="hoje"
+            required
+          />
           <mat-datepicker-toggle matSuffix [for]="seletorDataRecebimento" />
           <mat-datepicker #seletorDataRecebimento />
-          <mat-error>{{erroDe('dataRecebimento')}}</mat-error>
+          <mat-error>{{ erroDe('dataRecebimento') }}</mat-error>
         </mat-form-field>
       </div>
 
@@ -52,14 +66,14 @@
         <div>
           <mat-form-field>
             <mat-label>Status</mat-label>
-            <input matInput [value]="registro.status" disabled>
+            <input matInput [value]="registro.status" disabled />
             <mat-icon matSuffix>done</mat-icon>
           </mat-form-field>
         </div>
         <div>
           <mat-form-field>
             <mat-label>Recebida por</mat-label>
-            <input matInput [value]="registro.nomeFuncionario" disabled>
+            <input matInput [value]="registro.nomeFuncionario" disabled />
             <mat-icon matSuffix>work</mat-icon>
           </mat-form-field>
         </div>
@@ -67,7 +81,7 @@
           <div>
             <mat-form-field>
               <mat-label>Data de Retirada</mat-label>
-              <input matInput [value]="registro.dataRetirada | date: 'dd/MM/yyyy HH:mm'" disabled>
+              <input matInput [value]="registro.dataRetirada | date: 'dd/MM/yyyy HH:mm'" disabled />
               <mat-icon matSuffix>event_available</mat-icon>
             </mat-form-field>
           </div>

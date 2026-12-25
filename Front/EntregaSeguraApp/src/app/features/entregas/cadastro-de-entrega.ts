@@ -18,10 +18,26 @@ import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular
 import { DatePipe } from '@angular/common';
 
 @Component({
-    selector: 'app-detalhes-entrega',
-    templateUrl: './cadastro-de-entrega.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatFormField, MatLabel, MatSelect, MatOption, MatIcon, MatSuffix, MatError, MatInput, MatDatepickerInput, MatDatepickerToggle, MatDatepicker, DatePipe]
+  selector: 'app-detalhes-entrega',
+  templateUrl: './cadastro-de-entrega.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MolduraDeFormulario,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatIcon,
+    MatSuffix,
+    MatError,
+    MatInput,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatDatepicker,
+    DatePipe
+  ]
 })
 export class CadastroDeEntrega extends FormularioBase<Entrega> implements OnInit {
   public readonly rotaDaLista = '/entregas';
@@ -36,8 +52,11 @@ export class CadastroDeEntrega extends FormularioBase<Entrega> implements OnInit
 
   override ngOnInit(): void {
     super.ngOnInit();
-    this.carregarOpcoes(this.moradorService.obterResumo(), moradores => this.moradores = moradores);
-    this.carregarOpcoes(this.transportadoraService.obterTodos(), transportadoras => this.transportadoras = transportadoras);
+    this.carregarOpcoes(this.moradorService.obterResumo(), moradores => (this.moradores = moradores));
+    this.carregarOpcoes(
+      this.transportadoraService.obterTodos(),
+      transportadoras => (this.transportadoras = transportadoras)
+    );
   }
 
   protected criarFormulario(): FormGroup {

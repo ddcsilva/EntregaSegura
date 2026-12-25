@@ -4,7 +4,7 @@
       <mat-icon>menu</mat-icon>
     </button>
   }
-  <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo">
+  <img src="/assets/imagens/entrega-segura-logo.png" alt="" class="logo" />
   EntregaSegura
 </mat-toolbar>
 
@@ -14,22 +14,28 @@
 
 <mat-sidenav-container>
   <mat-sidenav #sidenav class="mat-elevation-z8" [mode]="telaPequena ? 'over' : 'side'" [opened]="!telaPequena">
-    <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')">
-    <button type="button" class="botao-foto" aria-label="Trocar foto" matTooltip="Trocar foto"
-      [disabled]="$safeNavigationMigration(sessao?.deveTrocarSenha)" (click)="campoFoto.click()">
-      <img class="avatar mat-elevation-z8" [src]="foto" (error)="foto = fotoPadrao" alt="">
+    <input type="file" hidden #campoFoto (change)="enviarFoto($event)" [accept]="tiposDeFoto.join(',')" />
+    <button
+      type="button"
+      class="botao-foto"
+      aria-label="Trocar foto"
+      matTooltip="Trocar foto"
+      [disabled]="$safeNavigationMigration(sessao?.deveTrocarSenha)"
+      (click)="campoFoto.click()"
+    >
+      <img class="avatar mat-elevation-z8" [src]="foto" (error)="foto = fotoPadrao" alt="" />
     </button>
 
-    <h4 class="name">{{sessao?.nome}}</h4>
-    <p class="designation">{{sessao?.perfil}}</p>
+    <h4 class="name">{{ sessao?.nome }}</h4>
+    <p class="designation">{{ sessao?.perfil }}</p>
 
     <mat-divider />
 
     <nav (click)="telaPequena && sidenav.close()">
       @for (item of itensDoMenu; track item) {
         <a mat-button class="menu-button" [routerLink]="item.rota" routerLinkActive="ativo">
-          <mat-icon>{{item.icone}}</mat-icon>
-          <span>{{item.texto}}</span>
+          <mat-icon>{{ item.icone }}</mat-icon>
+          <span>{{ item.texto }}</span>
         </a>
       }
 

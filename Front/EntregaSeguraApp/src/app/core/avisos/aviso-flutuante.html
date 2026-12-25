@@ -1,8 +1,8 @@
-<mat-icon>{{icone}}</mat-icon>
+<mat-icon>{{ icone }}</mat-icon>
 <div class="texto">
-  <strong>{{aviso.titulo}}</strong>
+  <strong>{{ aviso.titulo }}</strong>
   @for (mensagem of aviso.mensagens; track mensagem) {
-    <p>{{mensagem}}</p>
+    <p>{{ mensagem }}</p>
   }
 </div>
 <button mat-icon-button type="button" aria-label="Fechar aviso" (click)="fechar()">

@@ -12,11 +12,25 @@ import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
-    selector: 'app-login',
-    templateUrl: './login.html',
-    styleUrl: './login.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatCard, MatCardTitle, MatCardContent, FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatIcon, MatSuffix, MatError, MatButton, MatProgressSpinner]
+  selector: 'app-login',
+  templateUrl: './login.html',
+  styleUrl: './login.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    MatCard,
+    MatCardTitle,
+    MatCardContent,
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatIcon,
+    MatSuffix,
+    MatError,
+    MatButton,
+    MatProgressSpinner
+  ]
 })
 export class Login {
   private readonly formBuilder = inject(FormBuilder);
@@ -35,13 +49,16 @@ export class Login {
 
     this.carregando = true;
 
-    this.autenticacaoService.autenticar(this.formulario.value).pipe(finalize(() => this.carregando = false)).subscribe({
-      next: () => this.router.navigate(['/entregas']),
-      error: erro => {
-        // Mantém o login digitado, para corrigir só a senha
-        this.formulario.get('senha')?.reset('');
-        this.mensagens.erro(erro);
-      }
-    });
+    this.autenticacaoService
+      .autenticar(this.formulario.value)
+      .pipe(finalize(() => (this.carregando = false)))
+      .subscribe({
+        next: () => this.router.navigate(['/entregas']),
+        error: erro => {
+          // Mantém o login digitado, para corrigir só a senha
+          this.formulario.get('senha')?.reset('');
+          this.mensagens.erro(erro);
+        }
+      });
   }
 }

@@ -22,11 +22,26 @@ const FOTO_PADRAO = '/assets/imagens/usuarios/sem-foto.png';
 const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
 
 @Component({
-    selector: 'app-main',
-    templateUrl: './layout.html',
-    styleUrl: './layout.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatToolbar, MatIconButton, MatIcon, MatProgressBar, MatSidenavContainer, MatSidenav, MatTooltip, MatDivider, MatButton, RouterLinkActive, RouterLink, MatSidenavContent, RouterOutlet, AsyncPipe]
+  selector: 'app-main',
+  templateUrl: './layout.html',
+  styleUrl: './layout.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    MatToolbar,
+    MatIconButton,
+    MatIcon,
+    MatProgressBar,
+    MatSidenavContainer,
+    MatSidenav,
+    MatTooltip,
+    MatDivider,
+    MatButton,
+    RouterLinkActive,
+    RouterLink,
+    MatSidenavContent,
+    RouterOutlet,
+    AsyncPipe
+  ]
 })
 export class Layout implements OnInit, OnDestroy {
   private readonly observador = inject(BreakpointObserver);
@@ -48,8 +63,10 @@ export class Layout implements OnInit, OnDestroy {
   private readonly destruida = new Subject<void>();
 
   ngOnInit(): void {
-    this.observador.observe('(max-width: 800px)').pipe(takeUntil(this.destruida))
-      .subscribe(resultado => this.telaPequena = resultado.matches);
+    this.observador
+      .observe('(max-width: 800px)')
+      .pipe(takeUntil(this.destruida))
+      .subscribe(resultado => (this.telaPequena = resultado.matches));
 
     this.autenticacaoService.sessao$.pipe(takeUntil(this.destruida)).subscribe(sessao => this.atualizarMenu(sessao));
 
@@ -94,9 +111,8 @@ export class Layout implements OnInit, OnDestroy {
     this.sessao = sessao;
 
     // Com a senha provisória, a API só permite trocar a senha
-    this.itensDoMenu = sessao && !sessao.deveTrocarSenha
-      ? ITENS_DO_MENU.filter(item => item.perfis.includes(sessao.perfil))
-      : [];
+    this.itensDoMenu =
+      sessao && !sessao.deveTrocarSenha ? ITENS_DO_MENU.filter(item => item.perfis.includes(sessao.perfil)) : [];
   }
 
   private exibirFoto(foto: string | null): void {

@@ -7,10 +7,20 @@ import { MatIcon } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 
 @Component({
-    selector: 'app-campos-pessoa',
-    templateUrl: './campos-de-pessoa.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatIcon, MatSuffix, MatError, NgxMaskDirective]
+  selector: 'app-campos-pessoa',
+  templateUrl: './campos-de-pessoa.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatIcon,
+    MatSuffix,
+    MatError,
+    NgxMaskDirective
+  ]
 })
 export class CamposDePessoa {
   readonly grupo = input.required<FormGroup>();

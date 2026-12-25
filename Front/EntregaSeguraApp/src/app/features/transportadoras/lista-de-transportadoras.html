@@ -1,63 +1,80 @@
 <app-titulo icone="local_shipping" titulo="Lista de Transportadoras" />
 
 <div class="barra-de-acoes mt-1">
-    <div>
-        <input type="search" class="campo-pesquisa" placeholder="Pesquisar" aria-label="Pesquisar"
-               [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
-        <a routerLink="/transportadoras/novo" mat-raised-button color="primary" class="ml-1">
-            <span>Nova Transportadora</span>
-        </a>
-    </div>
+  <div>
+    <input
+      type="search"
+      class="campo-pesquisa"
+      placeholder="Pesquisar"
+      aria-label="Pesquisar"
+      [(ngModel)]="filtro"
+      (ngModelChange)="aplicarFiltro()"
+    />
+    <a routerLink="/transportadoras/novo" mat-raised-button color="primary" class="ml-1">
+      <span>Nova Transportadora</span>
+    </a>
+  </div>
 </div>
 
 <div class="mt-1 mat-elevation-z8 tabela-container">
-    <table mat-table matSort [dataSource]="dataSource">
+  <table mat-table matSort [dataSource]="dataSource">
+    <!-- Coluna - Nome -->
+    <ng-container matColumnDef="nome">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
+      <td mat-cell *matCellDef="let transportadora">{{ transportadora.nome }}</td>
+    </ng-container>
 
-        <!-- Coluna - Nome -->
-        <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Nome </th>
-            <td mat-cell *matCellDef="let transportadora"> {{transportadora.nome}} </td>
-        </ng-container>
+    <!-- Coluna - Telefone -->
+    <ng-container matColumnDef="telefone">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Telefone</th>
+      <td mat-cell *matCellDef="let transportadora">{{ transportadora.telefone | formatarTelefone }}</td>
+    </ng-container>
 
-        <!-- Coluna - Telefone -->
-        <ng-container matColumnDef="telefone">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> Telefone </th>
-            <td mat-cell *matCellDef="let transportadora"> {{ transportadora.telefone | formatarTelefone }} </td>
-        </ng-container>
+    <!-- Coluna - CNPJ -->
+    <ng-container matColumnDef="cnpj">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>CNPJ</th>
+      <td mat-cell *matCellDef="let transportadora">{{ transportadora.cnpj | formatarCnpj }}</td>
+    </ng-container>
 
-        <!-- Coluna - CNPJ -->
-        <ng-container matColumnDef="cnpj">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> CNPJ </th>
-            <td mat-cell *matCellDef="let transportadora"> {{transportadora.cnpj | formatarCnpj}} </td>
-        </ng-container>
+    <!-- Coluna - E-mail -->
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>E-mail</th>
+      <td mat-cell *matCellDef="let transportadora">{{ transportadora.email }}</td>
+    </ng-container>
 
-        <!-- Coluna - E-mail -->
-        <ng-container matColumnDef="email">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> E-mail </th>
-            <td mat-cell *matCellDef="let transportadora"> {{transportadora.email}} </td>
-        </ng-container>
+    <!-- Coluna - Ações -->
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
+      <td mat-cell *matCellDef="let transportadora">
+        <div class="acoes-container">
+          <a
+            mat-icon-button
+            color="primary"
+            [routerLink]="['/transportadoras', transportadora.id]"
+            aria-label="Editar"
+            matTooltip="Editar"
+          >
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button
+            mat-icon-button
+            color="warn"
+            (click)="excluir(transportadora)"
+            aria-label="Excluir"
+            matTooltip="Excluir"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
 
-        <!-- Coluna - Ações -->
-        <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
-            <td mat-cell *matCellDef="let transportadora">
-                <div class="acoes-container">
-                    <a mat-icon-button color="primary" [routerLink]="['/transportadoras', transportadora.id]" aria-label="Editar" matTooltip="Editar">
-                        <mat-icon>edit</mat-icon>
-                    </a>
-                    <button mat-icon-button color="warn" (click)="excluir(transportadora)" aria-label="Excluir" matTooltip="Excluir">
-                        <mat-icon>delete</mat-icon>
-                    </button>
-                </div>
-            </td>
-        </ng-container>
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+    <tr *matNoDataRow>
+      <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+    </tr>
+  </table>
 
-        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-        <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
-        <tr *matNoDataRow>
-            <td class="lista-vazia" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
-        </tr>
-    </table>
-
-    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons />
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons />
 </div>

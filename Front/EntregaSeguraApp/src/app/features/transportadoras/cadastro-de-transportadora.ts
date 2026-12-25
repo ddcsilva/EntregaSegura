@@ -11,10 +11,21 @@ import { MatIcon } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 
 @Component({
-    selector: 'app-detalhes-transportadora',
-    templateUrl: './cadastro-de-transportadora.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatFormField, MatLabel, MatInput, MatIcon, MatSuffix, MatError, NgxMaskDirective]
+  selector: 'app-detalhes-transportadora',
+  templateUrl: './cadastro-de-transportadora.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MolduraDeFormulario,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatIcon,
+    MatSuffix,
+    MatError,
+    NgxMaskDirective
+  ]
 })
 export class CadastroDeTransportadora extends FormularioBase<Transportadora> {
   public readonly rotaDaLista = '/transportadoras';

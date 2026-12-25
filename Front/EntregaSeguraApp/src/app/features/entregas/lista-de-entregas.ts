@@ -11,17 +11,52 @@ import { Titulo } from '@app/shared/titulo/titulo';
 import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow } from '@angular/material/table';
+import {
+  MatTable,
+  MatColumnDef,
+  MatHeaderCellDef,
+  MatHeaderCell,
+  MatCellDef,
+  MatCell,
+  MatHeaderRowDef,
+  MatHeaderRow,
+  MatRowDef,
+  MatRow,
+  MatNoDataRow
+} from '@angular/material/table';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
-    selector: 'app-entregas',
-    templateUrl: './lista-de-entregas.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [Titulo, FormsModule, MatButton, RouterLink, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIconButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow, MatPaginator, DatePipe]
+  selector: 'app-entregas',
+  templateUrl: './lista-de-entregas.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    Titulo,
+    FormsModule,
+    MatButton,
+    RouterLink,
+    MatTable,
+    MatSort,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatSortHeader,
+    MatCellDef,
+    MatCell,
+    MatIconButton,
+    MatTooltip,
+    MatIcon,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow,
+    MatNoDataRow,
+    MatPaginator,
+    DatePipe
+  ]
 })
 export class ListaDeEntregas extends ListaBase<Entrega> {
   private readonly autenticacaoService = inject(Sessao);
@@ -32,7 +67,10 @@ export class ListaDeEntregas extends ListaBase<Entrega> {
   /** Quem registra uma entrega é funcionário do condomínio; o administrador só acompanha. */
   public readonly podeCriar = this.autenticacaoService.possuiPerfil(Perfil.Sindico, Perfil.Funcionario);
   public readonly colunas = [
-    'dataRecebimento', 'nomeMorador', 'descricaoUnidade', 'status',
+    'dataRecebimento',
+    'nomeMorador',
+    'descricaoUnidade',
+    'status',
     ...(this.autenticacaoService.possuiPerfil(Perfil.Morador) ? [] : ['acoes'])
   ];
 
@@ -66,8 +104,12 @@ export class ListaDeEntregas extends ListaBase<Entrega> {
     // A data é exibida como dd/mm/aaaa, então é assim que as pessoas pesquisam
     const dataExibida = formatDate(entrega.dataRecebimento, 'dd/MM/yyyy', this.locale);
 
-    return dataExibida.includes(filtro)
-      || [entrega.nomeMorador, entrega.descricaoUnidade, entrega.status].some(texto => normalizarTexto(texto).includes(filtro));
+    return (
+      dataExibida.includes(filtro) ||
+      [entrega.nomeMorador, entrega.descricaoUnidade, entrega.status].some(texto =>
+        normalizarTexto(texto).includes(filtro)
+      )
+    );
   }
 
   protected descrever(entrega: Entrega): string {

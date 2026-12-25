@@ -7,10 +7,10 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 
 /** Título, botão de voltar e botões de ação. Fica dentro da tag `form`, e os campos vêm como conteúdo. */
 @Component({
-    selector: 'app-moldura-formulario',
-    templateUrl: './moldura-de-formulario.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [Titulo, MatButton, RouterLink, MatIcon, MatCard, MatCardContent]
+  selector: 'app-moldura-formulario',
+  templateUrl: './moldura-de-formulario.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [Titulo, MatButton, RouterLink, MatIcon, MatCard, MatCardContent]
 })
 export class MolduraDeFormulario {
   readonly titulo = input('');

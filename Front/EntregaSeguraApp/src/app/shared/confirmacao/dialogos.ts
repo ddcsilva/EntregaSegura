@@ -8,13 +8,15 @@ import { DadosDaConfirmacao } from './dados-da-confirmacao';
 export class Dialogos {
   private readonly dialog = inject(MatDialog);
 
-
   /** Emite somente se a pessoa confirmar. */
   public confirmar(dados: DadosDaConfirmacao): Observable<void> {
-    return this.dialog.open(Confirmacao, { data: dados, maxWidth: 600 }).afterClosed().pipe(
-      filter(confirmou => confirmou === true),
-      map(() => undefined)
-    );
+    return this.dialog
+      .open(Confirmacao, { data: dados, maxWidth: 600 })
+      .afterClosed()
+      .pipe(
+        filter(confirmou => confirmou === true),
+        map(() => undefined)
+      );
   }
 
   public confirmarExclusao(item: string): Observable<void> {

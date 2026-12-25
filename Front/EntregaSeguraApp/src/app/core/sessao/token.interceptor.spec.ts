@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { URL_API } from '@app/core/api/url-api';
 import { Perfil } from './perfil';
 import { Sessao, URL_AUTENTICACAO } from './sessao';
-import { criarToken } from '../../../testes/token';
+import { criarToken } from '@testes/token';
 import { tokenInterceptor } from './token.interceptor';
 
 describe('tokenInterceptor', () => {

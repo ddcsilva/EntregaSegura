@@ -57,7 +57,7 @@ export abstract class FormularioBase<T extends { id: number }> implements OnInit
 
     this.salvando = true;
 
-    operacao.pipe(finalize(() => this.salvando = false)).subscribe({
+    operacao.pipe(finalize(() => (this.salvando = false))).subscribe({
       next: salvo => {
         this.mensagens.sucesso('Registro salvo com sucesso!');
         this.aoSalvar(salvo);
@@ -92,7 +92,7 @@ export abstract class FormularioBase<T extends { id: number }> implements OnInit
   }
 
   /** Chamado depois de salvar, antes de voltar para a lista. */
-  protected aoSalvar(_: T): void { }
+  protected aoSalvar(_: T): void {}
 
   /** Carrega os itens de uma lista de seleção. */
   protected carregarOpcoes<O>(consulta: Observable<O[]>, aoCarregar: (opcoes: O[]) => void): void {

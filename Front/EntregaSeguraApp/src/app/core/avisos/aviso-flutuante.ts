@@ -10,11 +10,11 @@ export interface Aviso {
 }
 
 @Component({
-    selector: 'app-aviso',
-    templateUrl: './aviso-flutuante.html',
-    styleUrl: './aviso-flutuante.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatIcon, MatIconButton]
+  selector: 'app-aviso',
+  templateUrl: './aviso-flutuante.html',
+  styleUrl: './aviso-flutuante.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [MatIcon, MatIconButton]
 })
 export class AvisoFlutuante {
   readonly aviso = inject<Aviso>(MAT_SNACK_BAR_DATA);

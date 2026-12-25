@@ -6,7 +6,10 @@ import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
 export class Carregamento {
   private readonly emAndamento = new BehaviorSubject(0);
 
-  public readonly ativo$ = this.emAndamento.pipe(map(total => total > 0), distinctUntilChanged());
+  public readonly ativo$ = this.emAndamento.pipe(
+    map(total => total > 0),
+    distinctUntilChanged()
+  );
 
   public iniciar(): void {
     this.emAndamento.next(this.emAndamento.value + 1);

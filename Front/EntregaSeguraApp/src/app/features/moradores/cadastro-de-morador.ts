@@ -18,10 +18,24 @@ import { MatSelect, MatOption } from '@angular/material/select';
 import { MatInput } from '@angular/material/input';
 
 @Component({
-    selector: 'app-detalhes-morador',
-    templateUrl: './cadastro-de-morador.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MolduraDeFormulario, MatButton, MatIcon, CamposDePessoa, MatFormField, MatLabel, MatSelect, MatOption, MatSuffix, MatError, MatInput]
+  selector: 'app-detalhes-morador',
+  templateUrl: './cadastro-de-morador.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MolduraDeFormulario,
+    MatButton,
+    MatIcon,
+    CamposDePessoa,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatSuffix,
+    MatError,
+    MatInput
+  ]
 })
 export class CadastroDeMorador extends FormularioDePessoa<Morador> implements OnInit {
   public readonly rotaDaLista = '/moradores';
@@ -35,11 +49,12 @@ export class CadastroDeMorador extends FormularioDePessoa<Morador> implements On
 
   override ngOnInit(): void {
     super.ngOnInit();
-    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => this.condominios = condominios);
+    this.carregarOpcoes(this.condominioService.obterTodos(), condominios => (this.condominios = condominios));
 
-    this.formulario.get('condominioId')?.valueChanges
-      .pipe(switchMap(condominioId => this.trocarCondominio(condominioId)))
-      .subscribe(unidades => this.unidades = unidades);
+    this.formulario
+      .get('condominioId')
+      ?.valueChanges.pipe(switchMap(condominioId => this.trocarCondominio(condominioId)))
+      .subscribe(unidades => (this.unidades = unidades));
   }
 
   protected criarFormulario(): FormGroup {

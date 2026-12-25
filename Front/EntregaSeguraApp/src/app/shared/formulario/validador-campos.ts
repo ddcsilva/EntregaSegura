@@ -15,7 +15,9 @@ export class ValidadorCampos {
   static cnpj(controle: AbstractControl): ValidationErrors | null {
     const cnpj = removerMascara(controle.value).toUpperCase();
 
-    return !cnpj || (/^[0-9A-Z]{12}\d{2}$/.test(cnpj) && digitosConferem(cnpj, PESOS_CNPJ)) ? null : { cnpjInvalido: true };
+    return !cnpj || (/^[0-9A-Z]{12}\d{2}$/.test(cnpj) && digitosConferem(cnpj, PESOS_CNPJ))
+      ? null
+      : { cnpjInvalido: true };
   }
 
   static telefone(controle: AbstractControl): ValidationErrors | null {
@@ -35,7 +37,12 @@ export class ValidadorCampos {
 
   static senhaForte(controle: AbstractControl): ValidationErrors | null {
     const senha: string = controle.value ?? '';
-    const atende = senha.length >= 8 && /[a-z]/.test(senha) && /[A-Z]/.test(senha) && /\d/.test(senha) && /[^a-zA-Z0-9\s]/.test(senha);
+    const atende =
+      senha.length >= 8 &&
+      /[a-z]/.test(senha) &&
+      /[A-Z]/.test(senha) &&
+      /\d/.test(senha) &&
+      /[^a-zA-Z0-9\s]/.test(senha);
 
     return !senha || atende ? null : { senhaFraca: true };
   }

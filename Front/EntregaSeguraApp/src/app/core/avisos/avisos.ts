@@ -11,7 +11,6 @@ const DURACAO_DO_ERRO = 10_000;
 export class Avisos {
   private readonly snackBar = inject(MatSnackBar);
 
-
   public sucesso(mensagem: string): void {
     this.exibir({ tipo: 'sucesso', titulo: 'Sucesso!', mensagens: [mensagem] });
   }

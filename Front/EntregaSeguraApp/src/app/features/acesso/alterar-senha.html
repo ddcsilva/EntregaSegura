@@ -1,28 +1,32 @@
 <form [formGroup]="formulario" (ngSubmit)="salvar()">
-  <app-moldura-formulario icone="lock" titulo="Alterar Senha" rotaDeVolta="/entregas" [salvando]="salvando" (limpar)="limpar()">
+  <app-moldura-formulario
+    icone="lock"
+    titulo="Alterar Senha"
+    rotaDeVolta="/entregas"
+    [salvando]="salvando"
+    (limpar)="limpar()"
+  >
     @if (senhaProvisoria) {
-      <p class="aviso" role="status">
-        Sua senha é provisória. Crie uma nova para começar a usar o sistema.
-      </p>
+      <p class="aviso" role="status">Sua senha é provisória. Crie uma nova para começar a usar o sistema.</p>
     }
 
     <mat-form-field>
       <mat-label>Senha atual</mat-label>
-      <input formControlName="senhaAtual" matInput type="password" autocomplete="current-password" required>
-      <mat-error>{{erroDe('senhaAtual')}}</mat-error>
+      <input formControlName="senhaAtual" matInput type="password" autocomplete="current-password" required />
+      <mat-error>{{ erroDe('senhaAtual') }}</mat-error>
     </mat-form-field>
 
     <mat-form-field>
       <mat-label>Nova senha</mat-label>
-      <input formControlName="novaSenha" matInput type="password" autocomplete="new-password" required>
+      <input formControlName="novaSenha" matInput type="password" autocomplete="new-password" required />
       <mat-hint>8 caracteres ou mais, com maiúscula, minúscula, número e símbolo.</mat-hint>
-      <mat-error>{{erroDe('novaSenha')}}</mat-error>
+      <mat-error>{{ erroDe('novaSenha') }}</mat-error>
     </mat-form-field>
 
     <mat-form-field>
       <mat-label>Confirme a nova senha</mat-label>
-      <input formControlName="confirmacao" matInput type="password" autocomplete="new-password" required>
-      <mat-error>{{erroDe('confirmacao')}}</mat-error>
+      <input formControlName="confirmacao" matInput type="password" autocomplete="new-password" required />
+      <mat-error>{{ erroDe('confirmacao') }}</mat-error>
     </mat-form-field>
   </app-moldura-formulario>
 </form>

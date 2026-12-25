@@ -15,7 +15,8 @@
     "module": "preserve",
     "paths": {
       "@app/*": ["./src/app/*"],
-      "@environments/*": ["./src/environments/*"]
+      "@environments/*": ["./src/environments/*"],
+      "@testes/*": ["./src/testes/*"]
     }
   },
   "angularCompilerOptions": {

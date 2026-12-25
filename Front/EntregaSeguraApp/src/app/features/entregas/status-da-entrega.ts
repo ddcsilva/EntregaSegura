@@ -1,5 +1,5 @@
 export enum StatusDaEntrega {
-    Recebida = 'Recebida',
-    Notificada = 'Notificada',
-    Retirada = 'Retirada'
+  Recebida = 'Recebida',
+  Notificada = 'Notificada',
+  Retirada = 'Retirada'
 }

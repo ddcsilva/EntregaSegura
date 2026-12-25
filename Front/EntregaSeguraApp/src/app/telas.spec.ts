@@ -5,7 +5,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { appConfig } from './app.config';
 import { URL_API } from '@app/core/api/url-api';
 import { Perfil } from '@app/core/sessao/perfil';
-import { criarToken } from '../testes/token';
+import { criarToken } from '@testes/token';
 import { CadastroDeEntrega } from '@app/features/entregas/cadastro-de-entrega';
 import { ListaDeEntregas } from '@app/features/entregas/lista-de-entregas';
 import { CadastroDeMorador } from '@app/features/moradores/cadastro-de-morador';
