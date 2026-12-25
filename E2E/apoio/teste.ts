@@ -13,7 +13,13 @@ interface Recursos {
   tela: Tela;
 }
 
-/** Todo teste falha se a API responder com erro interno ou se o front registrar um erro no console. */
+/** Endereços que o navegador pode acessar: o próprio sistema e o ViaCEP, que aqui é simulado. */
+const SERVIDORES = ['localhost', '127.0.0.1', 'viacep.com.br'];
+
+/**
+ * Todo teste falha se a API responder com erro interno, se o front registrar um erro no console
+ * ou se alguma tela buscar algo em um servidor externo.
+ */
 export const test = base.extend<Recursos>({
   abrirSessao: async ({ browser }, use) => {
     const problemas: string[] = [];
@@ -37,6 +43,10 @@ export const test = base.extend<Recursos>({
         if (mensagem.type() === 'error' && !mensagem.text().startsWith('Failed to load resource')) {
           problemas.push(`Console: ${mensagem.text()}`);
         }
+      });
+      pagina.on('request', pedido => {
+        const { protocol, hostname } = new URL(pedido.url());
+        if (protocol.startsWith('http') && !SERVIDORES.includes(hostname)) problemas.push(`Acesso externo: ${pedido.url()}`);
       });
       pagina.on('response', resposta => {
         if (resposta.status() >= 500) problemas.push(`HTTP ${resposta.status()} em ${resposta.request().method()} ${resposta.url()}`);

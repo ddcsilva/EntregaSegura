@@ -107,7 +107,7 @@ Os testes da API usam SQLite em memória, então não precisam do SQL Server.
 node E2E/verificar.mjs
 ```
 
-Sobe um SQL Server descartável, a API e a versão de produção do cliente, percorre o sistema no Chrome com os 4 perfis, confere a acessibilidade das telas (WCAG A e AA, com o axe) e apaga tudo no final, mesmo se for interrompida. Leva cerca de um minuto; na primeira vez, alguns, porque instala as dependências e baixa a imagem do SQL Server. Precisa do Google Chrome e do Docker ou Podman em execução; as portas são escolhidas na hora, então o ambiente de desenvolvimento pode continuar aberto.
+Sobe um SQL Server descartável, a API e a versão de produção do cliente, percorre o sistema no Chrome com os 4 perfis, confere a acessibilidade das telas (WCAG A e AA, com o axe) e que nenhuma busca algo em servidores externos, e apaga tudo no final, mesmo se for interrompida. Leva cerca de um minuto; na primeira vez, alguns, porque instala as dependências e baixa a imagem do SQL Server. Precisa do Google Chrome e do Docker ou Podman em execução; as portas são escolhidas na hora, então o ambiente de desenvolvimento pode continuar aberto.
 
 O resultado fica em `E2E/resultado`: os prints em `prints`, o relatório em `relatorio/index.html` e o log da API em `api.log`. O comando termina com erro se algo falhar.
 
