@@ -4,8 +4,9 @@ import { TransportadoraService } from '@app/services/transportadora.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
 
 @Component({
-  selector: 'app-transportadoras',
-  templateUrl: './transportadoras.component.html'
+    selector: 'app-transportadoras',
+    templateUrl: './transportadoras.component.html',
+    standalone: false
 })
 export class TransportadorasComponent extends ListaBaseComponent<Transportadora> {
   public readonly colunas = ['nome', 'telefone', 'cnpj', 'email', 'acoes'];

@@ -11,8 +11,9 @@ import { FormularioDePessoaComponent } from '@app/shared/components/formulario-d
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 
 @Component({
-  selector: 'app-detalhes-morador',
-  templateUrl: './detalhes-morador.component.html'
+    selector: 'app-detalhes-morador',
+    templateUrl: './detalhes-morador.component.html',
+    standalone: false
 })
 export class DetalhesMoradorComponent extends FormularioDePessoaComponent<Morador> implements OnInit {
   public readonly rotaDaLista = '/moradores';

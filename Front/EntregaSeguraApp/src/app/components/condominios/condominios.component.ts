@@ -6,8 +6,9 @@ import { PerfilUsuario } from '@app/models/enums/perfil-usuario.enum';
 import { AutenticacaoService } from '@app/services/autenticacao.service';
 
 @Component({
-  selector: 'app-condominios',
-  templateUrl: './condominios.component.html'
+    selector: 'app-condominios',
+    templateUrl: './condominios.component.html',
+    standalone: false
 })
 export class CondominiosComponent extends ListaBaseComponent<Condominio> {
   public readonly colunas = ['nome', 'telefone', 'bairro', 'cidade', 'estado', 'acoes'];

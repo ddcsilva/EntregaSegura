@@ -11,8 +11,9 @@ import { FormularioBaseComponent } from '@app/shared/components/formulario-base.
 import { paraDataIso } from '@app/shared/helpers/datas';
 
 @Component({
-  selector: 'app-detalhes-entrega',
-  templateUrl: './detalhes-entrega.component.html'
+    selector: 'app-detalhes-entrega',
+    templateUrl: './detalhes-entrega.component.html',
+    standalone: false
 })
 export class DetalhesEntregaComponent extends FormularioBaseComponent<Entrega> implements OnInit {
   public readonly rotaDaLista = '/entregas';

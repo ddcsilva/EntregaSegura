@@ -13,9 +13,10 @@ const FOTO_PADRAO = '/assets/imagens/usuarios/sem-foto.png';
 const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
 
 @Component({
-  selector: 'app-main',
-  templateUrl: './main.component.html',
-  styleUrls: ['./main.component.scss']
+    selector: 'app-main',
+    templateUrl: './main.component.html',
+    styleUrls: ['./main.component.scss'],
+    standalone: false
 })
 export class MainComponent implements OnInit, OnDestroy {
   public readonly tiposDeFoto = ['image/jpeg', 'image/png', 'image/webp'];

@@ -7,8 +7,9 @@ import { ListaBaseComponent } from '@app/shared/components/lista-base.component'
 import { normalizarTexto } from '@app/shared/helpers/texto';
 
 @Component({
-  selector: 'app-unidades',
-  templateUrl: './unidades.component.html'
+    selector: 'app-unidades',
+    templateUrl: './unidades.component.html',
+    standalone: false
 })
 export class UnidadesComponent extends ListaBaseComponent<Unidade> implements OnInit {
   public readonly colunas = ['bloco', 'andar', 'numero', 'nomeCondominio', 'acoes'];

@@ -11,8 +11,9 @@ import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 import { CepService, EnderecoDoCep } from '@app/shared/services/cep.service';
 
 @Component({
-  selector: 'app-detalhes-condominio',
-  templateUrl: './detalhes-condominio.component.html'
+    selector: 'app-detalhes-condominio',
+    templateUrl: './detalhes-condominio.component.html',
+    standalone: false
 })
 export class DetalhesCondominioComponent extends FormularioBaseComponent<Condominio> {
   public readonly rotaDaLista = '/condominios';

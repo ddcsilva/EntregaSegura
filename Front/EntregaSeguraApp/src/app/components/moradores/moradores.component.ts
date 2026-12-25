@@ -4,8 +4,9 @@ import { MoradorService } from '@app/services/morador.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
 
 @Component({
-  selector: 'app-moradores',
-  templateUrl: './moradores.component.html'
+    selector: 'app-moradores',
+    templateUrl: './moradores.component.html',
+    standalone: false
 })
 export class MoradoresComponent extends ListaBaseComponent<Morador> {
   public readonly colunas = ['nome', 'telefone', 'ramal', 'nomeCondominio', 'descricaoUnidade', 'acoes'];

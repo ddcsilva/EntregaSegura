@@ -4,8 +4,9 @@ import { FuncionarioService } from '@app/services/funcionario.service';
 import { ListaBaseComponent } from '@app/shared/components/lista-base.component';
 
 @Component({
-  selector: 'app-funcionarios',
-  templateUrl: './funcionarios.component.html'
+    selector: 'app-funcionarios',
+    templateUrl: './funcionarios.component.html',
+    standalone: false
 })
 export class FuncionariosComponent extends ListaBaseComponent<Funcionario> {
   public readonly colunas = ['nome', 'telefone', 'cargo', 'nomeCondominio', 'acoes'];

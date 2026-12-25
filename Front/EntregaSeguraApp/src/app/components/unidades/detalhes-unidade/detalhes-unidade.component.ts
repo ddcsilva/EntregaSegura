@@ -9,8 +9,9 @@ import { LIMITES_DO_CONDOMINIO } from '@app/shared/config/limites-do-condominio'
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 
 @Component({
-  selector: 'app-detalhes-unidade',
-  templateUrl: './detalhes-unidade.component.html'
+    selector: 'app-detalhes-unidade',
+    templateUrl: './detalhes-unidade.component.html',
+    standalone: false
 })
 export class DetalhesUnidadeComponent extends FormularioBaseComponent<Unidade> implements OnInit {
   public readonly rotaDaLista = '/unidades';

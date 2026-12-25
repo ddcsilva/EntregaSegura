@@ -6,8 +6,9 @@ import { FormularioBaseComponent } from '@app/shared/components/formulario-base.
 import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 
 @Component({
-  selector: 'app-detalhes-transportadora',
-  templateUrl: './detalhes-transportadora.component.html'
+    selector: 'app-detalhes-transportadora',
+    templateUrl: './detalhes-transportadora.component.html',
+    standalone: false
 })
 export class DetalhesTransportadoraComponent extends FormularioBaseComponent<Transportadora> {
   public readonly rotaDaLista = '/transportadoras';

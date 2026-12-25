@@ -9,8 +9,9 @@ import { ValidadorCampos } from '@app/shared/helpers/validador-campos';
 import { MensagensService } from '@app/shared/services/mensagens.service';
 
 @Component({
-  selector: 'app-alterar-senha',
-  templateUrl: './alterar-senha.component.html'
+    selector: 'app-alterar-senha',
+    templateUrl: './alterar-senha.component.html',
+    standalone: false
 })
 export class AlterarSenhaComponent {
   public readonly senhaProvisoria = this.autenticacaoService.sessao?.deveTrocarSenha ?? false;

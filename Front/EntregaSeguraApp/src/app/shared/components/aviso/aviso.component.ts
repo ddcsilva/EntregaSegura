@@ -8,9 +8,10 @@ export interface Aviso {
 }
 
 @Component({
-  selector: 'app-aviso',
-  templateUrl: './aviso.component.html',
-  styleUrls: ['./aviso.component.scss']
+    selector: 'app-aviso',
+    templateUrl: './aviso.component.html',
+    styleUrls: ['./aviso.component.scss'],
+    standalone: false
 })
 export class AvisoComponent {
   public readonly icone = { sucesso: 'check_circle', atencao: 'warning', erro: 'error' }[this.aviso.tipo];

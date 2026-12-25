@@ -9,8 +9,9 @@ import { FormularioDePessoaComponent } from '@app/shared/components/formulario-d
 import { paraDataIso } from '@app/shared/helpers/datas';
 
 @Component({
-  selector: 'app-detalhes-funcionario',
-  templateUrl: './detalhes-funcionario.component.html'
+    selector: 'app-detalhes-funcionario',
+    templateUrl: './detalhes-funcionario.component.html',
+    standalone: false
 })
 export class DetalhesFuncionarioComponent extends FormularioDePessoaComponent<Funcionario> implements OnInit {
   public readonly rotaDaLista = '/funcionarios';

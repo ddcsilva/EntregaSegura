@@ -6,9 +6,10 @@ import { AutenticacaoService } from '@app/services/autenticacao.service';
 import { MensagensService } from '@app/shared/services/mensagens.service';
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    standalone: false
 })
 export class LoginComponent {
   public carregando = false;

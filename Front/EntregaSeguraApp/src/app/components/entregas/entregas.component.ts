@@ -9,8 +9,9 @@ import { ListaBaseComponent } from '@app/shared/components/lista-base.component'
 import { normalizarTexto } from '@app/shared/helpers/texto';
 
 @Component({
-  selector: 'app-entregas',
-  templateUrl: './entregas.component.html'
+    selector: 'app-entregas',
+    templateUrl: './entregas.component.html',
+    standalone: false
 })
 export class EntregasComponent extends ListaBaseComponent<Entrega> {
   private readonly autenticacaoService = inject(AutenticacaoService);

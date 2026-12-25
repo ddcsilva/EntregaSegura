@@ -3,8 +3,9 @@ import { FormGroup } from '@angular/forms';
 import { obterMensagemDeErro } from '../../helpers/mensagem-de-erro';
 
 @Component({
-  selector: 'app-campos-pessoa',
-  templateUrl: './campos-pessoa.component.html'
+    selector: 'app-campos-pessoa',
+    templateUrl: './campos-pessoa.component.html',
+    standalone: false
 })
 export class CamposPessoaComponent {
   @Input() grupo!: FormGroup;
