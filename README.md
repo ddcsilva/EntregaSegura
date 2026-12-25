@@ -99,6 +99,31 @@ cd Front/EntregaSeguraApp && npm run test:ci           # cliente, em Chrome sem 
 
 Os testes da API usam SQLite em memória, então não precisam do SQL Server.
 
+### Verificação de ponta a ponta
+
+```bash
+node E2E/verificar.mjs
+```
+
+Sobe um SQL Server descartável, a API e a versão de produção do cliente, percorre o sistema no Chrome com os 4 perfis e apaga tudo no final, mesmo se for interrompida. Leva cerca de um minuto; na primeira vez, alguns, porque instala as dependências e baixa a imagem do SQL Server. Precisa do Google Chrome e do Docker ou Podman em execução; as portas são escolhidas na hora, então o ambiente de desenvolvimento pode continuar aberto.
+
+O resultado fica em `E2E/resultado`: os prints em `prints`, o relatório em `relatorio/index.html` e o log da API em `api.log`. O comando termina com erro se algo falhar.
+
+| Para | Use |
+|---|---|
+| Rodar só uma parte | `node E2E/verificar.mjs 5-entregas` |
+| Ver o navegador trabalhando | `node E2E/verificar.mjs --headed --workers=1` |
+| Usar o Edge | variável de ambiente `E2E_NAVEGADOR=msedge` |
+
+O ViaCEP é simulado, para o resultado não depender de um serviço externo. Os e-mails e a senha provisória usam o modo de teste da API:
+
+| Chave | Efeito |
+|---|---|
+| `ModoDeTeste:EmailDesligado` | `true` descarta os e-mails, sem enviá-los nem escrevê-los no log |
+| `ModoDeTeste:SenhaProvisoria` | Todo novo usuário recebe esta senha, no lugar de uma aleatória. A troca no primeiro acesso continua obrigatória |
+
+O modo de teste só funciona em Development. Em qualquer outro ambiente, a API **não inicia** se uma dessas chaves estiver definida.
+
 ## :globe_with_meridians: Produção
 
 Defina a configuração por variáveis de ambiente, trocando `:` por `__` (ex.: `Jwt__Chave`). A API não inicia se faltar um valor obrigatório.

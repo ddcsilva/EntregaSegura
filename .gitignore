@@ -442,3 +442,6 @@ Back/src/EntregaSegura.API/Resources/
 
 # Segredos do ambiente local
 .env
+
+# Resultado da verificação de ponta a ponta
+E2E/resultado/

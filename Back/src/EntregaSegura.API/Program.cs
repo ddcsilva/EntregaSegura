@@ -9,6 +9,7 @@ builder.Services
     .AddApi()
     .AddAutenticacao(builder.Configuration)
     .AddEmail(builder.Configuration, builder.Environment)
+    .AddModoDeTeste(builder.Configuration, builder.Environment)
     .AddCorsDoFrontEnd(builder.Configuration)
     .AddLimiteDeAutenticacao(builder.Configuration)
     .AddSwagger()

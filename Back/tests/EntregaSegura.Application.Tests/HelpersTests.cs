@@ -9,8 +9,9 @@ public class HelpersTests
     [Fact]
     public void Senhas_Geradas_Devem_Ser_Diferentes_E_Atender_As_Regras()
     {
+        var gerador = new GeradorDeSenha();
         var validador = new SenhaValidator();
-        var senhas = Enumerable.Range(0, 500).Select(_ => GeradorDeSenha.Gerar()).ToList();
+        var senhas = Enumerable.Range(0, 500).Select(_ => gerador.Gerar()).ToList();
 
         senhas.Should().OnlyHaveUniqueItems();
         senhas.Should().OnlyContain(senha => validador.Validate(senha).IsValid);

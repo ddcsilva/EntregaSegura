@@ -1,0 +1,203 @@
+import { BOA_VISTA, JARDIM_DAS_FLORES, LOGINS, SENHA_DE_DEMONSTRACAO, SENHA_PROVISORIA, criarCnpj, criarPessoa, hoje } from '../apoio/dados';
+import { expect, test } from '../apoio/teste';
+
+test.describe('administrador', () => {
+  test.beforeEach(({ tela }) => tela.entrarNoSistema(LOGINS.administrador, SENHA_DE_DEMONSTRACAO));
+
+  test('condomínio: cria com as unidades, edita e pagina', async ({ tela }) => {
+    const nome = 'Residencial Aurora';
+
+    await tela.ir('/condominios/novo');
+    await tela.botao('Salvar').click();
+    await expect(tela.page.getByText('Este campo é obrigatório.').first()).toBeVisible();
+
+    await tela.preencher({ 'Nome': nome, 'CNPJ': criarCnpj('AB12CD34EF56'), 'E-mail': 'aurora@exemplo.com.br', 'Telefone': '11970010001' });
+    await expect(tela.campo('CNPJ')).toHaveValue(/^AB\.12C\.D34\/EF56-\d{2}$/);
+    await expect(tela.campo('Telefone')).toHaveValue('(11) 97001-0001');
+
+    await test.step('CEP preenche o endereço', async () => {
+      await tela.preencher({ 'CEP': '99999999' });
+      await tela.deveAvisar('CEP não encontrado!');
+
+      await tela.preencher({ 'CEP': '37925000' });
+      await expect(tela.campo('Cidade')).toHaveValue('Piumhi');
+      await expect(tela.campo('Logradouro')).toHaveValue('');
+
+      await tela.preencher({ 'CEP': '01001000' });
+      await expect(tela.campo('Logradouro')).toHaveValue('Praça da Sé');
+    });
+
+    await tela.preencher({ 'Número': 50, 'Quantidade de Blocos': 1, 'Andares por Bloco': 2, 'Unidades por Andar': 11 });
+    await expect(tela.page.getByText('O valor máximo é 10.')).toBeVisible();
+    await tela.preencher({ 'Unidades por Andar': 3 });
+    await tela.fotografar('08-condominio-novo');
+
+    await tela.salvar();
+    await tela.confirmar();
+    await tela.deveAvisar('Unidades criadas com sucesso!');
+
+    await tela.ir('/unidades');
+    await tela.escolher('Condomínio', nome);
+    await expect(tela.page.getByText('1 - 5 de 6')).toBeVisible();
+    await tela.fotografar('09-unidades-criadas');
+
+    await tela.abrirEdicao('/condominios', nome);
+    await tela.preencher({ 'Unidades por Andar': 2 });
+    await tela.botao('Salvar').click();
+    await tela.deveAvisar('Existem unidades cadastradas além das novas quantidades');
+    await tela.preencher({ 'Unidades por Andar': 4 });
+    await tela.salvar();
+  });
+
+  test('condomínio: exclui só quando não há vínculos', async ({ tela }) => {
+    const nome = 'Residencial Temporário';
+
+    await tela.ir('/condominios/novo');
+    await tela.preencher({
+      'Nome': nome, 'CNPJ': criarCnpj('ZZ9988776655'), 'E-mail': 'temporario@exemplo.com.br', 'Telefone': '11970010002', 'CEP': '01001000'
+    });
+    await expect(tela.campo('Logradouro')).toHaveValue('Praça da Sé');
+    await tela.preencher({ 'Número': 1, 'Quantidade de Blocos': 1, 'Andares por Bloco': 1, 'Unidades por Andar': 1 });
+    await tela.salvar();
+    await tela.page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+
+    await tela.deveExcluir('/condominios', nome);
+
+    await tela.excluir('/condominios', BOA_VISTA);
+    await tela.deveAvisar('Este condomínio não pode ser removido');
+    await expect(tela.linhas(BOA_VISTA)).toHaveCount(1);
+  });
+
+  test('unidade: respeita o tamanho do condomínio, edita e exclui', async ({ tela }) => {
+    // O Jardim das Flores tem 1 bloco, 3 andares e 4 unidades por andar, todas já cadastradas
+    const noTerceiroAndar = async (numero: number) => {
+      await tela.ir('/unidades');
+      await tela.escolher('Condomínio', JARDIM_DAS_FLORES);
+      await tela.pesquisar(String(numero));
+      return tela.linhas(new RegExp(`^\\s*1\\s+3\\s+${numero}\\s`));
+    };
+
+    await (await noTerceiroAndar(4)).getByLabel('Excluir').click();
+    await tela.confirmar();
+    await tela.deveAvisar('Registro excluído com sucesso!');
+
+    await (await noTerceiroAndar(3)).getByLabel('Editar').click();
+    await expect(tela.page.getByText('Edição: ')).toBeVisible();
+    await tela.preencher({ 'Número': 4 });
+    await tela.salvar();
+    await expect(await noTerceiroAndar(4)).toHaveCount(1);
+    await expect(tela.linhas(/^\s*1\s+3\s+3\s/)).toHaveCount(0);
+
+    await tela.ir('/unidades/novo');
+    await tela.escolher('Condomínio', JARDIM_DAS_FLORES);
+    await tela.preencher({ 'Bloco': 1, 'Andar': 3, 'Número': 4 });
+    await tela.botao('Salvar').click();
+    await tela.deveAvisar('Já existe uma unidade com este número');
+    await tela.preencher({ 'Número': 9 });
+    await tela.botao('Salvar').click();
+    await expect(tela.page.getByRole('alert').first()).toBeVisible();
+    await tela.deveEstarEm('/unidades/novo');
+
+    await tela.preencher({ 'Número': 3 });
+    await tela.salvar();
+    await expect(await noTerceiroAndar(3)).toHaveCount(1);
+  });
+
+  test('transportadora: cria só com nome e CNPJ, edita e exclui', async ({ tela }) => {
+    await tela.ir('/transportadoras/novo');
+    await tela.preencher({ 'Nome': 'Expressa Ltda', 'CNPJ': criarCnpj('EX12PR34ES56') });
+    await tela.salvar();
+
+    await tela.abrirEdicao('/transportadoras', 'Expressa Ltda');
+    await tela.preencher({ 'Nome': 'Veloz Ltda', 'Telefone': '1132100001' });
+    await tela.salvar();
+    await expect(tela.linhas('Veloz Ltda')).toContainText('(11) 3210-0001');
+
+    await tela.deveExcluir('/transportadoras', 'Veloz Ltda');
+
+    await tela.excluir('/transportadoras', 'Transportadora Exemplo');
+    await tela.deveAvisar('Esta transportadora não pode ser removida');
+  });
+
+  test('funcionário: cria, edita sem deslocar a data, demite e exclui', async ({ tela, abrirSessao }) => {
+    const zelador = criarPessoa('Zeca Zelador', 10);
+
+    await tela.ir('/funcionarios/novo');
+    await tela.preencherPessoa({ ...zelador, cpf: '11111111111' });
+    await expect(tela.page.getByText('O CPF informado é inválido.')).toBeVisible();
+    await tela.preencherPessoa(zelador);
+    await tela.escolher('Condomínio', BOA_VISTA);
+    await tela.escolher('Cargo', 'Zelador');
+    await tela.preencher({ 'Data de Admissão': '05/08/2026' });
+    await tela.fotografar('10-funcionario-novo');
+    await tela.salvar();
+
+    for (let edicao = 0; edicao < 2; edicao++) {
+      await tela.abrirEdicao('/funcionarios', zelador.nome);
+      await expect(tela.campo('Data de Admissão')).toHaveValue('05/08/2026');
+      await tela.salvar();
+    }
+
+    const telaDoZelador = await abrirSessao();
+    await telaDoZelador.entrar(zelador.email, SENHA_PROVISORIA);
+    await telaDoZelador.deveEstarEm('/alterar-senha');
+
+    await tela.abrirEdicao('/funcionarios', zelador.nome);
+    await tela.preencher({ 'Data de Demissão': hoje() });
+    await tela.salvar();
+    expect(await telaDoZelador.chamarApi('GET', '/api/usuario/me')).toBe(401);
+    await telaDoZelador.entrar(zelador.email, SENHA_PROVISORIA);
+    await telaDoZelador.deveAvisar('Seu acesso foi encerrado.');
+
+    await tela.deveExcluir('/funcionarios', zelador.nome);
+  });
+});
+
+test.describe('síndico', () => {
+  test.beforeEach(({ tela }) => tela.entrarNoSistema(LOGINS.sindico, SENHA_DE_DEMONSTRACAO));
+
+  test('condomínio: vê e edita só o seu', async ({ tela }) => {
+    await tela.ir('/condominios');
+    await expect(tela.linhas(BOA_VISTA)).toHaveCount(1);
+    await expect(tela.linhas(JARDIM_DAS_FLORES)).toHaveCount(0);
+    await expect(tela.page.getByLabel('Excluir')).toHaveCount(0);
+    await expect(tela.page.getByRole('link', { name: 'Novo Condomínio' })).toHaveCount(0);
+
+    await tela.ir('/condominios/novo');
+    await tela.deveEstarEm('/entregas');
+
+    await tela.abrirEdicao('/condominios', BOA_VISTA);
+    await tela.preencher({ 'Número': 56 });
+    await tela.salvar();
+  });
+
+  test('morador: cria, pesquisa sem acento, edita e exclui', async ({ tela, abrirSessao }) => {
+    const morador = criarPessoa('Ângelo Araújo', 20);
+    const novoEmail = 'angelo.novo@exemplo.com.br';
+
+    await tela.ir('/moradores/novo');
+    await tela.preencherPessoa(morador);
+    await tela.escolher('Condomínio', BOA_VISTA);
+    await tela.escolher('Unidade', 'Unidade 3, Bloco 2, 4º andar');
+    await tela.preencher({ 'Ramal': 243 });
+    await tela.salvar();
+
+    await tela.pesquisar('angelo araujo');
+    await expect(tela.linhas(morador.nome)).toContainText('Unidade 3, Bloco 2, 4º andar');
+    await tela.fotografar('11-morador-criado');
+
+    await test.step('trocar o e-mail troca o login', async () => {
+      await tela.abrirEdicao('/moradores', morador.nome);
+      await tela.preencher({ 'E-mail': novoEmail, 'Ramal': 244 });
+      await tela.salvar();
+
+      const telaDoMorador = await abrirSessao();
+      await telaDoMorador.entrar(morador.email, SENHA_PROVISORIA);
+      await telaDoMorador.deveAvisar('Usuário ou senha inválidos.');
+      await telaDoMorador.entrar(novoEmail, SENHA_PROVISORIA);
+      await telaDoMorador.deveEstarEm('/alterar-senha');
+    });
+
+    await tela.deveExcluir('/moradores', morador.nome);
+  });
+});

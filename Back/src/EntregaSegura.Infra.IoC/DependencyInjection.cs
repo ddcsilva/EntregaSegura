@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using EntregaSegura.Application.Helpers;
 using EntregaSegura.Application.Interfaces;
 using EntregaSegura.Application.Notifications;
 using EntregaSegura.Application.Services;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
         services.AddScoped<INotificadorErros, NotificadorErros>();
+        services.AddSingleton<IGeradorDeSenha, GeradorDeSenha>();
         services.AddScoped<IContaDeAcessoService, ContaDeAcessoService>();
         services.AddScoped<ICondominioService, CondominioService>();
         services.AddScoped<IEntregaService, EntregaService>();

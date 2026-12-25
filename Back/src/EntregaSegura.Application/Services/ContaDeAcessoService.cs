@@ -12,17 +12,20 @@ public class ContaDeAcessoService : BaseService, IContaDeAcessoService
     private readonly IPessoaRepository _pessoaRepository;
     private readonly IUsuarioRepository _usuarioRepository;
     private readonly IHashDeSenha _hashDeSenha;
+    private readonly IGeradorDeSenha _geradorDeSenha;
     private readonly IEmailService _emailService;
 
     public ContaDeAcessoService(IPessoaRepository pessoaRepository,
                                 IUsuarioRepository usuarioRepository,
                                 IHashDeSenha hashDeSenha,
+                                IGeradorDeSenha geradorDeSenha,
                                 IEmailService emailService,
                                 INotificadorErros notificador) : base(notificador)
     {
         _pessoaRepository = pessoaRepository;
         _usuarioRepository = usuarioRepository;
         _hashDeSenha = hashDeSenha;
+        _geradorDeSenha = geradorDeSenha;
         _emailService = emailService;
     }
 
@@ -53,7 +56,7 @@ public class ContaDeAcessoService : BaseService, IContaDeAcessoService
 
     public string CriarUsuario(Pessoa pessoa, PerfilUsuario perfil)
     {
-        var senhaProvisoria = GeradorDeSenha.Gerar();
+        var senhaProvisoria = _geradorDeSenha.Gerar();
 
         _usuarioRepository.Adicionar(new Usuario(pessoa.Email, _hashDeSenha.Gerar(senhaProvisoria), perfil, pessoa));
 
@@ -76,7 +79,7 @@ public class ContaDeAcessoService : BaseService, IContaDeAcessoService
             return null;
         }
 
-        var senhaProvisoria = GeradorDeSenha.Gerar();
+        var senhaProvisoria = _geradorDeSenha.Gerar();
         usuario.DefinirSenhaProvisoria(_hashDeSenha.Gerar(senhaProvisoria));
 
         return senhaProvisoria;

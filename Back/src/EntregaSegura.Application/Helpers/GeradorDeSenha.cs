@@ -1,8 +1,9 @@
 using System.Security.Cryptography;
+using EntregaSegura.Application.Interfaces;
 
 namespace EntregaSegura.Application.Helpers;
 
-public static class GeradorDeSenha
+public class GeradorDeSenha : IGeradorDeSenha
 {
     private const int Tamanho = 12;
 
@@ -14,7 +15,7 @@ public static class GeradorDeSenha
     private const string Todos = Minusculas + Maiusculas + Numeros + Especiais;
 
     /// <summary>Gera uma senha aleatória que atende a todas as regras de <c>SenhaValidator</c>.</summary>
-    public static string Gerar()
+    public string Gerar()
     {
         Span<char> senha = stackalloc char[Tamanho];
 

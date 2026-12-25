@@ -29,6 +29,10 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Alto por padrão, para que os testes não esbarrem no limite de tentativas de login.</summary>
     public int TentativasPorMinuto { get; init; } = 1000;
 
+    public string Ambiente { get; init; } = "Testing";
+
+    public Dictionary<string, string> Configuracoes { get; init; } = [];
+
     public EmailFalso Email { get; } = new();
 
     public string PastaDasFotos => Path.Combine(_pastaTemporaria.FullName, "Resources", "Imagens");
@@ -75,7 +79,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(Ambiente);
         builder.UseContentRoot(_pastaTemporaria.FullName);
 
         builder.UseSetting("Jwt:Chave", "chave-usada-somente-nos-testes-automatizados");
@@ -87,6 +91,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Email:Remetente", "remetente@exemplo.com.br");
         builder.UseSetting("Cors:Origens:0", "http://localhost:4200");
         builder.UseSetting("LimiteDeAutenticacao:TentativasPorMinuto", TentativasPorMinuto.ToString());
+
+        foreach (var (chave, valor) in Configuracoes)
+            builder.UseSetting(chave, valor);
 
         builder.ConfigureTestServices(services =>
         {
