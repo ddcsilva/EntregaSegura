@@ -101,6 +101,25 @@ test('entrega: fluxo rápido notifica ao criar por padrão', async ({ tela }) =>
   await expect(tela.linhas('Pacote rápido')).toContainText('Notificada');
 });
 
+test('entrega: a tela de detalhes permite editar, avisar e confirmar a retirada', async ({ tela }) => {
+  await tela.entrarNoSistema(LOGINS.funcionario, SENHA_DE_DEMONSTRACAO);
+  await registrarEntrega(tela, 'Ana Souza', 'Pacote pelos detalhes', false);
+  await tela.pesquisar('Pacote pelos detalhes');
+  await tela.linhas('Pacote pelos detalhes').click();
+  await expect(tela.page.getByText('Linha do tempo')).toBeVisible();
+  await expect(tela.page.getByRole('link', { name: 'Editar', exact: true })).toBeVisible();
+
+  await tela.botao('Notificar morador').click();
+  await tela.confirmar();
+  await tela.deveAvisar('Notificação enviada para o morador com sucesso!');
+
+  await tela.botao('Confirmar retirada').click();
+  await tela.confirmar();
+  await tela.deveAvisar('Retirada da entrega confirmada com sucesso!');
+  await expect(tela.page.getByText('Entrega retirada')).toBeVisible();
+  await expect(tela.botao('Confirmar retirada')).toHaveCount(0);
+});
+
 test('entrega: o síndico registra e exclui antes de avisar o morador', async ({ tela }) => {
   const morador = criarPessoa('Bruno Barros', 31);
 

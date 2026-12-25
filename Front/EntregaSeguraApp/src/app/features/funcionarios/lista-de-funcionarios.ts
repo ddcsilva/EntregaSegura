@@ -156,10 +156,7 @@ export class ListaDeFuncionarios {
   });
 
   protected readonly colunas: readonly Coluna<Funcionario>[] = [
-    ...COLUNAS_DE_PESSOA.map((coluna, i) => ({
-      ...coluna,
-      ...(i === 0 ? { destaqueNoCard: true } : { numerica: true })
-    })),
+    ...COLUNAS_DE_PESSOA,
     { id: 'cargo', titulo: 'Cargo', valor: ({ cargo }) => NOME_DO_CARGO[cargo] },
     ...(this.ehAdmin
       ? [{ id: 'nomeCondominio', titulo: 'Condomínio', valor: (f: Funcionario) => f.nomeCondominio }]

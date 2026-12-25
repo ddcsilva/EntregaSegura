@@ -11,7 +11,7 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
 @Component({
   selector: 'app-campo-de-data',
   template: `
-    <mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>{{ rotulo() }}</mat-label>
       <input matInput placeholder="dd/mm/aaaa" [matDatepicker]="calendario" [formField]="campo()" />
       <mat-datepicker-toggle matSuffix [for]="calendario" />

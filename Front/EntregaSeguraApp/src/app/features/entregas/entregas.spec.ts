@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { Perfil } from '@app/core/sessao/perfil';
 import { abrirTela, TelaDeTeste } from '@testes/abrir-tela';
 import rotas from './entregas.routes';
@@ -105,5 +106,19 @@ describe('Entregas', () => {
     expect(tela.texto).toContain('Linha do tempo');
     expect(tela.texto).toContain('482910');
     expect(tela.texto).toContain('Morador notificado');
+  });
+
+  it('a tela de detalhes oferece as ações da portaria até a retirada, e nenhuma ao morador', async () => {
+    const acoes = ['Editar', 'Notificar morador', 'Confirmar retirada'];
+    const visiveis = async (perfil: Perfil, status: string): Promise<string[]> => {
+      TestBed.resetTestingModule();
+      const tela = await abrirTela('/entregas/7', [{ path: 'entregas', children: rotas }], perfil);
+      await tela.responder('entregas/7', { ...ENTREGA, status });
+      return acoes.filter(acao => tela.texto.includes(acao));
+    };
+
+    expect(await visiveis(Perfil.Funcionario, 'Recebida')).toEqual(acoes);
+    expect(await visiveis(Perfil.Funcionario, 'Retirada')).toEqual([]);
+    expect(await visiveis(Perfil.Morador, 'Recebida')).toEqual([]);
   });
 });

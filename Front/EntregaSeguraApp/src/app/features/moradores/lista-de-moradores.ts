@@ -83,11 +83,8 @@ export class ListaDeMoradores {
   protected readonly total = computed(() => (this.moradores.hasValue() ? this.moradores.value().length : null));
 
   protected readonly colunas: readonly Coluna<Morador>[] = [
-    ...COLUNAS_DE_PESSOA.map((coluna, i) => ({
-      ...coluna,
-      ...(i === 0 ? { destaqueNoCard: true } : { numerica: true })
-    })),
-    { id: 'ramal', titulo: 'Ramal', valor: ({ ramal }) => ramal, numerica: true },
+    ...COLUNAS_DE_PESSOA,
+    { id: 'ramal', titulo: 'Ramal', valor: ({ ramal }) => ramal },
     ...(this.ehAdmin ? [{ id: 'nomeCondominio', titulo: 'Condomínio', valor: (m: Morador) => m.nomeCondominio }] : []),
     { id: 'descricaoUnidade', titulo: 'Unidade', valor: ({ descricaoUnidade }) => descricaoUnidade }
   ];

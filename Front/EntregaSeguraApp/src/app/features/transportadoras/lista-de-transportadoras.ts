@@ -56,15 +56,13 @@ export class ListaDeTransportadoras {
       id: 'telefone',
       titulo: 'Telefone',
       valor: ({ telefone }) => telefone ?? '',
-      texto: ({ telefone }) => (telefone ? formatarTelefone(telefone) : '—'),
-      numerica: true
+      texto: ({ telefone }) => (telefone ? formatarTelefone(telefone) : '—')
     },
     {
       id: 'cnpj',
       titulo: 'CNPJ',
       valor: ({ cnpj }) => cnpj ?? '',
-      texto: ({ cnpj }) => (cnpj ? formatarCnpj(cnpj) : '—'),
-      numerica: true
+      texto: ({ cnpj }) => (cnpj ? formatarCnpj(cnpj) : '—')
     },
     { id: 'email', titulo: 'E-mail', valor: ({ email }) => email ?? '', texto: ({ email }) => email || '—' }
   ];

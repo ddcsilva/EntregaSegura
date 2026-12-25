@@ -80,7 +80,7 @@ type FiltroStatus = 'todas' | 'pendentes' | 'recebida' | 'notificada' | 'retirad
         </div>
 
         @if (ehAdmin) {
-          <mat-form-field class="select-condominio" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-condominio">
             <mat-label>Condomínio</mat-label>
             <mat-select [value]="condominioId()" (selectionChange)="escolherCondominio($event.value)">
               <mat-option [value]="null">Todos</mat-option>
@@ -185,7 +185,6 @@ type FiltroStatus = 'todas' | 'pendentes' | 'recebida' | 'notificada' | 'retirad
     .celula-data {
       display: inline-flex;
       flex-direction: column;
-      align-items: flex-end;
       gap: 4px;
     }
   `,
@@ -245,8 +244,7 @@ export class ListaDeEntregas {
       id: 'dataRecebimento',
       titulo: 'Recebimento',
       valor: ({ dataRecebimento }) => dataRecebimento,
-      texto: ({ dataRecebimento }) => formatarData(dataRecebimento),
-      numerica: true
+      texto: ({ dataRecebimento }) => formatarData(dataRecebimento)
     },
     { id: 'status', titulo: 'Status', valor: ({ status }) => status }
   ]);

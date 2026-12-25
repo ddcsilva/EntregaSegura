@@ -155,8 +155,7 @@ export class ListaDeCondominios {
       id: 'telefone',
       titulo: 'Telefone',
       valor: ({ telefone }) => telefone,
-      texto: ({ telefone }) => formatarTelefone(telefone),
-      numerica: true
+      texto: ({ telefone }) => formatarTelefone(telefone)
     },
     { id: 'bairro', titulo: 'Bairro', valor: ({ bairro }) => bairro },
     { id: 'cidade', titulo: 'Cidade', valor: ({ cidade }) => cidade },

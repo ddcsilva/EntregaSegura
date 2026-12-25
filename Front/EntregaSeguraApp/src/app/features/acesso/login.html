@@ -42,13 +42,13 @@
       <p class="acesso__subtitulo">Entre com seu e-mail ou usuário cadastrado pela administração.</p>
 
       <form class="acesso__form" [formRoot]="formulario">
-        <mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>E-mail ou usuário</mat-label>
           <input matInput autocomplete="username" [formField]="formulario.login" />
           <mat-error>{{ formulario.login().errors()[0]?.message }}</mat-error>
         </mat-form-field>
 
-        <mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Senha</mat-label>
           <input
             matInput

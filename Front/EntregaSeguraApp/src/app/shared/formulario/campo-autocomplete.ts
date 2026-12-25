@@ -18,7 +18,7 @@ export interface OpcaoAutocomplete<V> {
 @Component({
   selector: 'app-campo-autocomplete',
   template: `
-    <mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>{{ rotulo() }}</mat-label>
       <input
         #inputEl

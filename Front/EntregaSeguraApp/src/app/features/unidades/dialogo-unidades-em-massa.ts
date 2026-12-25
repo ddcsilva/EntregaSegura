@@ -24,7 +24,7 @@ export interface ResultadoUnidadesEmMassa {
 
       <div class="campos-massa">
         @if (condominios.length > 1) {
-          <mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Condomínio</mat-label>
             <mat-select [value]="condominioId()" (selectionChange)="selecionar($event.value)">
               @for (cond of condominios; track cond.id) {

@@ -25,13 +25,13 @@ import { ConfirmarRetiradaDados, Entrega } from './entrega.model';
       </div>
 
       <div class="campos-dialogo">
-        <mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Retirado por</mat-label>
           <input matInput type="text" maxlength="100" [(ngModel)]="retiradoPor" />
           <mat-hint>Altere caso um familiar ou terceiro esteja retirando.</mat-hint>
         </mat-form-field>
 
-        <mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Código de retirada (opcional)</mat-label>
           <input
             matInput

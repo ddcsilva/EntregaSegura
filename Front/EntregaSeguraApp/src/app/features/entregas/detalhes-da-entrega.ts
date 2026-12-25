@@ -30,22 +30,24 @@ import { BADGE_STATUS_ENTREGA, diasAguardando, StatusDaEntrega, textoTempoEspera
       voltarPara="/entregas"
       [voltarParams]="parametrosDeVolta"
     >
-      @if (entrega(); as item) {
-        @if (podeAlterar && item.status !== Status.Retirada) {
-          <a acoes matButton="outlined" [routerLink]="['/entregas', item.id, 'editar']">
-            <mat-icon>edit</mat-icon>
-            Editar
-          </a>
-          <button acoes matButton="outlined" type="button" (click)="notificar(item)">
-            <mat-icon>email</mat-icon>
-            {{ item.status === Status.Notificada ? 'Reenviar aviso' : 'Notificar morador' }}
-          </button>
-          <button acoes matButton="filled" type="button" (click)="confirmarRetirada(item)">
-            <mat-icon>task_alt</mat-icon>
-            Confirmar retirada
-          </button>
+      <ng-container ngProjectAs="[acoes]">
+        @if (entrega(); as item) {
+          @if (podeAlterar && item.status !== Status.Retirada) {
+            <a matButton="outlined" [routerLink]="['/entregas', item.id, 'editar']">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </a>
+            <button matButton="outlined" type="button" (click)="notificar(item)">
+              <mat-icon>email</mat-icon>
+              {{ item.status === Status.Notificada ? 'Reenviar aviso' : 'Notificar morador' }}
+            </button>
+            <button matButton="filled" type="button" (click)="confirmarRetirada(item)">
+              <mat-icon>task_alt</mat-icon>
+              Confirmar retirada
+            </button>
+          }
         }
-      }
+      </ng-container>
     </app-titulo>
 
     @if (consulta.error()) {

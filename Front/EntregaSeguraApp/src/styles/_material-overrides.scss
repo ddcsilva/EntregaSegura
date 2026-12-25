@@ -23,6 +23,13 @@ html {
     )
   );
 
+  // O Material 3 afasta as letras; a Plus Jakarta Sans já é larga
+  @each $escala in (body, label, title) {
+    @each $tamanho in (large, medium, small) {
+      --mat-sys-#{$escala}-#{$tamanho}-tracking: 0;
+    }
+  }
+
   @include mat.button-overrides(
     (
       filled-container-shape: 8px,

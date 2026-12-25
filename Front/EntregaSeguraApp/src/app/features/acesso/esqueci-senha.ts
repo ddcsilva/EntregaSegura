@@ -54,7 +54,7 @@ import { email, obrigatorio } from '@app/shared/validacao/regras';
             <p class="acesso__subtitulo">Informe seu e-mail cadastrado para receber uma senha provisória.</p>
 
             <form class="acesso__form" [formRoot]="formulario">
-              <mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
                 <mat-label>E-mail cadastrado</mat-label>
                 <input matInput type="email" autocomplete="email" [formField]="formulario.email" />
                 <mat-error>{{ formulario.email().errors()[0]?.message }}</mat-error>

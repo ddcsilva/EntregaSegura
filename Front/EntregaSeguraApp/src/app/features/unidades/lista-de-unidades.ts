@@ -49,7 +49,7 @@ import { UnidadesApi } from './unidades-api';
       vazioTextoAcao="Nova Unidade"
     >
       @if (condominios().length > 1) {
-        <mat-form-field filtros subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" filtros>
           <mat-label>Condomínio</mat-label>
           <mat-select [value]="condominioId()" (selectionChange)="escolherCondominio($event.value)">
             <mat-option [value]="null">Todos</mat-option>
@@ -107,9 +107,9 @@ export class ListaDeUnidades {
   protected readonly condominioId = signal(Number(this.rota.snapshot.queryParamMap.get('condominio')) || null);
 
   protected readonly colunas = computed<readonly Coluna<Unidade>[]>(() => [
-    { id: 'bloco', titulo: 'Bloco', valor: ({ bloco }) => bloco, pesquisaExata: true, numerica: true },
-    { id: 'andar', titulo: 'Andar', valor: ({ andar }) => andar, pesquisaExata: true, numerica: true },
-    { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero, pesquisaExata: true, numerica: true },
+    { id: 'bloco', titulo: 'Bloco', valor: ({ bloco }) => bloco, pesquisaExata: true },
+    { id: 'andar', titulo: 'Andar', valor: ({ andar }) => andar, pesquisaExata: true },
+    { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero, pesquisaExata: true },
     ...(this.condominios().length > 1
       ? [{ id: 'nomeCondominio', titulo: 'Nome do Condomínio', valor: (u: Unidade) => u.nomeCondominio }]
       : []),

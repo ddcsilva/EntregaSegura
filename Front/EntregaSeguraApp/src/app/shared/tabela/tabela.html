@@ -72,7 +72,7 @@
             @for (coluna of colunasDoCard(); track coluna.id) {
               <div class="card__par">
                 <dt>{{ coluna.titulo }}</dt>
-                <dd [class.es-tabular]="coluna.numerica">
+                <dd>
                   @if (templateDaColuna(coluna.id); as tmpl) {
                     <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
                   } @else {
@@ -113,10 +113,10 @@
       >
         @for (coluna of colunas(); track coluna.id) {
           <ng-container [matColumnDef]="coluna.id">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header [class.direita]="coluna.numerica">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
               {{ coluna.titulo }}
             </th>
-            <td mat-cell *matCellDef="let item" [class.direita]="coluna.numerica" [class.es-tabular]="coluna.numerica">
+            <td mat-cell *matCellDef="let item">
               @if (templateDaColuna(coluna.id); as tmpl) {
                 <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: item }" />
               } @else {

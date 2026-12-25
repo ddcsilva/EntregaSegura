@@ -85,15 +85,7 @@ th.mat-mdc-header-cell {
 
 td.mat-mdc-cell {
   font-size: 0.875rem;
-}
-
-th.direita,
-td.direita {
-  text-align: right;
-}
-
-th.direita .mat-sort-header-container {
-  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
 }
 
 .linha:hover {

@@ -68,6 +68,7 @@ const CORES = [
       border: 2px solid rgb(255 255 255 / 18%);
       border-radius: 50%;
       background: transparent;
+      font-family: inherit;
       vertical-align: middle;
     }
 
