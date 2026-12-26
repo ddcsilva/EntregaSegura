@@ -1,3 +1,4 @@
+import { EscolhaDeUnidade } from './escolha-de-unidade';
 import { ActivatedRoute } from '@angular/router';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
@@ -30,7 +31,7 @@ interface FormularioDeMorador {
 @Component({
   selector: 'app-cadastro-de-morador',
   template: `
-    <app-moldura-de-formulario [tela]="cadastro">
+    <app-moldura-de-formulario [tela]="cadastro" [acao]="cadastro.novo() ? 'Cadastrar morador' : 'Salvar alterações'">
       <ng-container ngProjectAs="[acoes]">
         @if (cadastro.registro(); as morador) {
           <button matButton="outlined" type="button" (click)="reenviarAcesso(morador.id, morador.pessoa.nome)">
@@ -54,27 +55,71 @@ interface FormularioDeMorador {
             </p>
           }
         }
-        <div class="es-campos">
-          <app-campo-de-selecao
-            class="es-col-5"
-            rotulo="Condomínio"
-            [opcoes]="condominios()"
-            [campo]="formulario.condominioId"
-            (escolhida)="limparUnidade()"
-          />
-          <app-campo-autocomplete
-            class="es-col-5"
-            rotulo="Unidade"
-            placeholder="Buscar bloco, andar ou número…"
-            [opcoes]="unidades()"
-            [campo]="formulario.unidadeId"
-          />
-          <app-campo-numerico class="es-col-2" rotulo="Ramal" [campo]="formulario.ramal" />
+        <div class="moradia" [class.com-mapa]="locais().length">
+          <div class="es-campos">
+            <app-campo-de-selecao
+              class="es-col-12"
+              rotulo="Condomínio"
+              [opcoes]="condominios()"
+              [campo]="formulario.condominioId"
+              (escolhida)="limparUnidade()"
+            />
+            <app-campo-autocomplete
+              class="es-col-12"
+              rotulo="Unidade"
+              placeholder="Buscar bloco, andar ou número…"
+              [opcoes]="unidades()"
+              [campo]="formulario.unidadeId"
+            />
+            <app-campo-numerico class="es-col-12" rotulo="Ramal" [campo]="formulario.ramal" />
+          </div>
+          @if (locais().length) {
+            <app-escolha-de-unidade
+              class="es-revelar"
+              [unidades]="locais()"
+              [atual]="formulario.unidadeId().value()"
+              (escolher)="escolher($event)"
+            />
+          } @else if (consultaDeUnidades.hasValue() && !consultaDeUnidades.isLoading()) {
+            <p role="status">Nenhuma unidade cadastrada neste condomínio.</p>
+          } @else if (consultaDeUnidades.error()) {
+            <button matButton type="button" (click)="consultaDeUnidades.reload()">Recarregar unidades</button>
+          }
         </div>
       </div>
     </app-moldura-de-formulario>
   `,
-  imports: [CampoAutocomplete, CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, MatButton]
+  styles: `
+    .moradia {
+      display: grid;
+      gap: 20px;
+      align-items: start;
+    }
+    .moradia > * {
+      min-width: 0;
+    }
+    @container (min-width:740px) {
+      .com-mapa {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 32px;
+      }
+      .moradia:not(.com-mapa) .es-campos > * {
+        grid-column: span 5;
+      }
+      .moradia:not(.com-mapa) .es-campos > :last-child {
+        grid-column: span 2;
+      }
+    }
+  `,
+  imports: [
+    EscolhaDeUnidade,
+    CampoAutocomplete,
+    CampoDeSelecao,
+    CampoNumerico,
+    CamposDePessoa,
+    MolduraDeFormulario,
+    MatButton
+  ]
 })
 export class CadastroDeMorador {
   private readonly origem = inject(ActivatedRoute).snapshot.queryParamMap;
@@ -112,13 +157,24 @@ export class CadastroDeMorador {
   protected readonly formulario = this.cadastro.formulario;
 
   private readonly consultaDeCondominios = inject(CondominiosApi).obterTodos();
-  private readonly consultaDeUnidades = inject(UnidadesApi).obterPorCondominio(() =>
+  protected readonly consultaDeUnidades = inject(UnidadesApi).obterPorCondominio(() =>
     this.formulario.condominioId().value()
   );
 
   protected readonly condominios = computed(() =>
     itensDe(this.consultaDeCondominios).map(({ id, nome }) => ({ valor: id, texto: nome }))
   );
+  protected readonly locais = computed(() =>
+    itensDe(this.consultaDeUnidades).filter(u => u.condominioId === this.formulario.condominioId().value())
+  );
+  protected escolher(id: number | null) {
+    const campo = this.formulario.unidadeId();
+    if (campo.disabled()) return;
+    if (id === null) campo.reset(null);
+    else campo.value.set(id);
+    campo.markAsDirty();
+    if (id !== null) campo.markAsTouched();
+  }
   protected readonly unidades = computed(() =>
     itensDe(this.consultaDeUnidades).map(({ id, descricaoUnidade }) => ({ valor: id, texto: descricaoUnidade }))
   );

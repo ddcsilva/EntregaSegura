@@ -24,6 +24,10 @@ export class EntregasApi extends ApiDeCadastro<Entrega> {
     }));
   }
 
+  public volumes() {
+    return httpResource<Record<number, number>>(() => this.url + '/volumes-por-transportadora');
+  }
+
   public resumo() {
     return httpResource<ResumoEntregas>(() => this.url + '/resumo');
   }

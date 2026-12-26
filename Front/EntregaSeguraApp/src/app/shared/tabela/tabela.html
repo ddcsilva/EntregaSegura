@@ -22,7 +22,14 @@
 
 <!-- Conteúdo de uma coluna. A que identifica o registro leva à página dele. -->
 <ng-template #celula let-coluna="coluna" let-item="item">
-  @if (coluna.id === colunaDoTitulo().id && rotaDaLinha()?.(item); as rota) {
+  @if (coluna.id === colunaDoTitulo().id && abrirFicha(); as ficha) {
+    <button type="button" class="abrir ficha" (click)="ficha(item)">
+      <ng-container
+        [ngTemplateOutlet]="conteudo"
+        [ngTemplateOutletContext]="{ template: templateDaColuna(coluna.id), coluna, item }"
+      />
+    </button>
+  } @else if (coluna.id === colunaDoTitulo().id && rotaDaLinha()?.(item); as rota) {
     <a class="abrir" [routerLink]="rota">
       <ng-container
         [ngTemplateOutlet]="conteudo"
@@ -79,7 +86,7 @@
 @if (pesquisa() && !carregando() && !dados().error()) {
   <p class="resultado" role="status">{{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}</p>
 }
-<div class="es-card moldura">
+<div class="moldura" [class.es-card]="!galeria() || !visiveis().length">
   @if (dados().error()) {
     <div role="alert">
       <app-estado-vazio
@@ -102,6 +109,15 @@
     } @else {
       <app-estado-vazio [icone]="vazioIcone()" [titulo]="vazioTitulo()" [descricao]="vazioDescricao()" />
     }
+  } @else if (galeria(); as modelo) {
+    <ul class="galeria" aria-label="Registros">
+      @for (item of visiveis(); track item.id) {
+        <li class="es-card es-revelar">
+          <ng-container [ngTemplateOutlet]="modelo" [ngTemplateOutletContext]="{ $implicit: item }" />
+          <ng-container [ngTemplateOutlet]="maisAcoes" [ngTemplateOutletContext]="{ $implicit: item }" />
+        </li>
+      }
+    </ul>
   } @else if (emCartoes()) {
     <ul class="cartoes" aria-label="Registros">
       @for (item of visiveis(); track item.id) {
@@ -168,7 +184,7 @@
         <tr
           mat-row
           *matRowDef="let item; columns: idsDasColunas()"
-          [class.clicavel]="rotaDaLinha()?.(item)"
+          [class.clicavel]="abrirFicha() || rotaDaLinha()?.(item)"
           [class.inativa]="linhaInativa()?.(item)"
           (click)="abrir(item, $event)"
         ></tr>

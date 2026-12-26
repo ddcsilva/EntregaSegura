@@ -33,7 +33,10 @@ interface FormularioDeFuncionario {
 @Component({
   selector: 'app-cadastro-de-funcionario',
   template: `
-    <app-moldura-de-formulario [tela]="cadastro">
+    <app-moldura-de-formulario
+      [tela]="cadastro"
+      [acao]="cadastro.novo() ? 'Cadastrar funcionário' : 'Salvar alterações'"
+    >
       <ng-container ngProjectAs="[acoes]">
         @if (cadastro.registro(); as funcionario) {
           <button matButton="outlined" type="button" (click)="reenviarAcesso(funcionario.id, funcionario.pessoa.nome)">

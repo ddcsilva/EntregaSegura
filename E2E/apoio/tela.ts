@@ -26,7 +26,7 @@ export class Tela {
   }
 
   public linhas(texto: string | RegExp): Locator {
-    return this.page.getByRole('row').filter({ hasText: texto });
+    return this.page.getByRole('row').or(this.page.locator('.galeria > li')).filter({ hasText: texto });
   }
 
   /** Botão ou link à vista em uma linha da lista, como "Notificar morador". */
@@ -103,14 +103,14 @@ export class Tela {
   }
 
   public async salvar(): Promise<void> {
-    await this.botao('Salvar').click();
+    await this.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await this.deveAvisar('Registro salvo com sucesso!');
     await this.aguardarCarregamento();
   }
 
   /** Salva um condomínio novo. A pergunta sobre as unidades abre por cima do aviso, que por isso não é fechado. */
   public async salvarCondominioNovo(resposta: 'Criar unidades' | 'Cancelar'): Promise<void> {
-    await this.botao('Salvar').click();
+    await this.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await expect(this.aviso('Registro salvo com sucesso!')).toBeVisible();
     await this.page.getByRole('dialog').getByRole('button', { name: resposta }).click();
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
@@ -161,7 +161,7 @@ export class Tela {
 
   public async trocarSenha(atual: string, nova: string): Promise<void> {
     await this.preencher({ 'Senha atual': atual, 'Nova senha': nova, 'Confirme a nova senha': nova });
-    await this.botao('Salvar').click();
+    await this.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await this.deveAvisar('Senha alterada com sucesso!');
     await this.deveEstarEm('/inicio');
   }

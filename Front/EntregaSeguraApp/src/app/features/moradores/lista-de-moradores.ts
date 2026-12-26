@@ -1,3 +1,6 @@
+import { numeroDoBloco } from '@app/shared/placa-da-unidade/ler-unidade';
+import { MatDialog } from '@angular/material/dialog';
+import { AvatarUsuario } from '@app/shared/avatar/avatar-usuario';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -9,7 +12,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Perfil } from '@app/core/sessao/perfil';
 import { Sessao } from '@app/core/sessao/sessao';
-import { COLUNA_NOME, COLUNA_TELEFONE, criarReenvioDeAcesso } from '@app/features/pessoas';
+import { abrirFichaDePessoa, COLUNA_NOME, COLUNA_TELEFONE, criarReenvioDeAcesso } from '@app/features/pessoas';
 import { EnderecoDaUnidade } from '@app/shared/placa-da-unidade/endereco-da-unidade';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
@@ -36,7 +39,7 @@ import { MoradoresApi } from './moradores-api';
       vazioIcone="people"
       vazioTitulo="Nenhum morador cadastrado"
       vazioDescricao="Cadastre os moradores para enviar avisos de entrega."
-      [rotaDaLinha]="rotaDaLinha"
+      [abrirFicha]="abrirFicha"
       [opcoesDaLinha]="opcoes"
     >
       @if (consulta; as locais) {
@@ -48,21 +51,33 @@ import { MoradoresApi } from './moradores-api';
         />
       }
       <ng-template [appCelulaDaColuna]="'nome'" let-morador>
-        <span class="es-celula-dupla">
-          <span class="es-celula-dupla__principal">{{ morador.pessoa.nome }}</span>
-          <span class="es-celula-dupla__secundaria">{{ morador.pessoa.email }}</span>
-        </span>
+        <span class="es-identificacao"
+          ><app-avatar-usuario [nome]="morador.pessoa.nome" /><span class="es-celula-dupla">
+            <span class="es-celula-dupla__principal">{{ morador.pessoa.nome }}</span>
+            <span class="es-celula-dupla__secundaria">{{ morador.pessoa.email }}</span>
+          </span></span
+        >
       </ng-template>
 
       <ng-template [appCelulaDaColuna]="'descricaoUnidade'" let-morador let-cartao="cartao">
         <a class="unidade-link" [routerLink]="['/unidades', morador.unidadeId]"
+          ><mat-icon aria-hidden="true">door_front</mat-icon
           ><app-endereco-da-unidade [unidade]="morador.descricaoUnidade" [emLinha]="cartao"
         /></a>
       </ng-template>
     </app-tabela>
   `,
   styles: `
+    .unidade-link mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
     .unidade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       position: relative;
       z-index: 1;
       color: var(--es-primary);
@@ -72,7 +87,17 @@ import { MoradoresApi } from './moradores-api';
       text-decoration: underline;
     }
   `,
-  imports: [FiltroDeCondominio, CelulaDaColuna, MatButton, MatIcon, EnderecoDaUnidade, RouterLink, Tabela, Titulo]
+  imports: [
+    AvatarUsuario,
+    FiltroDeCondominio,
+    CelulaDaColuna,
+    MatButton,
+    MatIcon,
+    EnderecoDaUnidade,
+    RouterLink,
+    Tabela,
+    Titulo
+  ]
 })
 export class ListaDeMoradores {
   private readonly api = inject(MoradoresApi);
@@ -123,7 +148,23 @@ export class ListaDeMoradores {
 
   private readonly operacoes = criarOperacoesDaLista(this.moradores);
 
-  protected readonly rotaDaLinha = ({ id }: Morador) => `/moradores/${id}`;
+  private readonly dialogos = inject(MatDialog);
+  protected readonly abrirFicha = (m: Morador) =>
+    abrirFichaDePessoa(this.dialogos, {
+      pessoa: m.pessoa,
+      titulo: 'Ficha do morador',
+      condominio: m.nomeCondominio,
+      editar: '/moradores/' + m.id,
+      campos: [
+        { rotulo: 'Unidade', valor: m.descricaoUnidade },
+        { rotulo: 'Ramal', valor: String(m.ramal) }
+      ],
+      mapa: {
+        condominio: m.condominioId,
+        bloco: numeroDoBloco(m.descricaoUnidade) ?? 1,
+        unidade: m.unidadeId
+      }
+    });
   protected readonly opcoes = ({ id, pessoa: { nome } }: Morador): OpcaoDaLinha[] => [
     { texto: 'Editar', icone: 'edit', rota: `/moradores/${id}` },
     { texto: 'Reenviar acesso', icone: 'key', executar: () => this.reenviarAcesso(id, nome) },

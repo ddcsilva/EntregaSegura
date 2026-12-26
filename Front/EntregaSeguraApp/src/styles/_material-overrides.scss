@@ -173,19 +173,34 @@ html.tema-escuro {
 }
 
 form .mat-mdc-form-field {
-  --mat-form-field-outlined-container-shape: 10px;
+  --mat-form-field-container-height: 46px;
+  --mat-form-field-container-vertical-padding: 11px;
+  --mat-form-field-outlined-container-shape: var(--es-raio-controle);
   --mat-form-field-outlined-label-text-size: var(--es-texto-lg);
   --mat-form-field-container-text-size: var(--es-texto-lg);
-  --mat-form-field-outlined-outline-color: color-mix(in srgb, var(--es-text-muted) 72%, var(--es-bg-surface));
+  --mat-form-field-outlined-outline-color: color-mix(in srgb, var(--es-text-muted) 32%, var(--es-border));
   --mat-form-field-outlined-hover-outline-color: var(--es-primary);
   --mat-form-field-outlined-focus-outline-color: var(--es-primary);
   --mat-form-field-trailing-icon-color: var(--es-text-muted);
 
   .mat-mdc-text-field-wrapper {
-    border-radius: 10px;
+    border-radius: var(--es-raio-controle);
   }
 
   &.mat-focused .mat-mdc-text-field-wrapper {
     box-shadow: 0 0 0 3px var(--es-primary-soft);
+  }
+}
+.es-ficha-lateral .mat-mdc-dialog-container {
+  --mat-dialog-container-shape: 0;
+}
+
+// O alvo de toque do calendário e dos controles numéricos mede 48 px.
+form .mat-mdc-form-field {
+  .mat-mdc-form-field-icon-suffix:has(button) {
+    margin-inline-end: 6px;
+  }
+  .mat-mdc-form-field-icon-prefix:has(button) {
+    margin-inline-start: 6px;
   }
 }

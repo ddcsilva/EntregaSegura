@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { _IdGenerator } from '@angular/cdk/a11y';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -13,9 +14,9 @@ export interface Opcao<V> {
 @Component({
   selector: 'app-campo-de-selecao',
   template: `
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
-      <mat-label>{{ rotulo() }}</mat-label>
-      <mat-select [formField]="campoDoSelect()" (selectionChange)="escolhida.emit()">
+    <span class="es-rotulo" [id]="idCampo" [class.obrigatorio]="campo()().required()">{{ rotulo() }}</span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select [aria-labelledby]="idCampo" [formField]="campoDoSelect()" (selectionChange)="escolhida.emit()">
         @for (opcao of opcoes(); track opcao.valor) {
           <mat-option [value]="opcao.valor">{{ opcao.texto }}</mat-option>
         }
@@ -29,6 +30,7 @@ export interface Opcao<V> {
   imports: [FormField, MatFormFieldModule, MatIcon, MatSelectModule]
 })
 export class CampoDeSelecao<V extends string | number> {
+  protected readonly idCampo = inject(_IdGenerator).getId('es-campo-');
   readonly campo = input.required<FieldTree<V | null>>();
   readonly rotulo = input.required<string>();
   readonly icone = input('');

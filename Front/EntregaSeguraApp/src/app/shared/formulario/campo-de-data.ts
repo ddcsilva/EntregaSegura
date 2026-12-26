@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { _IdGenerator } from '@angular/cdk/a11y';
+import { Component, inject, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { DateAdapter, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerIntl, MatDatepickerModule } from '@angular/material/datepicker';
@@ -11,9 +12,9 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
 @Component({
   selector: 'app-campo-de-data',
   template: `
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
-      <mat-label>{{ rotulo() }}</mat-label>
-      <input matInput placeholder="dd/mm/aaaa" [matDatepicker]="calendario" [formField]="campo()" />
+    <label class="es-rotulo" [for]="idCampo" [class.obrigatorio]="campo()().required()">{{ rotulo() }}</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <input [id]="idCampo" matInput placeholder="dd/mm/aaaa" [matDatepicker]="calendario" [formField]="campo()" />
       <mat-datepicker-toggle matSuffix [for]="calendario" />
       <mat-datepicker #calendario />
       <mat-error>{{ erro(campo()) }}</mat-error>
@@ -27,6 +28,7 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
   imports: [FormField, MatDatepickerModule, MatFormFieldModule, MatInput]
 })
 export class CampoDeData {
+  protected readonly idCampo = inject(_IdGenerator).getId('es-campo-');
   readonly campo = input.required<FieldTree<Date | null>>();
   readonly rotulo = input.required<string>();
 

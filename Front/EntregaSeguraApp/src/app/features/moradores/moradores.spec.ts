@@ -1,6 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
-import { MatFormFieldHarness } from '@angular/material/form-field/testing';
+
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { Perfil } from '@app/core/sessao/perfil';
 import { abrirTela, TelaDeTeste } from '@testes/abrir-tela';
@@ -41,19 +41,8 @@ describe('Moradores', () => {
   describe('edição', () => {
     let tela: TelaDeTeste;
 
-    const selecao = async (rotulo: string): Promise<MatSelectHarness> => {
-      const campo = await TestbedHarnessEnvironment.loader(tela.harness.fixture).getHarness(
-        MatFormFieldHarness.with({ floatingLabelText: new RegExp(`^${rotulo}`) })
-      );
-      return (await campo.getControl(MatSelectHarness))!;
-    };
-
-    const autoUnidade = async (): Promise<MatAutocompleteHarness> => {
-      const campo = await TestbedHarnessEnvironment.loader(tela.harness.fixture).getHarness(
-        MatFormFieldHarness.with({ floatingLabelText: /^Unidade/ })
-      );
-      return (await campo.getControl(MatAutocompleteHarness))!;
-    };
+    const selecao = () => TestbedHarnessEnvironment.loader(tela.harness.fixture).getHarness(MatSelectHarness);
+    const autoUnidade = () => TestbedHarnessEnvironment.loader(tela.harness.fixture).getHarness(MatAutocompleteHarness);
 
     beforeEach(async () => {
       tela = await abrir('/moradores/1');
@@ -70,7 +59,7 @@ describe('Moradores', () => {
     });
 
     it('trocar o condomínio exige escolher outra unidade, entre as do novo condomínio', async () => {
-      const condominio = await selecao('Condomínio');
+      const condominio = await selecao();
       const escolha = condominio.clickOptions({ text: 'Aurora' });
       await tela.atualizar();
       await tela.responder('unidades/por-condominio/3', [{ id: 9, descricaoUnidade: 'Unidade 9' }]);
@@ -79,7 +68,7 @@ describe('Moradores', () => {
       const unidade = await autoUnidade();
       expect(await unidade.getValue()).toBe('');
 
-      await tela.clicar('Salvar');
+      await tela.clicar('Salvar alterações');
       tela.api.expectNone({ method: 'PUT' });
 
       await unidade.focus();
@@ -104,7 +93,7 @@ describe('Moradores', () => {
     });
 
     it('avisa quando salva mas não consegue enviar a senha', async () => {
-      await tela.clicar('Salvar');
+      await tela.clicar('Salvar alterações');
       await tela.responder('moradores/1', { ...ZELIA, acessoEnviado: false }, 200, 'PUT');
 
       expect(tela.sobreposicao.textContent).toContain('não foi possível enviar o e-mail');

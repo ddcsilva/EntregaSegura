@@ -1,4 +1,5 @@
-import { Component, computed, effect, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { _IdGenerator } from '@angular/cdk/a11y';
+import { Component, computed, effect, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import {
   MatAutocompleteModule,
@@ -23,9 +24,10 @@ export interface OpcaoAutocomplete<V> {
   selector: 'app-campo-autocomplete',
   host: { '[class.invalido]': 'invalido()' },
   template: `
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
-      <mat-label>{{ rotulo() }}</mat-label>
+    <label class="es-rotulo" [for]="idCampo" [class.obrigatorio]="campo()().required()">{{ rotulo() }}</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <input
+        [id]="idCampo"
         #inputEl
         matInput
         type="text"
@@ -86,6 +88,7 @@ export interface OpcaoAutocomplete<V> {
   imports: [MatAutocompleteModule, MatFormFieldModule, MatIcon, MatIconButton, MatInput]
 })
 export class CampoAutocomplete<V extends string | number> {
+  protected readonly idCampo = inject(_IdGenerator).getId('es-campo-');
   readonly campo = input.required<FieldTree<V | null>>();
   readonly rotulo = input.required<string>();
   readonly opcoes = input.required<readonly OpcaoAutocomplete<V>[]>();

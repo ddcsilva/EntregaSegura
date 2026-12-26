@@ -1,3 +1,4 @@
+import { imagemDoBloco } from '@app/shared/placa-da-unidade/ler-unidade';
 import { Component, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
@@ -34,6 +35,17 @@ const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
             @if (fotoUrl()) {
               <button matButton type="button" class="botao-perigo" (click)="removerFoto()">Remover foto</button>
             }
+          </div>
+          <div class="local">
+            <img [src]="predio()" alt="" width="72" height="70" />
+            <div>
+              <strong>{{ pessoa.nomeCondominio || 'Todos os condomínios' }}</strong>
+              @if (pessoa.descricaoUnidade) {
+                <p>{{ pessoa.descricaoUnidade }}</p>
+              } @else {
+                <p>{{ pessoa.nomeCondominio ? 'Equipe do condomínio' : 'Administração geral' }}</p>
+              }
+            </div>
           </div>
         </section>
 
@@ -101,6 +113,40 @@ const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
       }
     }
 
+    .local {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(115deg, var(--es-primary-soft), var(--es-bg-surface-subtle));
+      border-radius: 12px;
+      margin-left: auto;
+      overflow-wrap: anywhere;
+    }
+    .local p {
+      color: var(--es-text-muted);
+    }
+    .identidade > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 870px) {
+      .local {
+        width: 100%;
+        margin: 0;
+        padding: 10px;
+      }
+      .local img {
+        width: 50px;
+        height: auto;
+      }
+      .preferencia {
+        flex-wrap: wrap;
+      }
+      .identidade {
+        gap: 14px;
+      }
+    }
     .preferencia {
       display: flex;
       align-items: center;
@@ -120,6 +166,7 @@ export class PerfilUsuarioTela {
 
   private readonly consulta = this.usuarioApi.obterUsuarioLogado();
   protected readonly dados = computed(() => (this.consulta.hasValue() ? this.consulta.value() : null));
+  protected readonly predio = computed(() => imagemDoBloco(this.dados()?.descricaoUnidade ?? ''));
   protected readonly fotoUrl = computed(() => {
     const sobrescrita = this.usuarioApi.fotoAtual();
     const caminho = sobrescrita !== undefined ? sobrescrita : (this.dados()?.foto ?? null);
@@ -134,8 +181,7 @@ export class PerfilUsuarioTela {
     return [
       { rotulo: 'E-mail', valor: dados.email },
       { rotulo: 'Telefone', valor: formatarTelefone(dados.telefone) },
-      { rotulo: 'Condomínio', valor: dados.nomeCondominio },
-      { rotulo: 'Unidade', valor: dados.descricaoUnidade },
+
       { rotulo: 'Ramal', valor: dados.ramal === null ? '' : String(dados.ramal) },
       { rotulo: 'Cargo', valor: dados.cargo === 'Sindico' ? 'Síndico' : dados.cargo },
       { rotulo: 'Data de admissão', valor: dados.dataAdmissao && formatarData(dados.dataAdmissao) }

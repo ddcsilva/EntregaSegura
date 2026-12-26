@@ -34,7 +34,13 @@ public class CondominioService : BaseService, ICondominioService
         var condominioId = _usuarioAtual.ObterFiltroDeCondominio();
         var condominios = await _condominioRepository.BuscarPorCondicaoAsync(c => condominioId == null || c.Id == condominioId);
 
-        return condominios.Select(c => c.ParaDTO());
+        var totais = await _unidadeRepository.ContarPorCondominioAsync(condominioId);
+        return condominios.Select(c =>
+        {
+            var dto = c.ParaDTO();
+            dto.UnidadesCadastradas = totais.GetValueOrDefault(c.Id);
+            return dto;
+        });
     }
 
     public async Task<CondominioDTO> ObterPorIdAsync(int id)

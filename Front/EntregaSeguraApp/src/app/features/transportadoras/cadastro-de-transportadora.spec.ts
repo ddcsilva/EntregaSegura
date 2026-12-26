@@ -22,7 +22,7 @@ describe('Cadastro de transportadora', () => {
 
   it('com dados inválidos, aponta os campos e não chama a API', async () => {
     const tela = await abrir('/transportadoras/novo');
-    await tela.clicar('Salvar');
+    await tela.clicar('Cadastrar transportadora');
 
     expect(tela.texto).toContain('Este campo é obrigatório.');
     expect(document.activeElement).toBe(tela.campo('Nome'));
@@ -32,7 +32,7 @@ describe('Cadastro de transportadora', () => {
   it('salva, avisa e volta para a lista sem perguntar sobre alterações', async () => {
     const tela = await abrir('/transportadoras/novo');
     await tela.preencher({ Nome: 'Veloz', CNPJ: '11222333000181' });
-    await tela.clicar('Salvar');
+    await tela.clicar('Cadastrar transportadora');
 
     const requisicao = tela.api.expectOne({ method: 'POST' });
     expect(requisicao.request.body).toEqual({ nome: 'Veloz', cnpj: '11222333000181', email: null, telefone: null });
@@ -46,8 +46,8 @@ describe('Cadastro de transportadora', () => {
 
   it('não envia duas vezes com um clique duplo', async () => {
     const tela = await abrirEdicao();
-    tela.botao('Salvar').click();
-    tela.botao('Salvar').click();
+    tela.botao('Salvar alterações').click();
+    tela.botao('Salvar alterações').click();
     await tela.atualizar();
 
     tela.api.expectOne({ method: 'PUT' });
@@ -56,7 +56,7 @@ describe('Cadastro de transportadora', () => {
   it('se a API recusa, mantém o que foi digitado', async () => {
     const tela = await abrirEdicao();
     await tela.preencher({ Nome: 'Outro nome' });
-    await tela.clicar('Salvar');
+    await tela.clicar('Salvar alterações');
     await tela.responder('transportadoras/3', { errors: ['Nome já usado.'] }, 400, 'PUT');
 
     expect(tela.sobreposicao.textContent).toContain('Nome já usado.');
@@ -66,7 +66,7 @@ describe('Cadastro de transportadora', () => {
 
   it('a resposta que chega depois de sair da tela não traz a pessoa de volta', async () => {
     const tela = await abrirEdicao();
-    await tela.clicar('Salvar');
+    await tela.clicar('Salvar alterações');
     await tela.navegar('/outra');
     await tela.responder('transportadoras/3', VELOZ, 200, 'PUT');
 

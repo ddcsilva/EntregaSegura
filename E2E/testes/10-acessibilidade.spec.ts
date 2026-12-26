@@ -39,7 +39,7 @@ test('acessibilidade das telas', async ({ tela }) => {
     await conferir(tela, `/${area}`);
 
     await tela.ir(`/${area}/novo`);
-    await tela.botao('Salvar').click();
+    await tela.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await conferir(tela, `/${area}/novo com erros`);
   }
 

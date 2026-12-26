@@ -12,12 +12,13 @@
 
     @if (!tela().somenteLeitura()) {
       <div class="botoes">
+        <ng-content select="[rodape]" />
         <button matButton type="button" (click)="tela().limpar()">Limpar</button>
         <button matButton="filled" type="submit" [disabled]="tela().formulario().submitting()">
           @if (tela().formulario().submitting()) {
             <mat-spinner matButtonIcon diameter="18" aria-label="Salvando" />
           }
-          Salvar
+          {{ acao() }}
         </button>
       </div>
     }

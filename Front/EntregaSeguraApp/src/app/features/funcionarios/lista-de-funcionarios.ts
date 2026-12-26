@@ -1,3 +1,5 @@
+import { MatDialog } from '@angular/material/dialog';
+import { AvatarUsuario } from '@app/shared/avatar/avatar-usuario';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -6,7 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Perfil } from '@app/core/sessao/perfil';
 import { Sessao } from '@app/core/sessao/sessao';
-import { COLUNA_NOME, COLUNA_TELEFONE, criarReenvioDeAcesso } from '@app/features/pessoas';
+import { abrirFichaDePessoa, COLUNA_NOME, COLUNA_TELEFONE, criarReenvioDeAcesso } from '@app/features/pessoas';
 import { formatarData } from '@app/shared/formatar';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
@@ -37,7 +39,7 @@ type FiltroSituacao = 'ativos' | 'desligados' | 'todos';
       vazioIcone="badge"
       vazioTitulo="Nenhum funcionário encontrado"
       vazioDescricao="Cadastre porteiros, zeladores ou síndicos."
-      [rotaDaLinha]="rotaDaLinha"
+      [abrirFicha]="abrirFicha"
       [opcoesDaLinha]="opcoes"
     >
       <div filtros class="es-filtros-grupo" role="group" aria-label="Filtrar por situação">
@@ -55,14 +57,36 @@ type FiltroSituacao = 'ativos' | 'desligados' | 'todos';
       </div>
 
       <ng-template [appCelulaDaColuna]="'nome'" let-func>
-        <span class="es-celula-dupla">
-          <span class="es-celula-dupla__principal">{{ func.pessoa.nome }}</span>
-          <span class="es-celula-dupla__secundaria">{{ func.pessoa.email }}</span>
-        </span>
+        <span class="es-identificacao"
+          ><app-avatar-usuario [nome]="func.pessoa.nome" /><span class="es-celula-dupla">
+            <span class="es-celula-dupla__principal">{{ func.pessoa.nome }}</span>
+            <span class="es-celula-dupla__secundaria">{{ func.pessoa.email }}</span>
+          </span></span
+        >
+      </ng-template>
+      <ng-template [appCelulaDaColuna]="'cargo'" let-func>
+        <span class="cargo"
+          ><mat-icon>{{ icones[func.cargo] }}</mat-icon
+          >{{ cargos[func.cargo] }}</span
+        >
       </ng-template>
     </app-tabela>
   `,
-  imports: [CelulaDaColuna, MatButton, MatIcon, RouterLink, Tabela, Titulo]
+  styles: `
+    .cargo {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .cargo mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: var(--es-primary);
+    }
+  `,
+  imports: [AvatarUsuario, CelulaDaColuna, MatButton, MatIcon, RouterLink, Tabela, Titulo]
 })
 export class ListaDeFuncionarios {
   private readonly api = inject(FuncionariosApi);
@@ -136,8 +160,21 @@ export class ListaDeFuncionarios {
 
   private readonly operacoes = criarOperacoesDaLista(this.funcionarios);
 
-  protected readonly rotaDaLinha = (funcionario: Funcionario) =>
-    this.podeEditar(funcionario) ? `/funcionarios/${funcionario.id}` : null;
+  protected readonly icones: Record<string, string> = { Sindico: 'domain', Zelador: 'handyman', Porteiro: 'badge' };
+  protected readonly cargos: Record<string, string> = NOME_DO_CARGO;
+  private readonly dialogos = inject(MatDialog);
+  protected readonly abrirFicha = (f: Funcionario) =>
+    abrirFichaDePessoa(this.dialogos, {
+      pessoa: f.pessoa,
+      titulo: 'Ficha do funcionário',
+      condominio: f.nomeCondominio,
+      editar: this.podeEditar(f) ? '/funcionarios/' + f.id : null,
+      campos: [
+        { rotulo: 'Cargo', valor: NOME_DO_CARGO[f.cargo] },
+        { rotulo: 'Admissão', valor: formatarData(f.dataAdmissao) },
+        { rotulo: 'Situação', valor: f.dataDemissao ? 'Desligado em ' + formatarData(f.dataDemissao) : 'Ativo' }
+      ]
+    });
 
   protected readonly opcoes = (funcionario: Funcionario): OpcaoDaLinha[] => {
     if (!this.podeEditar(funcionario)) return [];

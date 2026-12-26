@@ -97,7 +97,9 @@ export class TelaDeTeste {
 
   public campo(rotulo: string): HTMLInputElement {
     const campos = Array.from(this.elemento.querySelectorAll('mat-form-field'));
-    const campo = campos.find(c => c.querySelector('mat-label')?.textContent?.trim() === rotulo);
+    const campo = campos.find(
+      c => (c.querySelector('mat-label') ?? c.previousElementSibling)?.textContent?.trim() === rotulo
+    );
     if (!campo) throw new Error(`Não há um campo "${rotulo}".`);
     return campo.querySelector('input')!;
   }

@@ -9,7 +9,10 @@ import { TransportadorasApi } from './transportadoras-api';
 @Component({
   selector: 'app-cadastro-de-transportadora',
   template: `
-    <app-moldura-de-formulario [tela]="cadastro">
+    <app-moldura-de-formulario
+      [tela]="cadastro"
+      [acao]="cadastro.novo() ? 'Cadastrar transportadora' : 'Salvar alterações'"
+    >
       <div class="es-campos">
         <app-campo-de-texto class="es-col-8" rotulo="Nome" [campo]="formulario.nome" />
         <app-campo-de-texto

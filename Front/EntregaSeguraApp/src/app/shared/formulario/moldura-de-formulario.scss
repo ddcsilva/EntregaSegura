@@ -6,6 +6,8 @@
 .botoes {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 24px;
   padding-top: 20px;
@@ -13,5 +15,14 @@
 
   [type='submit'] {
     min-width: 120px;
+  }
+}
+.botoes button {
+  min-height: 44px;
+}
+@container (max-width: 395px) {
+  .botoes button {
+    padding-inline: 10px;
+    flex: auto;
   }
 }

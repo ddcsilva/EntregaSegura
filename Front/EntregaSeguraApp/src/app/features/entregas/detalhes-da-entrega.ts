@@ -1,3 +1,4 @@
+import { Embalagem } from './embalagem';
 import { Autorizacoes } from './autorizacoes';
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
@@ -68,6 +69,7 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
         <div class="es-card grade">
           <section>
             <div class="situacao">
+              <app-embalagem [descricao]="item.descricao" />
               <app-badge-status
                 [texto]="item.status"
                 [tom]="badge[item.status].tom"
@@ -113,29 +115,26 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
                   >Registrada por {{ item.nomeFuncionario }} em {{ item.dataHoraRegistro | date: formatoDaHora }}</span
                 >
               </li>
-              @for (data of item.correcoes; track $index) {
-                <li class="feita">
-                  <strong>Destinatário corrigido</strong><span>{{ data | date: formatoDaHora }}</span>
-                </li>
+              @for (evento of eventos(); track $index) {
+                @if (evento.aviso; as aviso) {
+                  <li [class.feita]="aviso.enviado" [class.falha]="aviso.enviado === false">
+                    <strong>{{ tituloDoAviso(aviso) }}</strong>
+                    <span>{{ aviso.instante | date: formatoDaHora }}</span>
+                    @if (aviso.enviado) {
+                      <span>Aviso enviado para {{ item.emailMorador }}</span>
+                    } @else if (!ehMorador && item.status !== Status.Retirada && $last) {
+                      <span>Confira o e-mail do morador antes de tentar novamente.</span>
+                    }
+                  </li>
+                } @else {
+                  <li class="feita">
+                    <strong>{{ evento.titulo }}</strong><span>{{ evento.instante | date: formatoDaHora }}</span>
+                  </li>
+                }
               }
-              @for (aviso of item.historicoAvisos; track $index) {
-                <li [class.feita]="aviso.enviado" [class.falha]="aviso.enviado === false">
-                  <strong>{{ tituloDoAviso(aviso) }}</strong>
-                  <span>{{ aviso.instante | date: formatoDaHora }}</span>
-                  @if (aviso.enviado) {
-                    <span>Aviso enviado para {{ item.emailMorador }}</span>
-                  } @else if (!ehMorador && item.status !== Status.Retirada && $last) {
-                    <span>Confira o e-mail do morador antes de tentar novamente.</span>
-                  }
-                </li>
-              } @empty {
-                <li [class.feita]="item.dataNotificacao">
-                  @if (item.dataNotificacao) {
-                    <strong>Morador notificado</strong>
-                    <span>{{ item.dataNotificacao | date: formatoDaHora }}</span>
-                  } @else {
-                    <strong>{{ item.dataRetirada ? 'Sem aviso por e-mail' : 'Aviso ainda não enviado' }}</strong>
-                  }
+              @if (!item.historicoAvisos?.length && !item.dataNotificacao) {
+                <li>
+                  <strong>{{ item.dataRetirada ? 'Sem aviso por e-mail' : 'Aviso ainda não enviado' }}</strong>
                 </li>
               }
               @if (!ehMorador && item.previsaoLembrete) {
@@ -199,6 +198,10 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
       margin-bottom: 28px;
     }
 
+    app-autorizacoes {
+      display: block;
+      margin-bottom: 24px;
+    }
     .observacoes {
       grid-column: 1 / -1;
     }
@@ -287,6 +290,7 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
     }
   `,
   imports: [
+    Embalagem,
     Autorizacoes,
     BadgeStatus,
     CampoFixo,
@@ -305,6 +309,17 @@ export class DetalhesDaEntrega {
 
   private readonly avisos = inject(Avisos);
   private readonly router = inject(Router);
+
+  protected readonly eventos = computed(() => {
+    const item = this.entrega();
+    const lista: { instante: string; titulo?: string; aviso?: AvisoEntrega }[] = (item?.correcoes ?? []).map(
+      instante => ({ instante, titulo: 'Destinatário corrigido' })
+    );
+    for (const aviso of item?.historicoAvisos ?? []) lista.push({ instante: aviso.instante, aviso });
+    if (!item?.historicoAvisos?.length && item?.dataNotificacao)
+      lista.push({ instante: item.dataNotificacao, titulo: 'Morador notificado' });
+    return lista.sort((a, b) => Date.parse(a.instante) - Date.parse(b.instante));
+  });
 
   protected tituloDoAviso(aviso: AvisoEntrega): string {
     const lembrete = aviso.tipo === 'Lembrete';

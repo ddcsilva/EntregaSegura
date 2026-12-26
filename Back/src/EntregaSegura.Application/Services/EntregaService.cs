@@ -46,6 +46,9 @@ public class EntregaService : BaseService, IEntregaService
             e.Autorizacoes.Any(a => a.MoradorId == morador && a.EncerradaEm == null && a.ExpiraEm > agora));
     }
 
+    public Task<Dictionary<int, int>> VolumesAsync(CancellationToken token) =>
+        _entregaRepository.VolumesAsync(Acesso(_relogio.GetUtcNow().UtcDateTime), token);
+
     public Task<ResumoEntregas> ResumirAsync(CancellationToken token)
     {
         var hoje = _relogio.ObterDataDeHoje();

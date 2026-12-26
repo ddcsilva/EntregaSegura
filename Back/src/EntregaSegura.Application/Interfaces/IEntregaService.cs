@@ -5,6 +5,7 @@ namespace EntregaSegura.Application.Interfaces;
 
 public interface IEntregaService
 {
+    Task<Dictionary<int, int>> VolumesAsync(CancellationToken token);
     Task<ResumoEntregas> ResumirAsync(CancellationToken token);
     Task<PaginaEntregas<EntregaDTO>> PaginarAsync(ConsultaEntregas filtro, CancellationToken token);
     Task<IEnumerable<EntregaDTO>> ObterTodasAsync();

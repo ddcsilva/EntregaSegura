@@ -2,6 +2,8 @@ namespace EntregaSegura.Application.DTOs;
 
 public class CondominioDTO
 {
+    /// <summary>Total efetivamente cadastrado, disponível na listagem.</summary>
+    public int? UnidadesCadastradas { get; set; }
     public int Id { get; set; }
     public string Nome { get; set; }
     public string Cnpj { get; set; }

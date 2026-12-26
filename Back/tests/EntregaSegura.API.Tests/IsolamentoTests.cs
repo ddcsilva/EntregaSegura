@@ -11,6 +11,21 @@ namespace EntregaSegura.API.Tests;
 public class IsolamentoTests : TesteDeApi
 {
     [Fact]
+    public async Task Volumes_Contam_So_As_Entregas_Visiveis_Para_A_Equipe()
+    {
+        const string rota = "api/entregas/volumes-por-transportadora";
+        foreach (var login in new[] { Administrador, Sindico, SindicoDeOutroCondominio })
+        {
+            var cliente = await Api.EntrarAsync(login);
+            var entregas = await cliente.GetFromJsonAsync<List<EntregaDTO>>("api/entregas", Json);
+            var volumes = await cliente.GetFromJsonAsync<Dictionary<int, int>>(rota, Json);
+            volumes.Should().BeEquivalentTo(entregas.GroupBy(e => e.TransportadoraId).ToDictionary(g => g.Key, g => g.Count()));
+        }
+        var morador = await Api.EntrarAsync(Morador);
+        (await morador.GetAsync(rota)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Sindico_Deve_Ver_Somente_O_Proprio_Condominio()
     {
         var cliente = await Api.EntrarAsync(Sindico);
@@ -21,6 +36,7 @@ public class IsolamentoTests : TesteDeApi
         var entregas = await cliente.GetFromJsonAsync<List<EntregaDTO>>("api/entregas", Json);
 
         var condominioId = condominios.Should().ContainSingle().Which.Id;
+        condominios.Single().UnidadesCadastradas.Should().Be(56);
         unidades.Should().HaveCount(56).And.OnlyContain(u => u.CondominioId == condominioId);
         moradores.Should().ContainSingle().Which.CondominioId.Should().Be(condominioId);
         entregas.Should().HaveCount(3).And.OnlyContain(e => e.NomeMorador == "Ana Souza");

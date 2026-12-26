@@ -10,6 +10,7 @@ export interface Condominio {
   bairro: string;
   cidade: string;
   estado: string;
+  unidadesCadastradas?: number | null;
   quantidadeBlocos: number;
   diasParaAtraso: number;
   horasParaLembrete: number;

@@ -20,7 +20,7 @@ interface FormularioDeUnidade {
 @Component({
   selector: 'app-cadastro-de-unidade',
   template: `
-    <app-moldura-de-formulario [tela]="cadastro">
+    <app-moldura-de-formulario [tela]="cadastro" [acao]="cadastro.novo() ? 'Criar unidade' : 'Salvar alterações'">
       <div class="es-campos">
         <app-campo-de-selecao rotulo="Condomínio" [opcoes]="condominios()" [campo]="formulario.condominioId" />
         <app-campo-numerico class="es-col-2" rotulo="Bloco" [campo]="formulario.bloco" />

@@ -8,6 +8,12 @@ namespace EntregaSegura.Infra.Data.Repositories;
 
 public partial class EntregaRepository
 {
+    public Task<Dictionary<int, int>> VolumesAsync(Expression<Func<Entrega, bool>> acesso, CancellationToken token) =>
+        _dbSet.AsNoTracking().Where(acesso)
+            .GroupBy(e => e.TransportadoraId)
+            .Select(g => new { Id = g.Key, Total = g.Count() })
+            .ToDictionaryAsync(g => g.Id, g => g.Total, token);
+
     public async Task<ResumoEntregas> ResumirAsync(Expression<Func<Entrega, bool>> acesso,
         DateOnly hoje, DateTime inicioUtc, bool gestao, CancellationToken token)
     {

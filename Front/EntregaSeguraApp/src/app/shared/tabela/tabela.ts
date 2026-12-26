@@ -61,6 +61,8 @@ export class Tabela<T extends { id: number }> implements OnInit {
   readonly colunas = input.required<readonly Coluna<T>[]>();
   readonly dados = input.required<Resource<T[] | { itens: T[]; total: number } | undefined> & { reload(): boolean }>();
   /** Restrição que se soma à pesquisa, como a escolha de um condomínio ou status. */
+  readonly galeria = input<TemplateRef<{ $implicit: T }> | null>(null);
+  readonly abrirFicha = input<((item: T) => void) | null>(null);
   readonly filtro = input<((item: T) => boolean) | null>(null);
   readonly escopo = input('');
   readonly escopoVazio = input(false);
@@ -205,7 +207,10 @@ export class Tabela<T extends { id: number }> implements OnInit {
     // Quem está copiando um CNPJ não quer sair da página
     const selecionando = Boolean(getSelection()?.toString());
 
-    if (rota && !emOutroControle && !selecionando) this.router.navigateByUrl(rota);
+    if (emOutroControle || selecionando) return;
+    const ficha = this.abrirFicha();
+    if (ficha) ficha(item);
+    else if (rota) this.router.navigateByUrl(rota);
   }
 
   protected escolher({ rota, executar }: OpcaoDaLinha): void {

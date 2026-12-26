@@ -8,7 +8,7 @@ test.describe('administrador', () => {
     const nome = 'Residencial Aurora';
 
     await tela.ir('/condominios/novo');
-    await tela.botao('Salvar').click();
+    await tela.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await expect(tela.page.getByText('Este campo é obrigatório.').first()).toBeVisible();
 
     await tela.preencher({ 'Nome': nome, 'CNPJ': criarCnpj('AB12CD34EF56'), 'E-mail': 'aurora@exemplo.com.br', 'Telefone': '11970010001' });
@@ -30,6 +30,11 @@ test.describe('administrador', () => {
     await tela.preencher({ 'Número': 50, 'Quantidade de blocos': 2, 'Andares por bloco': 2, 'Unidades por andar': 11 });
     await expect(tela.page.getByText('O valor máximo é 10.')).toBeVisible();
     await tela.preencher({ 'Unidades por andar': 3 });
+    await expect(tela.page.locator('.previa')).toContainText('12 unidades');
+    await tela.botao('Aumentar Andares por bloco').click();
+    await expect(tela.page.locator('.previa')).toContainText('18 unidades');
+    await tela.botao('Diminuir Andares por bloco').click();
+    await expect(tela.page.locator('.previa')).toContainText('12 unidades');
     await tela.fotografar('08-condominio-novo');
 
     await tela.salvarCondominioNovo('Criar unidades');
@@ -45,7 +50,7 @@ test.describe('administrador', () => {
 
     await tela.abrirEdicao('/condominios', nome);
     await tela.preencher({ 'Unidades por andar': 2 });
-    await tela.botao('Salvar').click();
+    await tela.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await tela.deveAvisar('Existem unidades cadastradas além das novas quantidades');
     await tela.preencher({ 'Unidades por andar': 4 });
     await tela.salvar();
@@ -95,10 +100,10 @@ test.describe('administrador', () => {
     await tela.ir('/unidades/novo');
     await tela.escolher('Condomínio', JARDIM_DAS_FLORES);
     await tela.preencher({ 'Bloco': 1, 'Andar': 3, 'Número': 4 });
-    await tela.botao('Salvar').click();
+    await tela.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await tela.deveAvisar('Já existe uma unidade com este número');
     await tela.preencher({ 'Número': 9 });
-    await tela.botao('Salvar').click();
+    await tela.page.locator('app-moldura-de-formulario button[type=submit]').click();
     await expect(tela.aviso('Houve um erro!')).toBeVisible();
     await tela.deveEstarEm('/unidades/novo');
 
@@ -222,7 +227,12 @@ test.describe('síndico', () => {
     await tela.ir('/funcionarios');
     await expect(tela.linhas('José Almeida')).toHaveCount(1);
     await expect(tela.linhas('José Almeida').getByRole('link')).toHaveCount(0);
-    await expect(tela.linhas('José Almeida').getByRole('button')).toHaveCount(0);
+    await expect(tela.linhas('José Almeida').getByLabel('Mais ações')).toHaveCount(0);
+    await tela.linhas('José Almeida').getByRole('button', { name: /José Almeida/ }).click();
+    const ficha = tela.page.getByRole('dialog');
+    await expect(ficha.getByText('Admissão')).toBeVisible();
+    await expect(ficha.getByRole('link', { name: 'Editar' })).toHaveCount(0);
+    await tela.page.keyboard.press('Escape');
 
     await tela.ir('/funcionarios/novo');
     await tela.preencherPessoa(zelador);

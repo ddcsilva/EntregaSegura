@@ -27,6 +27,11 @@ public class EntregasController : MainController
         return Resposta(await _entregaService.ObterTodasAsync());
     }
 
+    [HttpGet("volumes-por-transportadora")]
+    [Authorize(Roles = PerfisDeAcesso.Equipe)]
+    public async Task<ActionResult<Dictionary<int, int>>> Volumes(CancellationToken token) =>
+        Resposta(await _entregaService.VolumesAsync(token));
+
     [HttpGet("resumo")]
     [Authorize(Roles = PerfisDeAcesso.Equipe)]
     public async Task<ActionResult<ResumoEntregas>> Resumo(CancellationToken token) =>

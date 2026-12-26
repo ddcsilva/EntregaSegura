@@ -1,3 +1,5 @@
+import { AvatarUsuario } from '@app/shared/avatar/avatar-usuario';
+import { EntregasApi } from '@app/features/entregas';
 import { Component, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -22,6 +24,12 @@ import { TransportadorasApi } from './transportadoras-api';
       </a>
     </app-titulo>
 
+    @if (volumes.error()) {
+      <p role="alert">
+        Volume de entregas indisponível.
+        <button type="button" matButton (click)="volumes.reload()">Tentar novamente</button>
+      </p>
+    }
     <app-tabela
       [colunas]="colunas"
       [dados]="transportadoras"
@@ -32,18 +40,58 @@ import { TransportadorasApi } from './transportadoras-api';
       [opcoesDaLinha]="opcoes"
     >
       <ng-template [appCelulaDaColuna]="'nome'" let-t>
-        <span class="es-celula-dupla">
-          <span class="es-celula-dupla__principal">{{ t.nome }}</span>
-          @if (t.email) {
-            <span class="es-celula-dupla__secundaria">{{ t.email }}</span>
-          }
-        </span>
+        <span class="es-identificacao">
+          <app-avatar-usuario [nome]="t.nome" [style.background-color]="cores[t.id % cores.length]" />
+          <span class="es-celula-dupla">
+            <span class="es-celula-dupla__principal">{{ t.nome }}</span>
+            @if (t.email) {
+              <span class="es-celula-dupla__secundaria">{{ t.email }}</span>
+            }
+          </span></span
+        >
+      </ng-template>
+      <ng-template [appCelulaDaColuna]="'volume'" let-t>
+        @if (volumes.hasValue()) {
+          @let total = volumes.value()[t.id] ?? 0;
+          <span class="volume"
+            >{{ total }} <span aria-hidden="true"><i [style.width.%]="(100 * total) / maior()"></i></span
+          ></span>
+        } @else {
+          {{ volumes.error() ? '—' : '…' }}
+        }
       </ng-template>
     </app-tabela>
   `,
-  imports: [CelulaDaColuna, MatButton, MatIcon, RouterLink, Tabela, Titulo]
+  styles: `
+    .volume {
+      display: inline-grid;
+      grid-template-columns: 4ch 68px;
+      text-align: right;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .volume span {
+      width: 68px;
+      background: var(--es-bg-surface-hover);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .volume i {
+      height: 6px;
+      display: block;
+      background: var(--es-primary);
+    }
+  `,
+  imports: [AvatarUsuario, CelulaDaColuna, MatButton, MatIcon, RouterLink, Tabela, Titulo]
 })
 export class ListaDeTransportadoras {
+  protected readonly cores = ['#bee6db', '#d3e2f5', '#f8ddb4', '#ded5f4', '#f7d2ce'];
+  protected readonly volumes = inject(EntregasApi).volumes();
+  protected readonly maior = computed(() =>
+    this.volumes.hasValue() ? Math.max(1, ...Object.values(this.volumes.value())) : 1
+  );
   private readonly api = inject(TransportadorasApi);
 
   protected readonly transportadoras = this.api.obterTodos();
@@ -58,6 +106,11 @@ export class ListaDeTransportadoras {
       valor: ({ nome }) => nome,
       texto: ({ nome, email }) => [nome, email].join(' '),
       noCartao: 'titulo'
+    },
+    {
+      id: 'volume',
+      titulo: 'Entregas',
+      valor: ({ id }) => (this.volumes.hasValue() ? (this.volumes.value()[id] ?? 0) : -1)
     },
     {
       id: 'telefone',

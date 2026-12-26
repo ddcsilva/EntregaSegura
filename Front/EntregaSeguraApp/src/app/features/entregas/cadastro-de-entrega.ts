@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { afterNextRender, ElementRef, Injector, Component, computed, inject, input } from '@angular/core';
 import { FormField, maxLength } from '@angular/forms/signals';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
@@ -12,7 +12,9 @@ import { CampoDeData } from '@app/shared/formulario/campo-de-data';
 import { CampoDeTexto } from '@app/shared/formulario/campo-de-texto';
 import { CampoFixo } from '@app/shared/formulario/campo-fixo';
 import { MolduraDeFormulario } from '@app/shared/formulario/moldura-de-formulario';
-import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
+import { MatButton } from '@angular/material/button';
+import { Embalagem, EMBALAGENS, tipoDeEmbalagem, trocarEmbalagem } from './embalagem';
+import { imagemDoBloco } from '@app/shared/placa-da-unidade/ler-unidade';
 import { naoFutura, obrigatorio, textoObrigatorio } from '@app/shared/validacao/regras';
 import { EntregasApi } from './entregas-api';
 import { StatusDaEntrega } from './status-da-entrega';
@@ -29,50 +31,78 @@ interface FormularioDeEntrega {
 @Component({
   selector: 'app-cadastro-de-entrega',
   template: `
-    <app-moldura-de-formulario [tela]="cadastro">
+    <app-moldura-de-formulario [tela]="cadastro" [acao]="cadastro.novo() ? 'Registrar entrega' : 'Salvar alterações'">
       <section class="es-secao">
-        <h2 class="es-secao-titulo">Destino e transportadora</h2>
-        <div class="es-campos">
-          <div>
-            <app-campo-autocomplete
-              rotulo="Morador"
-              placeholder="Buscar por nome ou unidade…"
-              [opcoes]="moradores()"
-              [campo]="formulario.moradorId"
-            />
-            @if (unidade(); as unidade) {
-              <app-placa-da-unidade class="placa" [unidade]="unidade" />
+        <h2 class="es-secao-titulo">Destinatário</h2>
+        @if (destinatario(); as pessoa) {
+          <div class="destino es-revelar">
+            <img [src]="predio()" alt="" width="50" height="48" />
+            <div>
+              <strong>{{ pessoa.texto }}</strong>
+              <p>{{ pessoa.subtitulo }}</p>
+            </div>
+            @if (!cadastro.somenteLeitura()) {
+              <button matButton type="button" (click)="trocarMorador()">Trocar</button>
             }
           </div>
+        } @else {
           <app-campo-autocomplete
+            rotulo="Morador"
+            placeholder="Buscar por nome ou unidade…"
+            [opcoes]="moradores()"
+            [campo]="formulario.moradorId"
+          />
+        }
+      </section>
+      <section class="es-secao">
+        <h2 class="es-secao-titulo">Dados da encomenda</h2>
+        <div class="es-campos">
+          <app-campo-autocomplete
+            class="es-col-8"
             rotulo="Transportadora"
             placeholder="Buscar transportadora…"
             [opcoes]="transportadoras()"
             [campo]="formulario.transportadoraId"
           />
-        </div>
-      </section>
-      <section class="es-secao">
-        <h2 class="es-secao-titulo">Dados da encomenda</h2>
-        <div class="es-campos">
-          <app-campo-de-texto class="es-col-8" rotulo="Descrição" [campo]="formulario.descricao" />
           <app-campo-de-data class="es-col-4" rotulo="Data de recebimento" [campo]="formulario.dataRecebimento" />
-          <app-campo-de-texto
-            class="es-col-12"
-            rotulo="Observações (opcional)"
-            multiline
-            [linhas]="2"
-            dica="Por exemplo: caixa amassada, perecível."
-            [campo]="formulario.observacoes"
-          />
+          @if (!cadastro.somenteLeitura()) {
+            <div class="es-col-12">
+              <span class="es-rotulo">Preenchimento rápido</span>
+              <div class="tipos" role="group" aria-label="Tipo de embalagem">
+                @for (tipo of tipos; track tipo) {
+                  <button
+                    type="button"
+                    class="es-escolha"
+                    [attr.aria-pressed]="tipoAtual() === tipo"
+                    (click)="preencher(tipo)"
+                  >
+                    <app-embalagem [descricao]="tipo" />{{ tipo }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <app-campo-de-texto class="es-col-12" rotulo="Descrição" [campo]="formulario.descricao" />
+          <details class="es-col-12" [open]="!!cadastro.registro()?.observacoes || formulario.observacoes().invalid()">
+            <summary>Observações adicionais</summary>
+            <app-campo-de-texto
+              rotulo="Observações (opcional)"
+              multiline
+              [linhas]="2"
+              dica="Por exemplo, caixa amassada ou perecível."
+              [campo]="formulario.observacoes"
+            />
+          </details>
         </div>
       </section>
 
-      @if (cadastro.novo()) {
-        <mat-checkbox class="avisar" [formField]="formulario.notificarAoCriar">
-          Notificar morador por e-mail ao salvar, com o código de retirada
-        </mat-checkbox>
-      }
+      <ng-container ngProjectAs="[rodape]">
+        @if (cadastro.novo()) {
+          <mat-checkbox class="avisar" [formField]="formulario.notificarAoCriar">
+            Notificar morador por e-mail com o código de retirada
+          </mat-checkbox>
+        }
+      </ng-container>
 
       @if (cadastro.registro(); as entrega) {
         @if (entrega.moradorId !== formulario.moradorId().value()) {
@@ -91,12 +121,69 @@ interface FormularioDeEntrega {
     </app-moldura-de-formulario>
   `,
   styles: `
-    .placa {
-      margin-top: 10px;
+    .destino {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--es-primary-soft) 62%, var(--es-bg-surface));
+      border: 1px solid var(--es-primary-soft);
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+    .destino p {
+      margin: 3px 0 0;
+      font-size: var(--es-texto-md);
+      color: var(--es-text-muted);
+    }
+    .destino button {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .tipos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    summary {
+      color: var(--es-primary);
+      cursor: pointer;
+      font-size: var(--es-texto-md);
+      font-weight: 600;
+      padding: 4px 0;
+    }
+    details[open] summary {
+      margin-bottom: 12px;
+    }
+    @container (max-width:480px) {
+      .tipos {
+        gap: 6px;
+      }
+      .tipos button {
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        font-size: var(--es-texto-xs);
+      }
+      .destino {
+        gap: 6px;
+        padding: 10px;
+      }
+      .destino img {
+        width: 34px;
+        height: auto;
+      }
+      .destino button {
+        padding: 0;
+        min-width: 50px;
+      }
     }
 
     .avisar {
-      margin: 12px 0 0 -8px;
+      margin: 0 auto 0 -8px;
+      @container (max-width:710px) {
+        flex-basis: 100%;
+      }
     }
 
     .registro {
@@ -113,7 +200,8 @@ interface FormularioDeEntrega {
     FormField,
     MatCheckbox,
     MolduraDeFormulario,
-    PlacaDaUnidade
+    Embalagem,
+    MatButton
   ]
 })
 export class CadastroDeEntrega {
@@ -187,9 +275,28 @@ export class CadastroDeEntrega {
     }));
   });
   /** Confere na hora se a encomenda vai para a porta certa. */
-  protected readonly unidade = computed(
-    () => this.moradores().find(({ valor }) => valor === this.formulario.moradorId().value())?.subtitulo
+  protected readonly destinatario = computed(() =>
+    this.moradores().find(m => m.valor === this.formulario.moradorId().value())
   );
+  protected readonly predio = computed(() => imagemDoBloco(this.destinatario()?.subtitulo ?? ''));
+  protected readonly tipos = EMBALAGENS;
+  protected readonly tipoAtual = computed(() => tipoDeEmbalagem(this.formulario.descricao().value()));
+  protected preencher(tipo: (typeof EMBALAGENS)[number]) {
+    const campo = this.formulario.descricao();
+    campo.value.set(trocarEmbalagem(campo.value(), tipo));
+    campo.markAsDirty();
+    campo.markAsTouched();
+  }
+  protected trocarMorador() {
+    this.formulario.moradorId().value.set(null);
+    this.formulario.moradorId().markAsDirty();
+    afterNextRender(
+      () => this.raiz.nativeElement.querySelector<HTMLInputElement>('app-campo-autocomplete input')?.focus(),
+      { injector: this.injector }
+    );
+  }
+  private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   protected readonly transportadoras = computed(() =>
     itensDe(this.consultaDeTransportadoras).map(({ id, nome }) => ({ valor: id, texto: nome }))
   );

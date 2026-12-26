@@ -1,4 +1,4 @@
-<app-moldura-de-formulario [tela]="cadastro">
+<app-moldura-de-formulario [tela]="cadastro" [acao]="cadastro.novo() ? 'Criar condomínio' : 'Salvar alterações'">
   <div class="es-secao">
     <h2 class="es-secao-titulo">Dados do condomínio</h2>
     <div class="es-campos">
@@ -52,14 +52,38 @@
 
   <div class="es-secao">
     <h2 class="es-secao-titulo">Estrutura</h2>
-    <div class="es-campos">
-      <app-campo-numerico class="es-col-4" rotulo="Quantidade de blocos" [campo]="formulario.quantidadeBlocos" />
-      <app-campo-numerico class="es-col-4" rotulo="Andares por bloco" [campo]="formulario.quantidadeAndares" />
-      <app-campo-numerico class="es-col-4" rotulo="Unidades por andar" [campo]="formulario.quantidadeUnidades" />
+    <div class="distribuicao">
+      <div class="medidas">
+        <app-campo-numerico
+          [limite]="limites.blocos"
+          rotulo="Quantidade de blocos"
+          [campo]="formulario.quantidadeBlocos"
+        />
+        <app-campo-numerico
+          [limite]="limites.andares"
+          rotulo="Andares por bloco"
+          [campo]="formulario.quantidadeAndares"
+        />
+        <app-campo-numerico
+          [limite]="limites.unidadesPorAndar"
+          rotulo="Unidades por andar"
+          [campo]="formulario.quantidadeUnidades"
+        />
+      </div>
+      <div class="previa" role="status">
+        @if (estrutura()) {
+          <app-fachada
+            [blocos]="formulario.quantidadeBlocos().value()!"
+            [andares]="formulario.quantidadeAndares().value()!"
+            [unidades]="formulario.quantidadeUnidades().value()!"
+          />
+          <strong>Capacidade prevista</strong><span>{{ estrutura() }}</span>
+        } @else {
+          <img src="assets/bloco-azul.svg" width="90" alt="" />
+          <span>Informe as três quantidades para visualizar o condomínio.</span>
+        }
+      </div>
     </div>
-    @if (estrutura()) {
-      <p class="estrutura">{{ estrutura() }}</p>
-    }
   </div>
 
   <div class="es-secao">

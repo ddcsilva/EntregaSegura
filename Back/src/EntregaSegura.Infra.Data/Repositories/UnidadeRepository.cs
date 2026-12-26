@@ -9,6 +9,13 @@ public class UnidadeRepository : RepositoryBase<Unidade>, IUnidadeRepository
 {
     public UnidadeRepository(EntregaSeguraContext context) : base(context) { }
 
+    public Task<Dictionary<int, int>> ContarPorCondominioAsync(int? condominioId) =>
+        Consultar(rastrearAlteracoes: false)
+            .Where(u => condominioId == null || u.CondominioId == condominioId)
+            .GroupBy(u => u.CondominioId)
+            .Select(g => new { Id = g.Key, Total = g.Count() })
+            .ToDictionaryAsync(g => g.Id, g => g.Total);
+
     public async Task<IReadOnlyList<Unidade>> ObterTodasComCondominioAsync(int? condominioId)
     {
         return await Consultar(rastrearAlteracoes: false)

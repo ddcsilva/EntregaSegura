@@ -21,6 +21,7 @@ import type { Porta } from './mapa';
               <span class="oculta" aria-hidden="true">{{ p.numero }}</span>
             } @else {
               <button
+                type="button"
                 class="porta"
                 [attr.data-unidade]="p.id"
                 [class.ativa]="p.id && p.id === unidade()"
@@ -36,10 +37,12 @@ import type { Porta } from './mapa';
                       a.andar +
                       'º andar, ' +
                       contar(p.moradores, 'morador', 'moradores') +
-                      ', ' +
-                      contar(p.pendentes, 'pendente', 'pendentes') +
-                      ', ' +
-                      contar(p.atrasadas, 'atrasada', 'atrasadas')
+                      (cadastros()
+                        ? ''
+                        : ', ' +
+                          contar(p.pendentes, 'pendente', 'pendentes') +
+                          ', ' +
+                          contar(p.atrasadas, 'atrasada', 'atrasadas'))
                 "
                 [attr.aria-pressed]="!!p.id && p.id === unidade()"
                 [attr.tabindex]="!lista() && primeira() !== p ? -1 : 0"
@@ -159,6 +162,11 @@ import type { Porta } from './mapa';
     }
     .lista span {
       font-weight: 500;
+    }
+    .porta.ativa:not(.atraso):not(.pendente) {
+      background: var(--es-placa-bg);
+      color: var(--es-placa-fg);
+      border-style: solid;
     }
     .porta:focus-visible,
     .porta.ativa {

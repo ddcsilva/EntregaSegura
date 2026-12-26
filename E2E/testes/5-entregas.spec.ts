@@ -94,7 +94,7 @@ test('entrega: fluxo manual, aviso com PIN, detalhes com timeline e conferência
   await expect(porteiro.page.getByText('Entrega retirada')).toBeVisible();
   await expect(porteiro.page.getByText('Retirada por '+moradora.nome).first()).toBeVisible();
   await expect(porteiro.page.getByText('Carlos Pereira').first()).toBeVisible();
-  await expect(porteiro.botao('Salvar')).toHaveCount(0);
+  await expect(porteiro.botao('Salvar alterações')).toHaveCount(0);
   await porteiro.fotografar('14-entrega-retirada');
 
   await telaDaMoradora.ir('/entregas');

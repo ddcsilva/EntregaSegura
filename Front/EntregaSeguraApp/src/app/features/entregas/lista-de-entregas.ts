@@ -1,3 +1,4 @@
+import { Embalagem } from './embalagem';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
@@ -129,10 +130,12 @@ const MORADOR = [
       </ng-template>
 
       <ng-template [appCelulaDaColuna]="'descricao'" let-entrega>
-        <span class="es-celula-dupla">
-          <span class="es-celula-dupla__principal">{{ entrega.descricao }}</span>
-          <span class="es-celula-dupla__secundaria">{{ entrega.nomeTransportadora }}</span>
-        </span>
+        <span class="es-identificacao"
+          ><app-embalagem [descricao]="entrega.descricao" /><span class="es-celula-dupla">
+            <span class="es-celula-dupla__principal">{{ entrega.descricao }}</span>
+            <span class="es-celula-dupla__secundaria">{{ entrega.nomeTransportadora }}</span>
+          </span></span
+        >
       </ng-template>
 
       <ng-template [appCelulaDaColuna]="'nomeCondominio'" let-entrega>
@@ -265,6 +268,7 @@ const MORADOR = [
     }
   `,
   imports: [
+    Embalagem,
     DatePipe,
     AcoesDaLinha,
     BadgeStatus,

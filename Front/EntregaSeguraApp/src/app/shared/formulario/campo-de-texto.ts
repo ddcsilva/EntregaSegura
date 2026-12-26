@@ -1,4 +1,5 @@
-import { booleanAttribute, Component, input, signal } from '@angular/core';
+import { _IdGenerator } from '@angular/cdk/a11y';
+import { booleanAttribute, Component, inject, input, signal } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,21 +11,22 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
 @Component({
   selector: 'app-campo-de-texto',
   template: `
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
-      <mat-label>{{ rotulo() }}</mat-label>
+    <label class="es-rotulo" [for]="idCampo" [class.obrigatorio]="campo()().required()">{{ rotulo() }}</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       @if (multiline()) {
-        <textarea matInput [rows]="linhas()" [formField]="campo()"></textarea>
+        <textarea [id]="idCampo" matInput [rows]="linhas()" [formField]="campo()"></textarea>
       } @else if (mascara()) {
-        <input matInput [formField]="campo()" [mask]="mascara()" [class.maiusculas]="maiusculas()" />
+        <input [id]="idCampo" matInput [formField]="campo()" [mask]="mascara()" [class.maiusculas]="maiusculas()" />
       } @else if (tipo() === 'password') {
         <input
+          [id]="idCampo"
           matInput
           [formField]="campo()"
           [type]="mostrarSenha() ? 'text' : 'password'"
           [attr.autocomplete]="autocomplete()"
         />
       } @else {
-        <input matInput [formField]="campo()" [type]="tipo()" [attr.autocomplete]="autocomplete()" />
+        <input [id]="idCampo" matInput [formField]="campo()" [type]="tipo()" [attr.autocomplete]="autocomplete()" />
       }
       @if (tipo() === 'password') {
         <button
@@ -55,6 +57,7 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
   imports: [FormField, MatFormFieldModule, MatIcon, MatIconButton, MatInput, NgxMaskDirective]
 })
 export class CampoDeTexto {
+  protected readonly idCampo = inject(_IdGenerator).getId('es-campo-');
   readonly campo = input.required<FieldTree<string>>();
   readonly rotulo = input.required<string>();
   readonly icone = input('');

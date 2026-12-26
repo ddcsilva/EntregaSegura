@@ -117,7 +117,7 @@ describe('Entregas', () => {
   it('grava a data como veio, sem deslocar o dia', async () => {
     const tela = await abrirEdicao(ENTREGA);
     expect(tela.campo('Data de recebimento').value).toBe('05/08/2026');
-    await tela.clicar('Salvar');
+    await tela.clicar('Salvar alterações');
 
     expect(tela.api.expectOne({ method: 'PUT' }).request.body).toEqual({
       id: 7,

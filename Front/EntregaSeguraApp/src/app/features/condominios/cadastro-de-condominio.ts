@@ -1,3 +1,4 @@
+import { Fachada } from './fachada';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -69,17 +70,56 @@ const CONDOMINIO_VAZIO: FormularioDeCondominio = {
       gap: 4px;
 
       button {
-        margin-top: 6px;
+        margin-top: 28px;
       }
     }
 
+    .distribuicao {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 26px;
+    }
+    .medidas {
+      display: grid;
+      gap: 12px;
+    }
+    .previa {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 12px;
+      background: linear-gradient(var(--es-primary-soft), var(--es-bg-surface-subtle));
+      text-align: center;
+      font-size: var(--es-texto-md);
+    }
+    .previa app-fachada {
+      width: 100%;
+      height: 150px;
+    }
+    @container (max-width:640px) {
+      .distribuicao {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
     .estrutura {
       margin-top: 16px;
       color: var(--es-text-muted);
       font-size: var(--es-texto-md);
     }
   `,
-  imports: [CampoDeSelecao, CampoDeTexto, CampoNumerico, MatIcon, MatIconButton, MatTooltip, MolduraDeFormulario]
+  imports: [
+    Fachada,
+    CampoDeSelecao,
+    CampoDeTexto,
+    CampoNumerico,
+    MatIcon,
+    MatIconButton,
+    MatTooltip,
+    MolduraDeFormulario
+  ]
 })
 export class CadastroDeCondominio {
   readonly id = input(null, { transform: lerId });
@@ -126,9 +166,15 @@ export class CadastroDeCondominio {
   protected readonly mascaraDeCep = MASCARA_DE_CEP;
   protected readonly mascaraDeCnpj = MASCARA_DE_CNPJ;
   protected readonly mascaraDeTelefone = MASCARA_DE_TELEFONE;
+  protected readonly limites = LIMITES_DO_CONDOMINIO;
   protected readonly estrutura = computed(() => {
     const { quantidadeBlocos, quantidadeAndares, quantidadeUnidades } = this.formulario().value();
-    return quantidadeBlocos && quantidadeAndares && quantidadeUnidades
+    return quantidadeBlocos &&
+      quantidadeAndares &&
+      quantidadeUnidades &&
+      !this.formulario.quantidadeBlocos().invalid() &&
+      !this.formulario.quantidadeAndares().invalid() &&
+      !this.formulario.quantidadeUnidades().invalid()
       ? descreverEstrutura({ quantidadeBlocos, quantidadeAndares, quantidadeUnidades })
       : '';
   });

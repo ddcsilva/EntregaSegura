@@ -26,6 +26,7 @@ export interface TelaDeFormulario<M> {
 })
 export class MolduraDeFormulario<M> {
   readonly tela = input.required<TelaDeFormulario<M>>();
+  readonly acao = input('Salvar');
   readonly mostrarVoltar = input(true);
 
   private readonly estado = inject(EstadoDaLista);
