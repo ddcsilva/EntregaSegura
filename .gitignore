@@ -445,3 +445,6 @@ Back/src/EntregaSegura.API/Resources/
 
 # Resultado da verificação de ponta a ponta
 E2E/resultado/
+
+# Arquivos temporários de edição do LibreOffice
+.~lock.*#

@@ -1,21 +1,58 @@
 # Da chegada à retirada
 
-O EntregaSegura nasceu como TCC de Engenharia de Software. A demonstração acompanha uma encomenda entre o balcão, a unidade e a pessoa que pode retirá-la. Os dados e contatos das capturas são fictícios.
+[Ver o vídeo de 41 segundos](demonstracao.mp4) · [Preparar a demonstração](../../README.md) · [Arquitetura](../Diagramas/README.md) · [Conferência de bases antigas](migracao.md)
 
-[Voltar à instalação](../../README.md) · [Conferência de bases antigas](migracao.md)
+O EntregaSegura nasceu como TCC de Engenharia de Software. Este roteiro acompanha uma encomenda entre a portaria, a unidade e a pessoa que pode retirá-la. Os dados das capturas são fictícios. As contagens mudam com os prazos e a movimentação da base.
 
-## Roteiro de demonstração
+## Quatro perfis em seis passos
 
-Use a carga ampliada em desenvolvimento. Abra perfis diferentes em contextos separados de navegador, pois abas comuns compartilham a sessão. A senha das contas iniciais está no [guia do projeto](../../README.md).
+Use uma base de desenvolvimento com a carga ampliada. A senha inicial das contas abaixo é `Demo@1234`. Para manter as sessões simultâneas, abra perfis de navegador separados. Reservar uma base descartável para os testes de escrita permite repetir o roteiro sem alterar a demonstração.
 
-1. Entre com **admin**. No Início, selecione o número de atrasadas do Boa Vista. A lista abre com os filtros correspondentes. Retorne e selecione o nome do condomínio.
-2. No mapa, veja as pendências do bloco 1. O relógio indica atraso e a caixa indica uma espera dentro do prazo. Uma encomenda atrasada também entra no total de pendências. Use as setas e Enter para abrir a unidade 1 do primeiro andar. Confira a ficha de Ana Souza. Alterne entre Encomendas e Cadastros para ver a diferença entre ocupação e fila.
-3. Em uma base descartável, edite o cadastro de Ana como administrador. Mude sua unidade para o Jardim das Flores. Abra novamente a ficha antiga. A encomenda permanece no Boa Vista e o cadastro aparece no novo endereço.
-4. Entre com **morador@exemplo.com.br**, abra o Envelope e escolha **Autorizar retirada**. Use **morador2@exemplo.com.br**. Na conta convidada, veja o código individual em Autorizações recebidas. Para convidados externos, informe o nome como consta no documento e o e-mail. Em desenvolvimento, o link temporário aparece no terminal da API.
-5. Entre com **porteiro@exemplo.com.br** e abra a entrega no Boa Vista. Selecione a pessoa autorizada, confira o documento com foto e informe o código dela. Para demonstrar a revogação, cancele a autorização na conta de Ana antes de confirmar no balcão. Gere outra para concluir a retirada.
-6. Reabra o mapa e confira o histórico e as contagens. Com **sindico@exemplo.com.br**, mostre o resumo por bloco e as filas de atendimento do condomínio. A autorização usada deixa de dar acesso à entrega.
+### 1. Administrador · encontrar a fila com maior atraso
 
-![Início do administrador com os quatro condomínios](inicio.png)
+Entre com **admin** e compare os condomínios pela quantidade e pela porcentagem de atrasos. Selecione a contagem do Boa Vista para consultar a fila. Em **Condomínios**, alterne entre **Galeria** e **Lista** e abra o mapa. Na edição, confira a [prévia da estrutura e os prazos de retirada](estrutura.png).
+
+![Início do administrador com quatro condomínios e gráfico de recebimentos](inicio.png)
+
+### 2. Síndico · localizar a encomenda pela unidade
+
+Entre com **sindico@exemplo.com.br**. O [Início do síndico](sindico.png) compara os blocos do próprio condomínio. Abra o bloco 1 do Boa Vista. O relógio marca atraso e a caixa indica espera dentro do prazo. Uma entrega atrasada também conta como pendente.
+
+Use as setas e Enter para abrir a unidade 1 do primeiro andar. Confira as encomendas de Ana Souza, os moradores e as retiradas anteriores. Alterne entre **Encomendas** e **Cadastros**. Abra uma entrega e use **Voltar** para retomar a ficha.
+
+![Mapa do Boa Vista com a ficha da unidade 1 aberta](mapa.png)
+
+### 3. Funcionário · conferir o destino antes de registrar
+
+Entre com **porteiro@exemplo.com.br**. No [Início da portaria](portaria.png), pesquise Ana Souza para filtrar as duas filas. Abra **Nova entrega** e selecione o destinatário. Confira o bloco, o andar e a unidade. Selecione uma [transportadora](transportadoras.png), escolha **Caixa**, digite um detalhe e troque para **Sacola**. O detalhe é preservado. Cancele para manter a base como está ou registre a chegada em uma base descartável.
+
+![Formulário com o endereço de Ana, a transportadora e a embalagem selecionada](entrega.png)
+
+### 4. Gestão · conferir uma mudança de endereço
+
+Em **Moradores**, pesquise Ana e abra a [ficha lateral](ficha.png) pelo nome. O link **Ver unidade no mapa** abre a porta certa. No cadastro, escolha o bloco e a unidade diretamente na grade. Trocar o bloco limpa a seleção anterior.
+
+Para testar uma mudança entre condomínios, use **admin** em uma base descartável. Transfira Ana para o Jardim das Flores. A encomenda anterior permanece no Boa Vista e o cadastro aparece no novo endereço.
+
+![Seleção visual de bloco, andar e porta no cadastro de morador](cadastro.png)
+
+### 5. Morador · autorizar uma pessoa
+
+Entre com **morador@exemplo.com.br** e escolha **Autorizar retirada** no tíquete do Envelope. Informe **morador2@exemplo.com.br**. Na conta convidada, abra **Autorizações** para consultar o código individual. Para alguém sem conta, marque **Pessoa sem conta no sistema** e informe o nome do documento e o e-mail. No desenvolvimento, o link aparece no terminal da API.
+
+### 6. Portaria · concluir e conferir o histórico
+
+Volte à conta do porteiro e abra a entrega no Boa Vista. Selecione a pessoa autorizada, confira o documento com foto e informe o código dela. Para testar a revogação, revogue o convite na conta de Ana antes de confirmar a retirada. A equipe precisará de uma autorização vigente para concluir a operação com o terceiro. Depois da baixa, confira a linha do tempo, o histórico da unidade e os totais no mapa.
+
+## No celular
+
+O mapa preserva a navegação por bloco. O morador mostra um código de cada vez e acessa o perfil para trocar a foto, o tema ou a senha.
+
+<p>
+  <img src="celular.png" alt="Mapa por bloco no celular" width="31%">
+  <img src="morador.png" alt="Tíquetes e ações do morador, com os códigos ocultos" width="31%">
+  <img src="perfil.png" alt="Preferências e dados da conta do morador" width="31%">
+</p>
 
 ## Decisões de implementação
 
@@ -23,12 +60,16 @@ Use a carga ampliada em desenvolvimento. Abra perfis diferentes em contextos sep
 - **Retirada**. A API resolve o morador pela conta autenticada. Compartilhar uma unidade não dá acesso aos códigos alheios. Para terceiros, a conferência do documento é visual. O registro contém o operador, o horário, quem retirou e a confirmação da conferência. O destinatário sem código também precisa de documento e motivo. Não há campo de foto ou número do documento.
 - **Convite**. A autorização dura 24 horas por encomenda. O link externo usa um segredo no fragmento da URL. O cliente envia esse segredo no corpo da consulta. O servidor confere vigência, revogação e retirada. Falha no envio permite reenviar a mesma autorização. O envio do convite não muda o prazo do lembrete da encomenda.
 - **Concorrência**. A versão da entrega muda quando uma autorização é criada ou encerrada. A baixa também verifica a situação e a reserva de envio. Uma operação concorrente com versão antiga deve atualizar os dados antes de tentar novamente.
-- **Escala**. A API retorna resumos e as portas de um único bloco. A grade cria as posições vazias pelas dimensões cadastradas. Telefones e as cinco últimas retiradas aparecem só na consulta da ficha. A lista oferece ordenação por andar e páginas de cinco andares. Digite `1-3` para localizar a unidade 3 do primeiro andar no bloco aberto.
-
-![Mapa do Boa Vista com a ficha aberta](mapa.png)
-
-<img src="celular.png" alt="Mapa no celular, com uma linha por andar no Boa Vista" width="390">
+- **Escala**. A API retorna resumos e as portas de um único bloco. A grade cria as posições vazias pelas dimensões cadastradas. A ficha traz os telefones e o histórico em páginas de cinco retiradas. A lista oferece ordenação por andar e páginas de cinco andares. Digite `1-3` para localizar a unidade 3 do primeiro andar no bloco aberto.
 
 ## Como reproduzir a validação
 
-Na raiz, execute `E2E_MIGRACAO=1 node E2E/verificar.mjs` com Chrome, SQL Server via Podman ou Docker e a ferramenta dotnet-ef disponível. O ambiente temporário usa envio simulado. Os testes verificam as quatro permissões, duas baixas simultâneas, revogação com o diálogo aberto, 8.000 posições, navegação por teclado e regras automatizadas do axe nos temas claro e escuro. O teste visual do convite usa resposta fictícia. Os testes de integração da API validam o segredo real gerado em memória, sua expiração e o uso único.
+Na raiz, execute os comandos com Chrome, SQL Server via Podman ou Docker, Node.js e SDK do .NET instalados.
+
+```bash
+(cd Back && dotnet tool restore && dotnet test EntregaSegura.sln)
+(cd Front/EntregaSeguraApp && npm ci && npm run lint && npm run test:ci && npm run build)
+E2E_MIGRACAO=1 node E2E/verificar.mjs
+```
+
+O ambiente temporário usa envio simulado. A suíte cobre os quatro perfis, duas baixas simultâneas, revogação com o diálogo aberto, 8.000 posições, navegação por teclado e verificações automatizadas de acessibilidade com axe. O teste visual do convite usa resposta fictícia. Os testes de integração da API verificam a chave gerada, a expiração e o encerramento do acesso. Para testar chamadas isoladas, siga o [guia do Postman](../../Utils/README.md).

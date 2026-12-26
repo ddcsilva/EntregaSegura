@@ -4,7 +4,7 @@ O EntregaSegura acompanha cada encomenda desde o recebimento na portaria até a 
 
 O projeto começou como TCC de pós-graduação em Engenharia de Software. A versão atual mantém o fluxo original e acrescenta o mapa interativo, lembretes automáticos e autorizações individuais de retirada.
 
-[Ver a demonstração em seis passos e a versão para celular](Docs/portfolio/README.md) · [Atualizar uma base antiga](Docs/portfolio/migracao.md)
+[Demonstração em vídeo](Docs/portfolio/demonstracao.mp4) · [Quatro perfis em seis passos](Docs/portfolio/README.md) · [Documentação e TCC](Docs/README.md) · [API e Postman](Utils/README.md)
 
 ![Mapa dos blocos e ficha de uma unidade no EntregaSegura](Docs/portfolio/mapa.png)
 
@@ -127,13 +127,15 @@ Em desenvolvimento, os envios são simulados e registrados no log da API. Na dem
 
 ### Mapa e autorizações
 
-Abra **Condomínios** e escolha o nome do local. Para o síndico, **Meu condomínio** abre diretamente o mapa. As unidades ficam no bloco, com uma alternativa em lista e um atalho pela busca Ctrl+K. O endereço em **Moradores** leva à mesma ficha.
+Em **Condomínios**, escolha **Ver mapa** na galeria ou selecione o condomínio na lista. O formulário de condomínio mostra a distribuição das unidades por bloco. No cadastro do morador, selecione a porta no mapa ou pesquise a unidade. Para o síndico, **Meu condomínio** abre diretamente o mapa. As unidades ficam no bloco, com uma alternativa em lista e um atalho pela busca Ctrl+K. O endereço em **Moradores** leva à mesma ficha.
 
 Somente o destinatário pode autorizar ou revogar uma retirada. A autorização vale por 24 horas. O terceiro apresenta o próprio código e documento com foto. Para o titular sem código, a equipe confere o documento e informa o motivo. O PIN do titular fica oculto para a equipe e para outros moradores.
 
+<a id="permissoes"></a>
+
 ## :lock: Permissões
 
-Quem decide é a API; o cliente só esconde o que o perfil não pode usar.
+A API verifica o perfil e o vínculo com o condomínio em cada operação. O cliente apresenta as ações disponíveis para a conta.
 
 | Recurso | Administrador | Síndico (só o seu condomínio) | Funcionário (só o seu condomínio) | Morador |
 |---|---|---|---|---|
@@ -205,9 +207,11 @@ Defina a configuração por variáveis de ambiente, trocando `:` por `__` (ex.: 
 
 ## :clipboard: Funcionalidades
 
-* Gerenciamento de condomínios, unidades, moradores, funcionários e transportadoras
-* Registro, notificação e retirada de entregas, com histórico
-* Notificação por e-mail aos moradores
+* Início personalizado para administrador, síndico, funcionário e morador.
+* Galeria de condomínios, mapa por bloco e ficha de unidade com histórico.
+* Fichas de moradores e funcionários, cadastro de transportadoras e perfil com foto.
+* Registro com seleção de embalagem e conferência do destinatário, filtros de atraso e linha do tempo dos avisos.
+* Lembretes automáticos, autorizações temporárias e registro de quem fez a retirada.
 
 ## :file_folder: Estrutura do projeto .NET
 
@@ -217,12 +221,12 @@ Defina a configuração por variáveis de ambiente, trocando `:` por `__` (ex.: 
 * **EntregaSegura.Infra.IoC**: registro das dependências.
 * **EntregaSegura.API**: controllers, autenticação, tratamento de erros, envio de e-mail e armazenamento de fotos.
 
-A coleção do Postman está em `Utils`. Execute primeiro a requisição **Login**: ela guarda o token usado pelas demais.
+O [guia do Postman](Utils/README.md) explica como iniciar a sessão, testar cada perfil e validar os exemplos contra o Swagger. Consulte os [diagramas](Docs/Diagramas/README.md) para acompanhar as decisões de acesso e o fluxo de retirada.
 
 ## :bust_in_silhouette: Desenvolvedores
 
-* Danilo Silva - [GitHub](https://github.com/ddcsilva) - [Email](danilo.silva@msn.com)
+* Danilo Silva - [GitHub](https://github.com/ddcsilva) - [E-mail](mailto:danilo.silva@msn.com)
 
 ## :balance_scale: Licença
 
-Este projeto é disponibilizado sob a licença MIT License. Essa licença permite o uso, a cópia, a modificação e a distribuição do código-fonte para fins não comerciais, desde que a atribuição seja feita ao autor original.
+Consulte a [licença MIT](LICENSE) do projeto.
