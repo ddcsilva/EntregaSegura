@@ -1,20 +1,122 @@
 {
   "info": {
     "_postman_id": "b797f2fb-18f5-47e4-9f37-49135b364de4",
-    "name": "Sistema de Gerenciamento de Entregas",
+    "name": "EntregaSegura",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "7845618",
-    "description": "Execute primeiro Usuário > Login: o token fica guardado e é usado nas demais requisições. Incluir entregas exige um síndico ou funcionário."
+    "description": "Use a base local de demonstração. Comece por Login. Selecione as pastas do perfil conforme Utils/README.md. Para habilitar uma operação de escrita, copie o nome exato da requisição para executar. Limpe o valor após o uso."
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:5001/api",
+      "type": "string"
+    },
+    {
+      "key": "login",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "senha",
+      "value": "Demo@1234",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "executar",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "novaSenha",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailRecuperacao",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "condominioId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "unidadeId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "moradorId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "funcionarioId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "transportadoraId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "entregaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "autorizacaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigoRetirada",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "chaveConvite",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailConvidado",
+      "value": "morador2@exemplo.com.br",
+      "type": "string"
+    }
+  ],
   "item": [
     {
-      "name": "Usuário",
+      "name": "01 • Sessão",
+      "description": "Todos os perfis. Login substitui o token da coleção.",
       "item": [
         {
           "name": "Login",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/usuario/autenticacao",
               "host": [
@@ -25,6 +127,9 @@
                 "autenticacao"
               ]
             },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"login\": \"{{login}}\",\n  \"senha\": \"{{senha}}\"\n}",
@@ -33,27 +138,36 @@
                   "language": "json"
                 }
               }
-            },
-            "auth": {
-              "type": "noauth"
             }
           },
-          "response": [],
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"token\");"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const { token } = pm.response.json();",
-                  "if (token) pm.collectionVariables.set('token', token);"
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().token;",
+                  "  pm.test(\"Resposta contém token\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"token\", String(valor));",
+                  "}"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Dados do usuário logado",
+          "name": "Minha conta",
           "request": {
             "method": "GET",
             "header": [],
@@ -68,13 +182,791 @@
               ]
             }
           },
-          "response": []
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 • Entregas",
+      "description": "Todos os perfis. Selecione uma entrega visível para a conta atual.",
+      "item": [
+        {
+          "name": "Fila de entregas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/pagina?status=pendentes&pagina=1&itens=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "pagina"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pendentes",
+                  "disabled": false
+                },
+                {
+                  "key": "pagina",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "itens",
+                  "value": "10",
+                  "disabled": false
+                },
+                {
+                  "key": "condominio",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "bloco",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "pesquisa",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordem",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Status disponíveis incluem todas, pendentes, recebida, notificada, retirada, atrasadas e autorizacoes. Ative os filtros opcionais em Params. Use -dataRecebimento para ordem decrescente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Alterar senha",
+          "name": "Detalhar entrega",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "{{entregaId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar todas as entregas visíveis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas"
+              ]
+            },
+            "description": "Consulta sem paginação. Para filas, prefira a chamada paginada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 • Equipe",
+      "description": "Administrador, síndico e funcionário.",
+      "item": [
+        {
+          "name": "Resumo operacional",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/resumo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "resumo"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Volumes por transportadora",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/volumes-por-transportadora",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "volumes-por-transportadora"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Destinatários da portaria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/moradores/resumo?condominioId={{condominioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "moradores",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "condominioId",
+                  "value": "{{condominioId}}",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Desative o filtro para listar todos os moradores acessíveis à equipe."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar transportadoras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transportadoras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transportadoras"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar transportadora",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transportadoras/{{transportadoraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transportadoras",
+                "{{transportadoraId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 • Gestão",
+      "description": "Administrador e síndico. Use identificadores do condomínio da sessão.",
+      "item": [
+        {
+          "name": "Listar condomínios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/condominios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar condomínio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/condominios/{{condominioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios",
+                "{{condominioId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar unidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar unidade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/{{unidadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "{{unidadeId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar moradores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/moradores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "moradores"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar morador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/moradores/{{moradorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "moradores",
+                "{{moradorId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar funcionários",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar funcionário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios",
+                "{{funcionarioId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unidades do condomínio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/por-condominio/{{condominioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "por-condominio",
+                "{{condominioId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mapa do bloco",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/condominios/{{condominioId}}/mapa?bloco=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios",
+                "{{condominioId}}",
+                "mapa"
+              ],
+              "query": [
+                {
+                  "key": "bloco",
+                  "value": "1",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar morador no mapa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/condominios/{{condominioId}}/mapa/moradores?nome=Ana",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios",
+                "{{condominioId}}",
+                "mapa",
+                "moradores"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "Ana",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ficha e histórico da unidade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/condominios/{{condominioId}}/mapa/{{unidadeId}}?pagina=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios",
+                "{{condominioId}}",
+                "mapa",
+                "{{unidadeId}}"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 • Morador",
+      "description": "Somente morador. Use os tíquetes para encontrar uma entrega própria ou uma autorização.",
+      "item": [
+        {
+          "name": "Meus tíquetes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/tiquetes?status=pendentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "tiquetes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pendentes",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Histórico de retiradas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/tiquetes?status=retirada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "tiquetes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "retirada",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Autorizações ativas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/tiquetes?status=autorizacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "tiquetes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "autorizacoes",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 • Conta",
+      "description": "Ações individuais. A recuperação de senha usa um e-mail informado e não exige login.",
+      "item": [
+        {
+          "name": "Trocar senha",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/usuario/senha",
               "host": [
@@ -87,23 +979,39 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"senhaAtual\": \"{{senha}}\",\n  \"novaSenha\": \"Outra@1234\"\n}",
+              "raw": "{\n  \"senhaAtual\": \"{{senha}}\",\n  \"novaSenha\": \"{{novaSenha}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": [],
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const { token } = pm.response.json();",
-                  "if (token) pm.collectionVariables.set('token', token);"
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().token;",
+                  "  pm.test(\"Resposta contém token\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"token\", String(valor));",
+                  "}"
                 ]
               }
             }
@@ -130,58 +1038,151 @@
                 {
                   "key": "foto",
                   "type": "file",
-                  "src": []
+                  "src": null
                 }
               ]
-            }
+            },
+            "description": "Escolha uma imagem de até 2 MB no campo foto. Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover foto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuario/foto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuario",
+                "foto"
+              ]
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solicitar recuperação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuario/esqueci-senha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuario",
+                "esqueci-senha"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailRecuperacao}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Condomínios",
+      "name": "07 • Cadastros",
+      "description": "Exemplos independentes para um banco descartável. Criar guarda o novo ID. Confira todos os valores antes de editar ou excluir.",
       "item": [
         {
-          "name": "Listar",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/condominios",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "condominios"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Obter por id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/condominios/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "condominios",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir condomínio",
+          "name": "Criar condomínio",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/condominios",
               "host": [
@@ -193,42 +1194,99 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Condomínio das Palmeiras\",\n  \"cnpj\": \"02664444000157\",\n  \"telefone\": \"1133445566\",\n  \"email\": \"palmeiras@exemplo.com.br\",\n  \"logradouro\": \"Rua das Palmeiras\",\n  \"numero\": 100,\n  \"bairro\": \"Centro\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"cep\": \"01001000\",\n  \"quantidadeBlocos\": 2,\n  \"quantidadeAndares\": 5,\n  \"quantidadeUnidades\": 4\n}",
+              "raw": "{\n  \"nome\": \"Residencial Ipê\",\n  \"cnpj\": \"79261534000121\",\n  \"telefone\": \"1133456789\",\n  \"email\": \"ipe@example.com\",\n  \"cep\": \"01310100\",\n  \"logradouro\": \"Avenida Paulista\",\n  \"numero\": 120,\n  \"bairro\": \"Bela Vista\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"quantidadeBlocos\": 2,\n  \"quantidadeAndares\": 4,\n  \"quantidadeUnidades\": 3,\n  \"diasParaAtraso\": 3,\n  \"horasParaLembrete\": 72\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"condominioId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"condominioId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Atualizar condomínio",
+          "name": "Editar condomínio",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/condominios/1",
+              "raw": "{{baseUrl}}/condominios/{{condominioId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "condominios",
-                "1"
+                "{{condominioId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"nome\": \"Condomínio Boa Vista\",\n  \"cnpj\": \"12345678000195\",\n  \"telefone\": \"1133445577\",\n  \"email\": \"boavista.novo@exemplo.com.br\",\n  \"logradouro\": \"Rua das Palmeiras\",\n  \"numero\": 100,\n  \"bairro\": \"Centro\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"cep\": \"01001000\",\n  \"quantidadeBlocos\": 5,\n  \"quantidadeAndares\": 10,\n  \"quantidadeUnidades\": 10\n}",
+              "raw": "{\n  \"id\": {{condominioId}},\n  \"nome\": \"Residencial Ipê\",\n  \"cnpj\": \"79261534000121\",\n  \"telefone\": \"1133456789\",\n  \"email\": \"ipe@example.com\",\n  \"cep\": \"01310100\",\n  \"logradouro\": \"Avenida Paulista\",\n  \"numero\": 120,\n  \"bairro\": \"Bela Vista\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"quantidadeBlocos\": 2,\n  \"quantidadeAndares\": 4,\n  \"quantidadeUnidades\": 3,\n  \"diasParaAtraso\": 3,\n  \"horasParaLembrete\": 72\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Excluir condomínio",
@@ -236,63 +1294,51 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/condominios/1",
+              "raw": "{{baseUrl}}/condominios/{{condominioId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "condominios",
-                "1"
+                "{{condominioId}}"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Unidades",
-      "item": [
-        {
-          "name": "Listar",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/unidades",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "unidades"
-              ]
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Obter por id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/unidades/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "unidades",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir unidade",
+          "name": "Criar unidade",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/unidades",
               "host": [
@@ -304,42 +1350,99 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"bloco\": 1,\n  \"andar\": 5,\n  \"numero\": 9,\n  \"condominioId\": 1\n}",
+              "raw": "{\n  \"condominioId\": {{condominioId}},\n  \"bloco\": 1,\n  \"andar\": 1,\n  \"numero\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"unidadeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"unidadeId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Atualizar unidade",
+          "name": "Editar unidade",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/unidades/1",
+              "raw": "{{baseUrl}}/unidades/{{unidadeId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "unidades",
-                "1"
+                "{{unidadeId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"bloco\": 1,\n  \"andar\": 1,\n  \"numero\": 1,\n  \"condominioId\": 1\n}",
+              "raw": "{\n  \"id\": {{unidadeId}},\n  \"condominioId\": {{condominioId}},\n  \"bloco\": 1,\n  \"andar\": 1,\n  \"numero\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Excluir unidade",
@@ -347,42 +1450,51 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/unidades/1",
+              "raw": "{{baseUrl}}/unidades/{{unidadeId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "unidades",
-                "1"
+                "{{unidadeId}}"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Listar por condomínio",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/unidades/por-condominio/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "unidades",
-                "por-condominio",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir em massa",
+          "name": "Gerar unidades em lote",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/unidades/adicionar-em-massa",
               "host": [
@@ -395,61 +1507,49 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"condominioId\": 3,\n  \"quantidadeBlocos\": 1,\n  \"quantidadeAndaresPorBloco\": 2,\n  \"quantidadeUnidadesPorAndar\": 2\n}",
+              "raw": "{\n  \"condominioId\": {{condominioId}},\n  \"quantidadeBlocos\": 2,\n  \"quantidadeAndaresPorBloco\": 4,\n  \"quantidadeUnidadesPorAndar\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Somente para um condomínio sem unidades. Habilite esta ação pelo nome em executar."
           },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Moradores",
-      "item": [
-        {
-          "name": "Listar",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/moradores",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "moradores"
-              ]
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Obter por id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/moradores/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "moradores",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir morador",
+          "name": "Criar morador",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/moradores",
               "host": [
@@ -461,42 +1561,99 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ramal\": 101,\n  \"unidadeId\": 1,\n  \"pessoa\": {\n    \"nome\": \"Morador de Exemplo\",\n    \"cpf\": \"71328947068\",\n    \"telefone\": \"11987654321\",\n    \"email\": \"novo.morador@exemplo.com.br\"\n  }\n}",
+              "raw": "{\n  \"unidadeId\": {{unidadeId}},\n  \"ramal\": 103,\n  \"pessoa\": {\n    \"nome\": \"Lia Campos\",\n    \"cpf\": \"13642785964\",\n    \"telefone\": \"11987654321\",\n    \"email\": \"lia@example.com\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"moradorId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"moradorId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Atualizar morador",
+          "name": "Editar morador",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/moradores/1",
+              "raw": "{{baseUrl}}/moradores/{{moradorId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "moradores",
-                "1"
+                "{{moradorId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"ramal\": 101,\n  \"unidadeId\": 1,\n  \"pessoa\": {\n    \"nome\": \"Morador Alterado\",\n    \"cpf\": \"71328947149\",\n    \"telefone\": \"11987654331\",\n    \"email\": \"morador.alterado@exemplo.com.br\"\n  }\n}",
+              "raw": "{\n  \"id\": {{moradorId}},\n  \"unidadeId\": {{unidadeId}},\n  \"ramal\": 103,\n  \"pessoa\": {\n    \"nome\": \"Lia Campos\",\n    \"cpf\": \"13642785964\",\n    \"telefone\": \"11987654321\",\n    \"email\": \"lia@example.com\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Excluir morador",
@@ -504,100 +1661,93 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/moradores/1",
+              "raw": "{{baseUrl}}/moradores/{{moradorId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "moradores",
-                "1"
+                "{{moradorId}}"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Listar resumo",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/moradores/resumo",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "moradores",
-                "resumo"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Reenviar acesso",
+          "name": "Reenviar acesso de morador",
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/moradores/1/reenviar-acesso",
+              "raw": "{{baseUrl}}/moradores/{{moradorId}}/reenviar-acesso",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "moradores",
-                "1",
+                "{{moradorId}}",
                 "reenviar-acesso"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Funcionários",
-      "item": [
-        {
-          "name": "Listar",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/funcionarios",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "funcionarios"
-              ]
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Obter por id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/funcionarios/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "funcionarios",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir funcionário",
+          "name": "Criar funcionário",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/funcionarios",
               "host": [
@@ -609,42 +1759,99 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cargo\": \"Porteiro\",\n  \"dataAdmissao\": \"2026-08-03\",\n  \"dataDemissao\": null,\n  \"condominioId\": 1,\n  \"pessoa\": {\n    \"nome\": \"Funcionário de Exemplo\",\n    \"cpf\": \"71328947220\",\n    \"telefone\": \"11987654322\",\n    \"email\": \"novo.funcionario@exemplo.com.br\"\n  }\n}",
+              "raw": "{\n  \"condominioId\": {{condominioId}},\n  \"cargo\": \"Porteiro\",\n  \"dataAdmissao\": \"2025-01-06\",\n  \"dataDemissao\": null,\n  \"pessoa\": {\n    \"nome\": \"Leo Pontes\",\n    \"cpf\": \"84705136217\",\n    \"telefone\": \"11976543210\",\n    \"email\": \"leo@example.com\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"funcionarioId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"funcionarioId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Atualizar funcionário",
+          "name": "Editar funcionário",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/funcionarios/1",
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "funcionarios",
-                "1"
+                "{{funcionarioId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"cargo\": \"Sindico\",\n  \"dataAdmissao\": \"2026-08-03\",\n  \"dataDemissao\": null,\n  \"condominioId\": 1,\n  \"pessoa\": {\n    \"nome\": \"Funcionário Alterado\",\n    \"cpf\": \"71328947300\",\n    \"telefone\": \"11987654332\",\n    \"email\": \"funcionario.alterado@exemplo.com.br\"\n  }\n}",
+              "raw": "{\n  \"id\": {{funcionarioId}},\n  \"condominioId\": {{condominioId}},\n  \"cargo\": \"Porteiro\",\n  \"dataAdmissao\": \"2025-01-06\",\n  \"dataDemissao\": null,\n  \"pessoa\": {\n    \"nome\": \"Leo Pontes\",\n    \"cpf\": \"84705136217\",\n    \"telefone\": \"11976543210\",\n    \"email\": \"leo@example.com\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Excluir funcionário",
@@ -652,82 +1859,93 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/funcionarios/1",
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "funcionarios",
-                "1"
+                "{{funcionarioId}}"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Reenviar acesso",
+          "name": "Reenviar acesso de funcionário",
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/funcionarios/1/reenviar-acesso",
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}/reenviar-acesso",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "funcionarios",
-                "1",
+                "{{funcionarioId}}",
                 "reenviar-acesso"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Transportadoras",
-      "item": [
-        {
-          "name": "Listar",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/transportadoras",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transportadoras"
-              ]
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Obter por id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/transportadoras/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transportadoras",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir transportadora",
+          "name": "Criar transportadora",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/transportadoras",
               "host": [
@@ -739,42 +1957,99 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Transportadora de Exemplo\",\n  \"cnpj\": null,\n  \"telefone\": null,\n  \"email\": null\n}",
+              "raw": "{\n  \"nome\": \"Rota Local\",\n  \"cnpj\": \"48270613000175\",\n  \"telefone\": \"11987878787\",\n  \"email\": \"rota@example.com\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"transportadoraId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"transportadoraId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Atualizar transportadora",
+          "name": "Editar transportadora",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/transportadoras/1",
+              "raw": "{{baseUrl}}/transportadoras/{{transportadoraId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "transportadoras",
-                "1"
+                "{{transportadoraId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"nome\": \"Transportadora Alterada\",\n  \"cnpj\": null,\n  \"telefone\": null,\n  \"email\": null\n}",
+              "raw": "{\n  \"id\": {{transportadoraId}},\n  \"nome\": \"Rota Local\",\n  \"cnpj\": \"48270613000175\",\n  \"telefone\": \"11987878787\",\n  \"email\": \"rota@example.com\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Excluir transportadora",
@@ -782,63 +2057,57 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/transportadoras/1",
+              "raw": "{{baseUrl}}/transportadoras/{{transportadoraId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "transportadoras",
-                "1"
+                "{{transportadoraId}}"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Entregas",
+      "name": "08 • Portaria",
+      "description": "Registro por síndico ou funcionário. A equipe pode avisar, corrigir e confirmar a retirada.",
       "item": [
         {
-          "name": "Listar",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/entregas",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "entregas"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Obter por id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/entregas/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "entregas",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Incluir entrega",
+          "name": "Registrar entrega",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/entregas",
               "host": [
@@ -850,60 +2119,99 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"descricao\": \"Caixa pequena\",\n  \"dataRecebimento\": \"2026-08-03\",\n  \"transportadoraId\": 1,\n  \"moradorId\": 1\n}",
+              "raw": "{\n  \"moradorId\": {{moradorId}},\n  \"transportadoraId\": {{transportadoraId}},\n  \"descricao\": \"Caixa azul\",\n  \"observacoes\": \"Prateleira B\",\n  \"notificarAoCriar\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"entregaId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"entregaId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Atualizar entrega",
+          "name": "Corrigir entrega",
           "request": {
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/entregas/1",
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "entregas",
-                "1"
+                "{{entregaId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"descricao\": \"Caixa pequena\",\n  \"dataRecebimento\": \"2026-08-03\",\n  \"transportadoraId\": 1,\n  \"moradorId\": 1\n}",
+              "raw": "{\n  \"id\": {{entregaId}},\n  \"moradorId\": {{moradorId}},\n  \"transportadoraId\": {{transportadoraId}},\n  \"descricao\": \"Caixa azul\",\n  \"observacoes\": \"Prateleira B\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Trocar o destinatário invalida os códigos anteriores e exige novo aviso. Habilite esta ação pelo nome em executar."
           },
-          "response": []
-        },
-        {
-          "name": "Excluir entrega",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/entregas/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "entregas",
-                "1"
-              ]
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
           "name": "Notificar morador",
@@ -911,67 +2219,523 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entregas/notificar-entrega/1",
+              "raw": "{{baseUrl}}/entregas/notificar-entrega/{{entregaId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "entregas",
                 "notificar-entrega",
-                "1"
+                "{{entregaId}}"
               ]
-            }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Confirmar retirada",
+          "name": "Excluir entrega",
           "request": {
-            "method": "PUT",
+            "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entregas/confirmar-retirada/1",
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "{{entregaId}}"
+              ]
+            },
+            "description": "Somente antes da notificação e da retirada. Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retirada pelo titular com código",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/confirmar-retirada/{{entregaId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "entregas",
                 "confirmar-retirada",
-                "1"
+                "{{entregaId}}"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinatarioId\": {{moradorId}},\n  \"codigoRetirada\": \"{{codigoRetirada}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retirada pelo titular sem código",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/confirmar-retirada/{{entregaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "confirmar-retirada",
+                "{{entregaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinatarioId\": {{moradorId}},\n  \"documentoConferido\": true,\n  \"motivoSemCodigo\": \"Celular indisponível\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retirada por terceiro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/confirmar-retirada/{{entregaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "confirmar-retirada",
+                "{{entregaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinatarioId\": {{moradorId}},\n  \"autorizacaoId\": {{autorizacaoId}},\n  \"documentoConferido\": true,\n  \"codigoRetirada\": \"{{codigoRetirada}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use o código da pessoa autorizada após conferir o documento com foto. Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
         }
       ]
-    }
-  ],
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      {
-        "key": "token",
-        "value": "{{token}}",
-        "type": "string"
-      }
-    ]
-  },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "https://localhost:5001/api"
     },
     {
-      "key": "login",
-      "value": "admin"
-    },
-    {
-      "key": "senha",
-      "value": "Demo@1234"
-    },
-    {
-      "key": "token",
-      "value": ""
+      "name": "09 • Convites",
+      "description": "O destinatário cria, reenvia e revoga autorizações. A consulta externa usa apenas a chave do convite.",
+      "item": [
+        {
+          "name": "Autorizar morador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}/autorizacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "{{entregaId}}",
+                "autorizacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externa\": false,\n  \"email\": \"{{emailConvidado}}\",\n  \"nome\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"autorizacaoId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"autorizacaoId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Autorizar visitante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}/autorizacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "{{entregaId}}",
+                "autorizacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externa\": true,\n  \"email\": \"visitante@example.com\",\n  \"nome\": \"Lara Dias\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"autorizacaoId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const valor = pm.response.json().id;",
+                  "  pm.test(\"Resposta contém id\", () => pm.expect(valor).to.be.ok);",
+                  "  if (valor) pm.collectionVariables.set(\"autorizacaoId\", String(valor));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reenviar convite",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}/autorizacoes/{{autorizacaoId}}/reenviar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "{{entregaId}}",
+                "autorizacoes",
+                "{{autorizacaoId}}",
+                "reenviar"
+              ]
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revogar convite",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entregas/{{entregaId}}/autorizacoes/{{autorizacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entregas",
+                "{{entregaId}}",
+                "autorizacoes",
+                "{{autorizacaoId}}"
+              ]
+            },
+            "description": "Habilite esta ação pelo nome em executar."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"executar\") !== pm.info.requestName) {",
+                  "  console.warn(\"Operação ignorada. Confira a variável executar.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar convite externo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/convite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "convite"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{{chaveConvite}}\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Informe apenas o trecho após # do link externo. Limpe a variável depois."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"chaveConvite\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta de sucesso\", () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
