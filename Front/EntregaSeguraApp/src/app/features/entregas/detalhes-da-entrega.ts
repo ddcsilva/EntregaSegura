@@ -199,7 +199,6 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
     }
 
     app-autorizacoes {
-      display: block;
       margin-bottom: 24px;
     }
     .observacoes {

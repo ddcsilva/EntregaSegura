@@ -44,7 +44,7 @@ describe('Entregas', () => {
   async function abrirEdicao(entrega: object): Promise<TelaDeTeste> {
     const tela = await abrirTela('/entregas/7/editar', [{ path: 'entregas', children: rotas }], Perfil.Funcionario);
     await tela.responder('entregas/7', entrega);
-    await tela.responder('moradores/resumo', [{ id: 1, nome: 'Zélia Souza', descricaoUnidade: 'Unidade 1' }]);
+    await tela.responder('moradores/resumo?condominioId=1', []);
     await tela.responder('transportadoras', [{ id: 1, nome: 'Correios' }]);
     return tela;
   }
@@ -112,6 +112,14 @@ describe('Entregas', () => {
       totais: { todas: 0 }
     });
     expect(tela.texto).toContain('Nenhuma entrega por aqui');
+  });
+
+  it('preserva o destinatário e a porta de origem mesmo após a mudança do morador', async () => {
+    const tela = await abrirEdicao(ENTREGA);
+    expect(tela.texto).toContain('Zélia Souza');
+    expect(tela.texto).toContain('Unidade 1');
+    await tela.clicar('Trocar');
+    expect(tela.campo('Morador').value).toBe('');
   });
 
   it('grava a data como veio, sem deslocar o dia', async () => {

@@ -32,7 +32,7 @@ import { Entrega } from './entrega.model';
       </div>
     }
     @if (aberta()) {
-      <form #form="ngForm" (ngSubmit)="criar()">
+      <form #form="ngForm" (ngSubmit)="form.valid && criar()">
         <p>
           A autorização vale por 24 horas, apenas para esta encomenda. A pessoa precisa apresentar o código individual e
           um documento com foto.
@@ -128,6 +128,7 @@ export class Autorizacoes {
       await this.executar(this.http.delete<void>(this.url + '/' + id));
   }
   private async executar(operacao: Observable<{ enviada: boolean } | void>): Promise<void> {
+    if (this.ocupada()) return;
     this.ocupada.set(true);
     try {
       const resultado = await firstValueFrom(operacao);

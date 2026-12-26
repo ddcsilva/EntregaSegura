@@ -5,7 +5,7 @@ namespace EntregaSegura.Application.Interfaces;
 public interface IMoradorService
 {
     Task<IEnumerable<MoradorDTO>> ObterTodosAsync();
-    Task<IEnumerable<MoradorResumoDTO>> ObterResumoAsync();
+    Task<IEnumerable<MoradorResumoDTO>> ObterResumoAsync(int? condominioId = null);
     Task<MoradorDTO> ObterPorIdAsync(int id);
 
     /// <returns>O registro salvo, ou nulo se houver erros no notificador.</returns>

@@ -255,7 +255,9 @@ export class CadastroDeEntrega {
     }
   });
 
-  private readonly consultaDeMoradores = inject(MoradoresApi).obterResumo();
+  private readonly consultaDeMoradores = inject(MoradoresApi).obterResumo(() =>
+    this.cadastro.novo() ? null : this.cadastro.registro()?.condominioId
+  );
   private readonly consultaDeTransportadoras = inject(TransportadorasApi).obterTodos();
 
   protected readonly formulario = this.cadastro.formulario;

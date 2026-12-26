@@ -27,9 +27,9 @@ public class MoradoresController : MainController
     /// <summary>Lista para escolher o destinatário de uma entrega, sem dados pessoais.</summary>
     [HttpGet("resumo")]
     [Authorize(Roles = PerfisDeAcesso.Equipe)]
-    public async Task<ActionResult<IEnumerable<MoradorResumoDTO>>> ObterResumo()
+    public async Task<ActionResult<IEnumerable<MoradorResumoDTO>>> ObterResumo([FromQuery] int? condominioId)
     {
-        return Resposta(await _moradorService.ObterResumoAsync());
+        return Resposta(await _moradorService.ObterResumoAsync(condominioId));
     }
 
     [HttpGet("{id:int}")]

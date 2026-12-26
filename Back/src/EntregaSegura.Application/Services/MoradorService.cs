@@ -39,9 +39,11 @@ public class MoradorService : BaseService, IMoradorService
         return moradores.Select(m => m.ParaDTO());
     }
 
-    public async Task<IEnumerable<MoradorResumoDTO>> ObterResumoAsync()
+    public async Task<IEnumerable<MoradorResumoDTO>> ObterResumoAsync(int? condominioId = null)
     {
-        var moradores = await _moradorRepository.ObterTodosComDetalhesAsync(_usuarioAtual.ObterFiltroDeCondominio());
+        if (condominioId is int local && !_usuarioAtual.PodeAcessarCondominio(local)) return [];
+
+        var moradores = await _moradorRepository.ObterTodosComDetalhesAsync(condominioId ?? _usuarioAtual.ObterFiltroDeCondominio());
         return moradores.Select(m => m.ParaResumoDTO());
     }
 

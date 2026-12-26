@@ -10,7 +10,12 @@ export class MoradoresApi extends ApiDeCadastro<Morador> {
   }
 
   /** Lista sem dados pessoais, para escolher o destinatário de uma entrega. */
-  public obterResumo(): HttpResourceRef<MoradorResumo[] | undefined> {
-    return httpResource<MoradorResumo[]>(() => `${this.url}/resumo`);
+  public obterResumo(portaria: () => number | null | undefined): HttpResourceRef<MoradorResumo[] | undefined> {
+    return httpResource<MoradorResumo[]>(() => {
+      const id = portaria();
+      // Em edição, aguarde a entrega antes de consultar a portaria de origem.
+      if (id === undefined) return undefined;
+      return `${this.url}/resumo` + (id === null ? '' : `?condominioId=${id}`);
+    });
   }
 }

@@ -97,6 +97,19 @@ public class IsolamentoTests : TesteDeApi
     }
 
     [Fact]
+    public async Task Resumo_Filtra_A_Portaria_Sem_Ampliar_O_Acesso_Da_Equipe()
+    {
+        var id = await Api.ConsultarAsync(c => c.Condominios.Where(x => x.Nome == "Condomínio Boa Vista")
+            .Select(x => x.Id).SingleAsync());
+        var rota = $"api/moradores/resumo?condominioId={id}";
+        var admin = await Api.EntrarAsync(Administrador);
+        var outro = await Api.EntrarAsync(SindicoDeOutroCondominio);
+
+        (await admin.GetFromJsonAsync<List<MoradorResumoDTO>>(rota, Json)).Should().ContainSingle().Which.Nome.Should().Be("Ana Souza");
+        (await outro.GetFromJsonAsync<List<MoradorResumoDTO>>(rota, Json)).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Lista_Resumida_Nao_Deve_Conter_Dados_Pessoais()
     {
         var cliente = await Api.EntrarAsync(Porteiro);

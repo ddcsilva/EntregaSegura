@@ -155,7 +155,7 @@ export class CadastroDeCondominio {
       inteiroEntre(campos.quantidadeAndares, 1, LIMITES_DO_CONDOMINIO.andares);
       inteiroEntre(campos.quantidadeUnidades, 1, LIMITES_DO_CONDOMINIO.unidadesPorAndar);
     },
-    paraFormulario: ({ id: _, ...valores }) => valores as FormularioDeCondominio,
+    paraFormulario: ({ id: _, unidadesCadastradas: _total, ...valores }) => valores as FormularioDeCondominio,
     paraApi: valores => valores as Omit<Condominio, 'id'>,
     descrever: condominio => condominio.nome,
     aoSalvar: (condominio, novo) => novo && this.oferecerCriacaoDeUnidades(condominio)
