@@ -1,5 +1,13 @@
 # EntregaSegura :package:
 
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![EF Core 10](https://img.shields.io/badge/EF%20Core-10-653692)
+![Angular 22](https://img.shields.io/badge/Angular-22-C3002F?logo=angular&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![SQL Server 2022](https://img.shields.io/badge/SQL%20Server-2022-A72723)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-0864C7?logo=docker&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-248047)](LICENSE)
+
 O EntregaSegura acompanha cada encomenda desde o recebimento na portaria até a retirada. O mapa mostra onde estão as pendências, o morador recebe o aviso e a equipe registra quem levou a caixa. Mesmo quando o destinatário muda de endereço, a encomenda continua na portaria que a recebeu.
 
 O projeto começou como TCC de pós-graduação em Engenharia de Software. A versão atual mantém o fluxo original e acrescenta o mapa interativo, lembretes automáticos e autorizações individuais de retirada.
