@@ -4,7 +4,7 @@ O EntregaSegura acompanha cada encomenda desde o recebimento na portaria até a 
 
 O projeto começou como TCC de pós-graduação em Engenharia de Software. A versão atual mantém o fluxo original e acrescenta o mapa interativo, lembretes automáticos e autorizações individuais de retirada.
 
-[Demonstração em vídeo](Docs/portfolio/demonstracao.mp4) · [Quatro perfis em seis passos](Docs/portfolio/README.md) · [Documentação e TCC](Docs/README.md) · [API e Postman](Utils/README.md)
+[Projeto Integrado em PDF](Docs/Projeto%20Integrado/Projeto%20Integrado%20-%20EntregaSegura.pdf) · [Demonstração em vídeo](Docs/portfolio/demonstracao.mp4) · [Quatro perfis em seis passos](Docs/portfolio/README.md) · [Documentação e TCC](Docs/README.md) · [API e Postman](Utils/README.md)
 
 ![Mapa dos blocos e ficha de uma unidade no EntregaSegura](Docs/portfolio/mapa.png)
 

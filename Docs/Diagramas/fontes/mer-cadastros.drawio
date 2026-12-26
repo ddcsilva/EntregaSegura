@@ -1,0 +1,42 @@
+<mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="p" parent="1" vertex="1" value="&lt;b&gt;TB_PESSOAS&lt;/b&gt;&lt;br&gt;PK  PES_ID&lt;br&gt;PES_NOME&lt;br&gt;PES_EMAIL" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#163955;fillColor=#163955;strokeWidth=1.6;fontColor=#FFFFFF;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="263" y="0" width="228" height="112" as="geometry" />
+    </mxCell>
+    <mxCell id="m" parent="1" vertex="1" value="&lt;b&gt;TB_MORADORES&lt;/b&gt;&lt;br&gt;PK  MOR_ID&lt;br&gt;FK  MOR_PESSOA_ID&lt;br&gt;FK  MOR_UNIDADE_ID&lt;br&gt;MOR_RAMAL" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="0" y="205" width="226" height="130" as="geometry" />
+    </mxCell>
+    <mxCell id="u" parent="1" vertex="1" value="&lt;b&gt;TB_USUARIOS&lt;/b&gt;&lt;br&gt;PK  USR_ID&lt;br&gt;FK  USR_PESSOA_ID&lt;br&gt;USR_LOGIN&lt;br&gt;USR_PERFIL" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="263" y="205" width="228" height="130" as="geometry" />
+    </mxCell>
+    <mxCell id="f" parent="1" vertex="1" value="&lt;b&gt;TB_FUNCIONARIOS&lt;/b&gt;&lt;br&gt;PK  FUN_ID&lt;br&gt;FK  FUN_PESSOA_ID&lt;br&gt;FK  FUN_CONDOMINIO_ID&lt;br&gt;FUN_CARGO" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="528" y="205" width="244" height="130" as="geometry" />
+    </mxCell>
+    <mxCell id="un" parent="1" vertex="1" value="&lt;b&gt;TB_UNIDADES&lt;/b&gt;&lt;br&gt;PK  UND_ID&lt;br&gt;FK  CON_ID&lt;br&gt;UND_BLOCO, UND_ANDAR&lt;br&gt;UND_NUMERO" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#187765;fillColor=#E3F5F1;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="0" y="441" width="226" height="132" as="geometry" />
+    </mxCell>
+    <mxCell id="c" parent="1" vertex="1" value="&lt;b&gt;TB_CONDOMINIOS&lt;/b&gt;&lt;br&gt;PK  CND_ID&lt;br&gt;CND_NOME&lt;br&gt;CND_DIAS_ATRASO&lt;br&gt;CND_HORAS_LEMBRETE" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#187765;fillColor=#E3F5F1;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="528" y="441" width="244" height="132" as="geometry" />
+    </mxCell>
+    <mxCell id="edge8" parent="1" edge="1" source="p" target="m" value="1 para 0..1" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge9" parent="1" edge="1" source="p" target="u" value="1 para 0..1" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge10" parent="1" edge="1" source="p" target="f" value="1 para 0..1" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge11" parent="1" edge="1" source="c" target="un" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge12" parent="1" edge="1" source="un" target="m" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge13" parent="1" edge="1" source="c" target="f" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

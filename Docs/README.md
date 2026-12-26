@@ -6,6 +6,12 @@ A portaria recebe uma encomenda. O morador se muda antes de buscá-la. Onde a eq
 
 ![Galeria de condomínios com blocos e unidades cadastradas](portfolio/galeria.png)
 
+## Projeto Integrado
+
+[Relatório em PDF](Projeto%20Integrado/Projeto%20Integrado%20-%20EntregaSegura.pdf) · [Documento editável em Word](Projeto%20Integrado/Projeto%20Integrado%20-%20EntregaSegura.docx) · [Diagramas e fontes editáveis](Diagramas/README.md)
+
+A edição de dezembro de 2026 foi preparada por Danilo de Carvalho Silva para seu portfólio. Reúne a introdução, o histórico do projeto, as regras de negócio, a arquitetura, o modelo de dados, as telas, os testes e a avaliação retrospectiva. A revisão técnica toma como base o código em `69781c9`. O relatório apresentado em 2023 permanece no [acervo](Acervo/README.md).
+
 ## Versão atual
 
 | Para | Consulte |
@@ -22,12 +28,10 @@ Os arquivos abaixo preservam o projeto acadêmico original e suas versões de tr
 
 | Material | Arquivos originais |
 |---|---|
-| Trabalho acadêmico | [PDF](Projeto%20Integrado%20-%20EntregaSegura.pdf) · [DOCX](Projeto%20Integrado%20-%20EntregaSegura.docx) |
+| Trabalho acadêmico | [PDF](Acervo/2023/Projeto%20Integrado%20-%20EntregaSegura.pdf) · [DOCX](Acervo/2023/Projeto%20Integrado%20-%20EntregaSegura.docx) |
 | Apresentações | [Projeto](Vi%CC%81deo%20de%20apresentac%CC%A7a%CC%83o.mp4) · [Sistema](V%C3%ADdeo%20de%20apresenta%C3%A7%C3%A3o%20do%20Sistema.mp4) |
 | Protótipo | [Figma](Proto%CC%81tipo%20-%20Figma/EntregaSegura.fig) |
-| Arquitetura C4 | [Imagem](Diagramas/C4Model.png) · [Fonte VPD](Diagramas/C4%20Model.vpd) |
-| Modelo de dados | [MER](Diagramas/MER.jpg) |
-| Classes, primeira versão | [JPG](Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura.jpg) · [VPP](Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura.vpp) · [PNG](Diagramas/Diagrama%20de%20Classes%20v1.png) |
-| Classes, segunda versão | [JPG](Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura%20v2.jpg) · [VPP](Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura%20v2.vpp) · [PNG](Diagramas/Diagrama%20de%20Classes%20v2.png) |
-
-O diagrama de casos de uso em PlantUML acompanha a versão atual. Para comparar a primeira proposta com o produto em execução, use o histórico do Git.
+| Arquitetura C4 | [Imagem](Acervo/2023/Diagramas/C4Model.png) · [Fonte VPD](Acervo/2023/Diagramas/C4%20Model.vpd) |
+| Modelo de dados | [MER](Acervo/2023/Diagramas/MER.jpg) |
+| Classes, primeira versão | [JPG](Acervo/2023/Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura.jpg) · [VPP](Acervo/2023/Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura.vpp) · [PNG](Acervo/2023/Diagramas/Diagrama%20de%20Classes%20v1.png) |
+| Classes, segunda versão | [JPG](Acervo/2023/Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura%20v2.jpg) · [VPP](Acervo/2023/Diagramas/Diagrama%20de%20Classes%20-%20EntregaSegura%20v2.vpp) · [PNG](Acervo/2023/Diagramas/Diagrama%20de%20Classes%20v2.png) |

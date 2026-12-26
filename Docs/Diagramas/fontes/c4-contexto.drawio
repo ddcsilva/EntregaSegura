@@ -1,0 +1,51 @@
+<mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="a" parent="1" vertex="1" value="&lt;b&gt;Administrador&lt;/b&gt;&lt;br&gt;Acompanha vários&lt;br&gt;condomínios" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="0" y="0" width="200" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="s" parent="1" vertex="1" value="&lt;b&gt;Síndico&lt;/b&gt;&lt;br&gt;Gerencia o próprio&lt;br&gt;condomínio" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="280" y="0" width="200" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="f" parent="1" vertex="1" value="&lt;b&gt;Funcionário&lt;/b&gt;&lt;br&gt;Atende na portaria" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="560" y="0" width="200" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="m" parent="1" vertex="1" value="&lt;b&gt;Morador&lt;/b&gt;&lt;br&gt;Consulta e autoriza&lt;br&gt;a retirada" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="0" y="395" width="200" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="v" parent="1" vertex="1" value="&lt;b&gt;Convidado externo&lt;/b&gt;&lt;br&gt;Consulta o convite&lt;br&gt;sem uma conta" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AA6818;fillColor=#FFF4DE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="560" y="395" width="200" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="es" parent="1" vertex="1" value="&lt;b&gt;EntregaSegura&lt;/b&gt;&lt;br&gt;Sistema de controle de&lt;br&gt;encomendas em condomínios" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#163955;fillColor=#163955;strokeWidth=1.6;fontColor=#FFFFFF;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="240" y="185" width="280" height="115" as="geometry" />
+    </mxCell>
+    <mxCell id="cep" parent="1" vertex="1" value="&lt;b&gt;ViaCEP&lt;/b&gt;&lt;br&gt;Endereços" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#667D91;fillColor=#F2F5F8;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="0" y="205" width="140" height="74" as="geometry" />
+    </mxCell>
+    <mxCell id="mail" parent="1" vertex="1" value="&lt;b&gt;E-mail&lt;/b&gt;&lt;br&gt;Servidor SMTP" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#667D91;fillColor=#F2F5F8;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;">
+      <mxGeometry x="620" y="205" width="140" height="74" as="geometry" />
+    </mxCell>
+    <mxCell id="edge10" parent="1" edge="1" source="a" target="es" value="Supervisiona" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge11" parent="1" edge="1" source="s" target="es" value="Configura" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge12" parent="1" edge="1" source="f" target="es" value="Registra" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge13" parent="1" edge="1" source="m" target="es" value="Acompanha" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge14" parent="1" edge="1" source="v" target="es" value="Usa o link" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge15" parent="1" edge="1" source="es" target="cep" value="Busca CEP" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge16" parent="1" edge="1" source="es" target="mail" value="Envia avisos" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

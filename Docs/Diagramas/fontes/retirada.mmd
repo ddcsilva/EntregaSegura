@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor T as Titular
+    participant S as EntregaSegura
+    actor C as Convidado
+    actor P as Portaria
+    T->>S: Autoriza uma pessoa
+    S->>S: Verifica a entrega e cria o convite
+    S-->>C: Envia o acesso por e-mail
+    C->>S: Abre a conta ou o link
+    S-->>C: Código individual e validade
+    C->>P: Apresenta código e documento
+    P->>S: Confirma a conferência e envia o código
+    alt Autorização vigente e dados corretos
+        S->>S: Registra a retirada e encerra os convites
+        S-->>P: Retirada confirmada
+    else Código inválido, revogação ou vencimento
+        S-->>P: Recusa a retirada
+    end

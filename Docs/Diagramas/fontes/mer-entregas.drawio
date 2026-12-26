@@ -1,0 +1,54 @@
+<mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="m" parent="1" vertex="1" value="&lt;b&gt;TB_MORADORES&lt;/b&gt;&lt;br&gt;PK  MOR_ID" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="0" y="0" width="230" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="c" parent="1" vertex="1" value="&lt;b&gt;TB_CONDOMINIOS&lt;/b&gt;&lt;br&gt;PK  CND_ID" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="272" y="0" width="216" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="t" parent="1" vertex="1" value="&lt;b&gt;TB_TRANSPORTADORAS&lt;/b&gt;&lt;br&gt;PK  TRA_ID" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="532" y="0" width="224" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="e" parent="1" vertex="1" value="&lt;b&gt;TB_ENTREGAS&lt;/b&gt;&lt;br&gt;PK  ETG_ID&lt;br&gt;FK  MOR_ID&lt;br&gt;FK  TRA_ID&lt;br&gt;FK  FUN_ID&lt;br&gt;FK  FUN_RETIRADA_ID *&lt;br&gt;FK  PortariaId *&lt;br&gt;UnidadeOrigemId *&lt;br&gt;ETG_STATUS&lt;br&gt;Versao" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#163955;fillColor=#163955;strokeWidth=1.6;fontColor=#FFFFFF;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="267" y="157" width="226" height="238" as="geometry" />
+    </mxCell>
+    <mxCell id="f" parent="1" vertex="1" value="&lt;b&gt;TB_FUNCIONARIOS&lt;/b&gt;&lt;br&gt;PK  FUN_ID&lt;br&gt;FUN_CARGO" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#30689A;fillColor=#E8F2FE;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="0" y="207" width="200" height="140" as="geometry" />
+    </mxCell>
+    <mxCell id="a" parent="1" vertex="1" value="&lt;b&gt;TB_AVISOS_ENTREGA&lt;/b&gt;&lt;br&gt;PK  AVI_ID&lt;br&gt;FK  ETG_ID&lt;br&gt;AVI_TIPO&lt;br&gt;AVI_ENVIADO" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#187765;fillColor=#E3F5F1;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="552" y="207" width="204" height="140" as="geometry" />
+    </mxCell>
+    <mxCell id="au" parent="1" vertex="1" value="&lt;b&gt;TB_AUTORIZACOES_RETIRADA&lt;/b&gt;&lt;br&gt;PK  Id&lt;br&gt;FK  EntregaId&lt;br&gt;TitularId, MoradorId&lt;br&gt;ExpiraEm, EncerradaEm" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#187765;fillColor=#E3F5F1;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="32" y="487" width="302" height="126" as="geometry" />
+    </mxCell>
+    <mxCell id="cr" parent="1" vertex="1" value="&lt;b&gt;TB_CORRECOES_DESTINO&lt;/b&gt;&lt;br&gt;PK  Id&lt;br&gt;FK  EntregaId&lt;br&gt;MoradorAnteriorId, NovoMoradorId&lt;br&gt;UsuarioId, Instante" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#187765;fillColor=#E3F5F1;strokeWidth=1.6;fontColor=#15334E;fontSize=16;fontFamily=Arial;spacing=4;rounded=0;align=left;spacingLeft=9;fontSize=16;">
+      <mxGeometry x="426" y="487" width="302" height="126" as="geometry" />
+    </mxCell>
+    <mxCell id="edge10" parent="1" edge="1" source="m" target="e" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge11" parent="1" edge="1" source="t" target="e" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge12" parent="1" edge="1" source="c" target="e" value="0..1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge13" parent="1" edge="1" source="e" target="au" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge14" parent="1" edge="1" source="e" target="cr" value="1 para 0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge15" parent="1" edge="1" source="e" target="a" value="0..N" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge16" parent="1" edge="1" source="f" target="e" value="Entrada" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;exitX=1;exitY=0.26;entryX=0;entryY=0.26;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="edge17" parent="1" edge="1" source="f" target="e" value="Saída *" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#466480;fontColor=#1A405D;labelBackgroundColor=#FFFFFF;fontSize=14;fontFamily=Arial;endSize=8;endArrow=block;exitX=1;exitY=0.74;entryX=0;entryY=0.74;">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -1,111 +1,41 @@
-# Arquitetura e regras da versão atual
+# Diagramas do EntregaSegura
 
-[Documentação](../README.md) · [Demonstração](../portfolio/README.md) · [Permissões por perfil](../../README.md#permissoes) · [Coleção da API](../../Utils/README.md)
+[Relatório técnico em PDF](../Projeto%20Integrado/Projeto%20Integrado%20-%20EntregaSegura.pdf) · [Documento em Word](../Projeto%20Integrado/Projeto%20Integrado%20-%20EntregaSegura.docx) · [Índice](../README.md) · [Acervo](../Acervo/README.md)
 
-## Quem faz o quê
+As nove figuras técnicas da edição de 2026 acompanham a revisão de código `69781c9`. Abra as fontes `.drawio` no draw.io e a fonte `.mmd` no Mermaid Chart. Para atualizar uma figura, exporte o PNG de fundo branco e substitua também a imagem correspondente no DOCX antes de gerar o PDF.
 
-![Casos de uso do EntregaSegura para os quatro perfis e o convidado externo](Diagrama%20de%20caso%20de%20uso%20-%20PlantUML.png)
+| Figura | Assunto | Fonte editável |
+|---|---|---|
+| 1 | [Casos de uso por participante](casos-de-uso.png) | [draw.io](fontes/casos-de-uso.drawio) |
+| 2 | [Classes do domínio de entregas](classes.png) | [draw.io](fontes/classes.drawio) |
+| 3 | [Estados de uma encomenda](estados.png) | [draw.io](fontes/estados.drawio) |
+| 4 | [Sequência de retirada por terceiro](retirada.png) | [Mermaid](fontes/retirada.mmd) |
+| 5 | [C4, contexto do sistema](c4-contexto.png) | [draw.io](fontes/c4-contexto.drawio) |
+| 6 | [C4, contêineres](c4-conteineres.png) | [draw.io](fontes/c4-conteineres.drawio) |
+| 7 | [C4, componentes da API](c4-componentes.png) | [draw.io](fontes/c4-componentes.drawio) |
+| 8 | [MER de cadastros e vínculos](mer-cadastros.png) | [draw.io](fontes/mer-cadastros.drawio) |
+| 9 | [MER de entregas e histórico](mer-entregas.png) | [draw.io](fontes/mer-entregas.drawio) |
 
-O administrador opera em vários condomínios. O registro de uma chegada exige um funcionário vinculado à portaria, incluindo o síndico. O síndico administra porteiros e zeladores do próprio condomínio. O convidado externo usa um link temporário e não ganha uma conta.
+## Da chegada à retirada
 
-[Editar o desenho em PlantUML](Diagrama%20de%20Caso%20de%20Uso.puml). Para atualizar a imagem, execute os comandos nesta pasta com Java e um JAR do PlantUML. O arquivo usa o mecanismo Smetana.
+O registro de entrada exige vínculo funcional com a portaria. O síndico também pode registrar entregas. O administrador consulta várias portarias e pode confirmar uma retirada. Consulte a [matriz de permissões](../../README.md#permissoes) para ver as operações por perfil.
 
-```bash
-java -jar /caminho/plantuml.jar -charset UTF-8 -tpng "Diagrama de Caso de Uso.puml"
-mv "Diagrama de Caso de Uso.png" "Diagrama de caso de uso - PlantUML.png"
-```
+![Mudanças de situação desde a entrada até a retirada](estados.png)
 
-## Aplicação em execução
+As situações Recebida e Notificada compõem o total de pendências. O atraso depende da data de recebimento e do prazo em dias do condomínio. O lembrete considera o último aviso bem-sucedido e o intervalo em horas. Uma falha de envio preserva o volume e fica registrada no histórico.
 
-```mermaid
-flowchart LR
-  equipe["Gestão e portaria"] --> web["Angular 22"]
-  titular["Morador"] --> web
-  terceiro["Convidado externo"] -->|Link temporário| web
-  web -->|CEP| cep["ViaCEP"]
-  web -->|HTTPS e JSON| api["ASP.NET Core 10"]
-  subgraph servidor["Processo da API"]
-    api --> casos["Serviços de aplicação e domínio"]
-    rotina["Agendador de lembretes"] --> casos
-    api --> consultas["Consultas do mapa e convites"]
-    consultas --> ef["EF Core"]
-    casos --> ef
-  end
-  ef --> sql[("SQL Server")]
-  casos --> fotos["Fotos no disco"]
-  casos --> email["SMTP ou log de desenvolvimento"]
-```
+O destinatário pode retirar sem código mediante documento com foto e registro do motivo. Um terceiro precisa apresentar o código próprio e o documento. A [entidade Entrega](../../Back/src/EntregaSegura.Domain/Entities/Entrega.cs) registra a saída e encerra os convites. A [API de autorizações](../../Back/src/EntregaSegura.API/Controllers/AutorizacoesController.cs) valida quem pode criar, reenviar, revogar e consultar um convite.
 
-O cliente usa o perfil para montar a navegação. A API autoriza cada ação e limita os dados à conta e à portaria. O mapa consulta um bloco por vez. A ficha busca contatos e retiradas em páginas de cinco registros. A fila geral de entregas aplica pesquisa, ordenação e paginação no servidor.
+## Arquitetura em execução
 
-- [Cliente e funcionalidades](../../Front/EntregaSeguraApp/src/app/features/) e [controladores HTTP](../../Back/src/EntregaSegura.API/Controllers/).
-- [Serviços de aplicação](../../Back/src/EntregaSegura.Application/Services/), [entidades](../../Back/src/EntregaSegura.Domain/Entities/) e [repositórios](../../Back/src/EntregaSegura.Infra.Data/Repositories/).
-- [Registro de dependências](../../Back/src/EntregaSegura.Infra.IoC/) e [inicialização da API](../../Back/src/EntregaSegura.API/Program.cs).
+![Aplicação Angular, API, SQL Server, arquivos e serviços externos](c4-conteineres.png)
 
-## Modelo de negócio
+O [cliente](../../Front/EntregaSeguraApp/src/app/features/) apresenta a navegação do perfil. Os [controladores](../../Back/src/EntregaSegura.API/Controllers/) verificam a autorização e os [serviços](../../Back/src/EntregaSegura.Application/Services/) coordenam as operações. Há consultas diretas ao contexto nas rotas do mapa e de convites. O agendador executa no mesmo processo da [API](../../Back/src/EntregaSegura.API/Program.cs).
 
-As ligações abaixo representam os vínculos usados na operação. A referência de origem preserva o endereço histórico. O [modelo do EF Core](../../Back/src/EntregaSegura.Infra.Data/Migrations/EntregaSeguraContextModelSnapshot.cs) detalha as colunas, chaves, índices e restrições físicas.
+## Como ler o modelo de dados
 
-```mermaid
-erDiagram
-  CONDOMINIO ||--o{ UNIDADE : organiza
-  UNIDADE ||--o{ MORADOR : abriga
-  CONDOMINIO ||--o{ FUNCIONARIO : vincula
-  PESSOA ||--o| MORADOR : identifica
-  PESSOA ||--o| FUNCIONARIO : identifica
-  PESSOA ||--o| USUARIO : acessa
-  MORADOR ||--o{ ENTREGA : recebe
-  TRANSPORTADORA ||--o{ ENTREGA : transporta
-  FUNCIONARIO ||--o{ ENTREGA : registra
-  CONDOMINIO o|--o{ ENTREGA : guarda
-  ENTREGA ||--o{ AVISO : registra
-  ENTREGA ||--o{ AUTORIZACAO : concede
-  MORADOR o|--o{ AUTORIZACAO : recebe
-  ENTREGA ||--o{ CORRECAO : documenta
-```
+As duas vistas do MER incluem as onze tabelas de negócio, com uma seleção de atributos. PK é a chave primária e FK é a chave estrangeira. A seta parte da tabela referenciada. As duas ligações entre funcionários e entregas representam entrada e retirada. Consulte o [modelo do EF Core](../../Back/src/EntregaSegura.Infra.Data/Migrations/EntregaSeguraContextModelSnapshot.cs) para os tipos, índices e restrições.
 
-Uma mudança de moradia altera o cadastro atual. A encomenda fica na portaria que a recebeu. Uma correção de destinatário é outra operação. Ela exige alguém da mesma portaria, registra o responsável pela correção, troca o código, encerra os convites e devolve a entrega à fila de aviso. A [conferência de dados antigos](../portfolio/migracao.md) cobre a ausência de origem conhecida.
+![Entrega e relacionamentos com origem, titular, equipe, transportadora e histórico](mer-entregas.png)
 
-## Estados de uma entrega
-
-```mermaid
-stateDiagram-v2
-  [*] --> Recebida : Registro
-  Recebida --> Notificada : Primeiro aviso entregue ao serviço de e-mail
-  Recebida --> Retirada : Conferência no balcão
-  Notificada --> Notificada : Reenvio ou lembrete
-  Notificada --> Recebida : Correção de destinatário
-  Notificada --> Retirada : Conferência no balcão
-  Retirada --> [*]
-```
-
-Uma encomenda **pendente** está recebida ou notificada. O atraso depende da data de recebimento e do prazo em dias do condomínio. O lembrete depende do último aviso bem-sucedido e do intervalo em horas. Desativar o lembrete mantém a contagem de atrasadas. O histórico de tentativas diferencia sucesso, falha e ausência de confirmação.
-
-## Retirada por outra pessoa
-
-```mermaid
-sequenceDiagram
-  actor T as Titular
-  participant API as API
-  actor C as Pessoa autorizada
-  actor P as Portaria
-  T->>API: Autoriza uma pessoa para uma entrega
-  API->>API: Confere titularidade e grava validade de 24 h
-  API-->>C: Envia acesso pela conta ou link externo
-  C->>API: Consulta autorização vigente
-  API-->>C: Código individual e validade
-  C->>P: Apresenta código e documento com foto
-  P->>API: Confirma autorização, código e conferência
-  alt Autorização ativa e entrega pendente
-    API->>API: Registra retirada e encerra autorizações
-    API-->>P: Retirada confirmada
-  else Convite vencido, revogado ou entrega alterada
-    API-->>P: Recusa a baixa
-  end
-```
-
-O destinatário sem código apresenta documento e a equipe informa um motivo. Um terceiro sempre precisa do código individual e do documento. O sistema registra a conferência sem armazenar uma imagem do documento.
-
-## Material acadêmico
-
-Os arquivos C4, MER e diagramas de classes em JPG, PNG, VPD e VPP desta pasta documentam as versões do TCC. Consulte o [índice do acervo](../README.md) para comparar a proposta inicial com o modelo acima.
+A troca de unidade altera o cadastro atual. A entrega preserva a portaria e o endereço de recebimento. Corrigir o titular exige vínculo com a portaria original, encerra convites, troca o código e pede novo aviso. Para pendências anteriores à implantação desse controle, siga o [guia de conferência](../portfolio/migracao.md).
