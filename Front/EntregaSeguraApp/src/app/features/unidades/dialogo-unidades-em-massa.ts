@@ -13,7 +13,7 @@ import { Condominio, descreverEstrutura } from '@app/features/condominios';
       <p>Cria todas as unidades de um condomínio que ainda não tem nenhuma.</p>
 
       @if (condominios.length > 1) {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
           <mat-label>Condomínio</mat-label>
           <mat-select [value]="condominioId()" (selectionChange)="condominioId.set($event.value)">
             @for (condominio of condominios; track condominio.id) {

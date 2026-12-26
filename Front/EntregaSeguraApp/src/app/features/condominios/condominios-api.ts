@@ -11,7 +11,9 @@ export class CondominiosApi extends ApiDeCadastro<Condominio> {
   }
 
   /** Cria todas as unidades do condomínio, conforme os blocos, andares e unidades por andar informados nele. */
-  public criarUnidades(condominio: Condominio): Observable<void> {
+  public criarUnidades(
+    condominio: Pick<Condominio, 'id' | 'quantidadeBlocos' | 'quantidadeAndares' | 'quantidadeUnidades'>
+  ): Observable<void> {
     return this.http.post<void>(`${URL_API}/unidades/adicionar-em-massa`, {
       condominioId: condominio.id,
       quantidadeBlocos: condominio.quantidadeBlocos,

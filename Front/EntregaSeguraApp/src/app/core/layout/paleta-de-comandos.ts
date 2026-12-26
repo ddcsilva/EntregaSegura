@@ -128,6 +128,9 @@ export class PaletaDeComandos {
     });
 
     return [
+      ...(this.sessao.possuiPerfil(Perfil.Administrador, Perfil.Sindico)
+        ? [ir('grid_view', 'Unidades por condomínio', '/unidades')]
+        : []),
       ...itensDoMenuPara(this.sessao.usuario()).map(({ icone, texto, rota }) => ir(icone, texto, rota)),
       ...(this.sessao.possuiPerfil(Perfil.Sindico, Perfil.Funcionario)
         ? [ir('add', 'Nova entrega', '/entregas/novo')]

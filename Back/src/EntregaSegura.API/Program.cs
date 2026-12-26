@@ -1,5 +1,6 @@
 using EntregaSegura.API.Configuracoes;
 using EntregaSegura.API.Extensions;
+using EntregaSegura.API.Services;
 using EntregaSegura.Infra.IoC;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddAplicacao(builder.Configuration.GetConnectionString("DefaultConnection"))
     .AddApi()
+    .AddHostedService<AgendadorDeLembretes>()
     .AddAutenticacao(builder.Configuration)
     .AddEmail(builder.Configuration, builder.Environment)
     .AddModoDeTeste(builder.Configuration, builder.Environment)
@@ -39,5 +41,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-await app.InicializarBancoAsync();
+if (args.Contains("--conferir-pendencias"))
+{
+    await app.ConferirAsync(args.SingleOrDefault(a => a.StartsWith("--lote="))?[7..]);
+    return;
+}
+
+var ampliarDemo = args.Contains("--ampliar-demo");
+if (ampliarDemo && !app.Environment.IsDevelopment())
+    throw new InvalidOperationException("A demonstração ampliada exige o ambiente Development.");
+
+await app.InicializarBancoAsync(ampliarDemo);
+if (ampliarDemo) return;
+
 await app.RunAsync();

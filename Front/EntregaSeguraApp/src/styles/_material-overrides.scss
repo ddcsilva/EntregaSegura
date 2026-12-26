@@ -171,3 +171,21 @@ html.tema-escuro {
   gap: 8px;
   padding: 12px 24px 20px;
 }
+
+form .mat-mdc-form-field {
+  --mat-form-field-outlined-container-shape: 10px;
+  --mat-form-field-outlined-label-text-size: var(--es-texto-lg);
+  --mat-form-field-container-text-size: var(--es-texto-lg);
+  --mat-form-field-outlined-outline-color: color-mix(in srgb, var(--es-text-muted) 72%, var(--es-bg-surface));
+  --mat-form-field-outlined-hover-outline-color: var(--es-primary);
+  --mat-form-field-outlined-focus-outline-color: var(--es-primary);
+  --mat-form-field-trailing-icon-color: var(--es-text-muted);
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: 10px;
+  }
+
+  &.mat-focused .mat-mdc-text-field-wrapper {
+    box-shadow: 0 0 0 3px var(--es-primary-soft);
+  }
+}

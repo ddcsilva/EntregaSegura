@@ -11,7 +11,7 @@ export interface Coluna<T> {
   /** Valores que ficam ilegíveis em duas linhas, como telefones. */
   semQuebra?: boolean;
   /**
-   * Lugar no cartão que substitui a linha em telas pequenas: `inicio` fica à esquerda, `titulo` no alto, `texto`
+   * Lugar no cartão que substitui a linha em telas pequenas: `inicio` aparece acima de `titulo`, `texto`
    * aparece sem o nome da coluna e `oculto` não aparece. Sem isso, a coluna aparece com o nome e o valor.
    */
   noCartao?: 'inicio' | 'titulo' | 'texto' | 'oculto';

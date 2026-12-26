@@ -1,9 +1,23 @@
 using EntregaSegura.Domain.Enums;
+using EntregaSegura.Domain.Entities;
 
 namespace EntregaSegura.Application.DTOs;
 
+public record AvisoEntregaDTO(TipoAviso Tipo, DateTime Instante, bool? Enviado);
+
+public record AutorizacaoDTO(int Id, string Nome, DateTime ExpiraEm, bool Enviada, bool Externa);
 public class EntregaDTO
 {
+    public int? UnidadeOrigemId { get; set; }
+    public int? BlocoOrigem { get; set; }
+    public string CondominioOrigem { get; set; }
+    public bool Atrasada { get; set; }
+    public bool Autorizada { get; set; }
+    public DateTime? Validade { get; set; }
+    public AutorizacaoDTO[] Autorizacoes { get; set; } = [];
+    public bool? DocumentoConferido { get; set; }
+    public string MotivoSemCodigo { get; set; }
+    public DateTime[] Correcoes { get; set; }
     public int Id { get; set; }
     public string Descricao { get; set; }
 
@@ -19,6 +33,10 @@ public class EntregaDTO
 
     // Somente leitura: valores enviados pelo cliente nestes campos são ignorados
     public DateTime DataHoraRegistro { get; set; }
+    public int DiasParaAtraso { get; set; }
+    public DateTime? PrevisaoLembrete { get; set; }
+    public AvisoEntregaDTO UltimoAviso { get; set; }
+    public AvisoEntregaDTO[] HistoricoAvisos { get; set; }
     public DateTime? DataNotificacao { get; set; }
     public DateTime? DataRetirada { get; set; }
     public StatusEntrega Status { get; set; }

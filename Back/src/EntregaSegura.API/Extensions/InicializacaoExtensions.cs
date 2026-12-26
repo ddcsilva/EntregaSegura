@@ -7,12 +7,15 @@ namespace EntregaSegura.API.Extensions;
 
 public static class InicializacaoExtensions
 {
-    public static async Task InicializarBancoAsync(this WebApplication app)
+    public static async Task InicializarBancoAsync(this WebApplication app, bool ampliarDemo)
     {
         await using var escopo = app.Services.CreateAsyncScope();
 
         var options = escopo.ServiceProvider.GetRequiredService<IOptions<InicializacaoOptions>>().Value;
         var inicializador = escopo.ServiceProvider.GetRequiredService<InicializadorDeBanco>();
+
+        if (ampliarDemo && string.IsNullOrEmpty(options.SenhaDosDadosDeDemonstracao))
+            throw new InvalidOperationException("Configure a senha dos dados de demonstração.");
 
         if (options.AplicarMigrations)
             await inicializador.AplicarMigrationsAsync();
@@ -20,7 +23,10 @@ public static class InicializacaoExtensions
         if (app.Environment.IsDevelopment() && !string.IsNullOrEmpty(options.SenhaDosDadosDeDemonstracao))
         {
             var relogio = escopo.ServiceProvider.GetRequiredService<TimeProvider>();
-            await inicializador.PopularDadosDeDemonstracaoAsync(options.SenhaDosDadosDeDemonstracao, relogio.ObterDataDeHoje());
+            var hoje = relogio.ObterDataDeHoje();
+            await inicializador.PopularDadosDeDemonstracaoAsync(options.SenhaDosDadosDeDemonstracao, hoje);
+            if (ampliarDemo)
+                await inicializador.AmpliarDemonstracaoAsync(options.SenhaDosDadosDeDemonstracao, hoje, relogio.GetUtcNow().UtcDateTime);
         }
 
         var administrador = options.Administrador;

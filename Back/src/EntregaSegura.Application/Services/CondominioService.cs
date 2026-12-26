@@ -49,6 +49,7 @@ public class CondominioService : BaseService, ICondominioService
             dto.QuantidadeBlocos, dto.QuantidadeUnidades, dto.QuantidadeAndares,
             dto.Logradouro, dto.Numero, dto.Cep, dto.Bairro, dto.Cidade, dto.Estado);
 
+        condominio.ConfigurarPrazos(dto.DiasParaAtraso, dto.HorasParaLembrete);
         if (!await ValidarAsync(condominio)) return null;
 
         _condominioRepository.Adicionar(condominio);
@@ -67,6 +68,7 @@ public class CondominioService : BaseService, ICondominioService
             dto.QuantidadeBlocos, dto.QuantidadeUnidades, dto.QuantidadeAndares,
             dto.Logradouro, dto.Numero, dto.Cep, dto.Bairro, dto.Cidade, dto.Estado);
 
+        condominio.ConfigurarPrazos(dto.DiasParaAtraso, dto.HorasParaLembrete);
         if (!await ValidarAsync(condominio)) return null;
 
         if (await TemUnidadesForaDosLimitesAsync(condominio))

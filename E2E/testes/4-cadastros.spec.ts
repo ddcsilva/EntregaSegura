@@ -36,8 +36,11 @@ test.describe('administrador', () => {
     await tela.deveAvisar('Unidades criadas com sucesso!');
 
     await tela.ir('/unidades');
-    await tela.escolher('Condomínio', nome);
-    await expect(tela.page.getByText('1 - 10 de 12')).toBeVisible();
+    await tela.linhas(nome).click();
+    await expect(tela.page.locator('.bloco')).toHaveCount(2);
+    await expect(tela.page.locator('.porta')).toHaveCount(6);
+    await tela.page.locator('.bloco').last().click();
+    await expect(tela.page.locator('.porta')).toHaveCount(6);
     await tela.fotografar('09-unidades-criadas');
 
     await tela.abrirEdicao('/condominios', nome);
@@ -68,19 +71,21 @@ test.describe('administrador', () => {
 
   test('unidade: respeita o tamanho do condomínio, edita e exclui', async ({ tela }) => {
     // O Jardim das Flores tem 1 bloco, 3 andares e 4 unidades por andar, todas já cadastradas
-    const linhaDoTerceiroAndar = (numero: number) => tela.page.getByRole('row', { name: new RegExp(`^${numero} 1 3 `) });
-    const noTerceiroAndar = async (numero: number) => {
-      await tela.ir('/unidades');
-      await tela.escolher('Condomínio', JARDIM_DAS_FLORES);
-      await tela.pesquisar(String(numero));
+    const linhaDoTerceiroAndar = (numero:number)=> tela.page.getByRole('button',{name:new RegExp('^Unidade '+numero+' .*3º andar')});
+    const noTerceiroAndar=async(numero:number)=>{
+      await tela.ir('/unidades?condominio=2');
       return linhaDoTerceiroAndar(numero);
     };
-
-    await tela.escolherAcao(await noTerceiroAndar(4), 'Excluir');
+    await (await noTerceiroAndar(4)).click();
+    await tela.botao('Excluir').click();
+    await tela.confirmar('Cancelar');
+    await tela.page.reload();
+    await expect(tela.page.getByRole('heading',{name:'Unidade 4'})).toBeVisible();
+    await tela.botao('Excluir').click();
     await tela.confirmar('Excluir');
-    await tela.deveAvisar('Registro excluído com sucesso!');
-
-    await tela.escolherAcao(await noTerceiroAndar(3), 'Editar');
+    await tela.deveAvisar('Unidade excluída.');
+    await (await noTerceiroAndar(3)).click();
+    await tela.page.getByRole('link',{name:'Editar unidade'}).click();
     await expect(tela.page.getByText('Edição: ')).toBeVisible();
     await tela.preencher({ 'Número': 4 });
     await tela.salvar();
@@ -165,7 +170,7 @@ test.describe('síndico', () => {
 
   test('condomínio: vê e edita só o seu', async ({ tela }) => {
     await tela.ir('/condominios');
-    await expect(tela.page.getByRole('heading', { name: 'Meu condomínio' })).toBeVisible();
+    await expect(tela.page.getByRole('link', { name: 'Meu condomínio' })).toBeVisible();
     await expect(tela.page.getByRole('heading', { name: BOA_VISTA })).toBeVisible();
     await expect(tela.page.getByText(JARDIM_DAS_FLORES)).toHaveCount(0);
     await expect(tela.page.getByLabel('Mais ações')).toHaveCount(0);

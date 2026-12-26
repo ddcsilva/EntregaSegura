@@ -20,26 +20,27 @@ public static class MensagensDeEmail
         Equipe EntregaSegura
         """);
 
-    public static (string Assunto, string Mensagem) EntregaDisponivel(Entrega entrega)
+    public static (string Assunto, string Mensagem) EntregaDisponivel(Entrega entrega, bool lembrete = false)
     {
         var observacao = string.IsNullOrWhiteSpace(entrega.Observacoes)
             ? string.Empty
             : $"\nObservações: {entrega.Observacoes}";
 
         return (
-            "Entrega pendente de retirada",
+            lembrete ? "Lembrete de retirada na portaria" : "Entrega pendente de retirada",
             $"""
             Olá {entrega.Morador.Pessoa.Nome},
 
-            Você possui uma entrega pendente de retirada na portaria!
+            {(lembrete ? "Sua encomenda ainda está na portaria. Lembre-se de retirá-la." : "Você possui uma entrega pendente de retirada na portaria!")}
 
             Descrição: {entrega.Descricao}
             Transportadora: {entrega.Transportadora.Nome}
-            Unidade: {entrega.Morador.Unidade.Descricao}
+            Portaria: {entrega.Portaria.Nome}
+            {entrega.EnderecoOrigem ?? "Endereço no recebimento não registrado"}
             Recebida em: {entrega.DataRecebimento:dd/MM/yyyy}{observacao}
             Código de retirada (PIN): {entrega.CodigoRetirada}
 
-            Informe o código acima na portaria ao retirar sua encomenda (conferência opcional).
+            Apresente o código na portaria. Sem o código, apresente documento com foto.
 
             Atenciosamente,
             Equipe EntregaSegura

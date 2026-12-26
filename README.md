@@ -1,6 +1,12 @@
 # EntregaSegura :package:
 
-EntregaSegura é um sistema de gerenciamento de entregas para condomínios. Desenvolvido como parte do Trabalho de Conclusão de Curso (TCC) de pós-graduação em Engenharia de Software, o projeto visa aprimorar o controle e a comunicação de entregas entre a portaria, os moradores e a administração dos condomínios.
+O EntregaSegura acompanha cada encomenda desde o recebimento na portaria até a retirada. O mapa mostra onde estão as pendências, o morador recebe o aviso e a equipe registra quem levou a caixa. Mesmo quando o destinatário muda de endereço, a encomenda continua na portaria que a recebeu.
+
+O projeto começou como TCC de pós-graduação em Engenharia de Software. A versão atual mantém o fluxo original e acrescenta o mapa interativo, lembretes automáticos e autorizações individuais de retirada.
+
+[Ver a demonstração em seis passos e a versão para celular](Docs/portfolio/README.md) · [Atualizar uma base antiga](Docs/portfolio/migracao.md)
+
+![Mapa dos blocos e ficha de uma unidade no EntregaSegura](Docs/portfolio/mapa.png)
 
 :warning: *Por favor, note que este projeto é puramente acadêmico e não possui associação com quaisquer produtos comerciais de mesmo nome.*
 
@@ -52,7 +58,7 @@ dotnet run
 
 A API sobe em `https://localhost:5001`, com o Swagger em `/swagger`. Em desenvolvimento, ela cria o banco, aplica as migrations e cadastra os dados de demonstração. Os e-mails **não são enviados**: aparecem no log do terminal, inclusive com as senhas provisórias.
 
-> Bancos criados por versões anteriores não são compatíveis. Apague o `EntregaSeguraDB` antigo ou use outro nome.
+> **Base existente**. Antes de iniciar a API sobre uma base com dados, faça uma cópia e consulte o [guia de migração e conferência](Docs/portfolio/migracao.md). O ensaio cobre a versão `20261226010854_AvisosDeRetirada`. Se o esquema for anterior ou não tiver histórico de migrations, use outro banco para a demonstração e preserve o original para análise.
 
 ### 3. Cliente
 
@@ -77,6 +83,54 @@ A senha de todos é `Demo@1234`. Eles só existem em desenvolvimento.
 | `sindico2@exemplo.com.br` | Síndico | Jardim das Flores |
 | `morador2@exemplo.com.br` | Morador | Jardim das Flores |
 
+### Demonstração ampliada
+
+Para manter a demonstração separada dos dados anteriores, use `Database=EntregaSeguraPortfolio` na conexão do ambiente de desenvolvimento. É possível definir a variável `ConnectionStrings__DefaultConnection` apenas na sessão do terminal, com a conexão completa. A configuração local de segredos permanece intacta. Use a mesma conexão na carga e nas próximas inicializações da API.
+
+Para visualizar filas cheias e o histórico de 45 dias, execute na raiz do projeto com o banco de desenvolvimento ativo.
+
+```bash
+dotnet run --project Back/src/EntregaSegura.API -- --ampliar-demo
+```
+
+O comando usa os dois condomínios de demonstração, adiciona mais dois e encerra. Inicie a API com `dotnet run --project Back/src/EntregaSegura.API` no mesmo terminal. A carga é opcional e funciona apenas em Development. Uma nova execução reconhece o Residencial Mirante do Parque pelo CNPJ e evita repetir a carga.
+
+### Roteiro para explorar os quatro perfis
+
+1. Como **administrador**, compare os condomínios no Início. Alterne entre a quantidade de atrasos e o percentual sobre as pendências de cada local. Clique no total de atrasadas para abrir a fila correspondente. No gráfico de 30 dias, use as setas do teclado para consultar cada data.
+2. Como **síndico**, abra o mapa do Boa Vista. Busque Ana Souza pelo nome ou filtre o bloco 1 pela unidade 1 e pelo 1º andar. Dentro da ficha, abra uma entrega e use **Voltar** para retornar ao mesmo ponto.
+3. Como **morador**, use **Mostrar código** em um tíquete e depois em outro. Apenas o último fica visível. **Autorizar retirada** já abre o formulário da encomenda escolhida. Encontre os convites ativos na aba **Autorizações** e as retiradas concluídas em **Histórico**.
+4. Como **funcionário**, pesquise o destinatário no Início. A busca percorre as duas filas, inclusive quem ainda não recebeu aviso. No celular, sem pesquisa, alterne entre **Retirar** e **Avisar**. A confirmação registra uma retirada de verdade no banco de desenvolvimento.
+
+Para sair de um perfil, abra o menu da conta e escolha **Sair**. Use perfis de navegador separados para manter sessões simultâneas.
+
+### Consultas da tela inicial e das listas
+
+A gestão consulta `GET /api/entregas/resumo`, com contagens por condomínio e bloco, retiradas de hoje e recebimentos diários. Na portaria, a API omite a série histórica e a tela pede cinco registros por fila. O morador usa `GET /api/entregas/tiquetes`, com dados reduzidos das encomendas próprias ou autorizadas.
+
+A listagem usa `GET /api/entregas/pagina`. Os parâmetros `status`, `condominio`, `bloco`, `pesquisa`, `ordem`, `pagina` e `itens` são aplicados no servidor. A primeira página é 1 e o limite é de 50 registros por chamada. O campo `total` considera o filtro escolhido. O campo `totais` permite comparar os demais filtros na mesma pesquisa. A consulta original sem paginação continua disponível para compatibilidade.
+
+### Atrasos e lembretes de retirada
+
+No **Início**, clique na contagem de atrasadas para abrir **Entregas → Atrasadas**. A lista começa pelas mais antigas e aceita pesquisa e filtro por condomínio. Abra uma entrega para consultar os avisos na linha do tempo. A pesquisa também encontra “Lembrete enviado”, “Falha no envio” e “Sem confirmação” para a equipe da portaria.
+
+Em **Condomínios → Editar → Prazos de retirada**, o administrador ou o síndico pode configurar dois prazos independentes, inclusive para encomendas pendentes.
+
+- **Atraso em dias** aceita de 1 a 30 dias desde a data do recebimento. O padrão é 3. Uma retirada sai da fila.
+- **Lembrete em horas** aceita de 1 a 720 horas desde o último aviso enviado com sucesso. O padrão é 72. Use 0 para desativar. Um reenvio manual antes do lembrete adia a previsão.
+
+Com a API em execução, uma rotina verifica até 100 encomendas na inicialização e a cada minuto. Ela reserva no banco uma única tentativa automática por entrega e destinatário, inclusive após reinício. Uma entrega sem aviso inicial continua na fila **Avisar o morador**. O lembrete não altera o código de retirada.
+
+Quando o e-mail falha ou a confirmação do envio se perde, confira o histórico e use **Reenviar aviso** se necessário. A rotina não repete a tentativa automaticamente. Durante o envio, a entrega fica protegida de alterações simultâneas. Em caso de interrupção, essa reserva de edição expira em seis minutos.
+
+Em desenvolvimento, os envios são simulados e registrados no log da API. Na demonstração básica, a encomenda “Envelope” já está no prazo de lembrete. Antes de iniciar uma versão nova sobre uma base anterior, siga o [procedimento de conferência](Docs/portfolio/migracao.md). Pendências antigas precisam de portaria confirmada para receber avisos.
+
+### Mapa e autorizações
+
+Abra **Condomínios** e escolha o nome do local. Para o síndico, **Meu condomínio** abre diretamente o mapa. As unidades ficam no bloco, com uma alternativa em lista e um atalho pela busca Ctrl+K. O endereço em **Moradores** leva à mesma ficha.
+
+Somente o destinatário pode autorizar ou revogar uma retirada. A autorização vale por 24 horas. O terceiro apresenta o próprio código e documento com foto. Para o titular sem código, a equipe confere o documento e informa o motivo. O PIN do titular fica oculto para a equipe e para outros moradores.
+
 ## :lock: Permissões
 
 Quem decide é a API; o cliente só esconde o que o perfil não pode usar.
@@ -87,16 +141,15 @@ Quem decide é a API; o cliente só esconde o que o perfil não pode usar.
 | Unidades e moradores | tudo | tudo | lista resumida de moradores, sem CPF | – |
 | Funcionários | tudo | porteiros e zeladores do seu condomínio | – | – |
 | Transportadoras | tudo | tudo | tudo | – |
-| Entregas | tudo, menos criar | tudo | tudo | ver as da sua unidade e detalhes com PIN |
+| Entregas | tudo, menos criar | tudo | tudo | ver as próprias, autorizar retirada e acessar convites ativos |
 
 Moradores e funcionários recebem por e-mail uma senha provisória, que precisa ser trocada no primeiro acesso.
 
 ## :white_check_mark: Testes
 
 ```bash
-cd Back && dotnet test                                 # regras de domínio, serviços e API
-cd Front/EntregaSeguraApp && npm run test:ci           # cliente
-cd Front/EntregaSeguraApp && npm run lint              # regras de código e formatação do cliente
+(cd Back && dotnet test EntregaSegura.sln)
+(cd Front/EntregaSeguraApp && npm run test:ci && npm run lint && npm run build)
 ```
 
 Os testes da API usam SQLite em memória, então não precisam do SQL Server.
@@ -113,6 +166,7 @@ O resultado fica em `E2E/resultado`: os prints em `prints`, o relatório em `rel
 
 | Para | Use |
 |---|---|
+| Incluir o ensaio da migração e restauração | `E2E_MIGRACAO=1 node E2E/verificar.mjs` |
 | Rodar só uma parte | `node E2E/verificar.mjs 5-entregas` |
 | Ver o navegador trabalhando | `node E2E/verificar.mjs --headed --workers=1` |
 | Usar o Edge | variável de ambiente `E2E_NAVEGADOR=msedge` |
@@ -140,6 +194,7 @@ Defina a configuração por variáveis de ambiente, trocando `:` por `__` (ex.: 
 | `Cors:Origens:0` | se o site estiver em outro endereço | Endereço do cliente, sem barra no final |
 | `Inicializacao:Administrador:Login`, `:Email`, `:Senha` | na primeira execução | Cria o primeiro administrador |
 | `Inicializacao:AplicarMigrations` | não | `true` aplica as migrations ao iniciar. Padrão: `false` |
+| `Publico:Url` | para convites | URL do cliente usada nos links. Por padrão usa a primeira origem do CORS |
 | `Jwt:ExpiracaoEmHoras` | não | Padrão: `8` |
 | `LimiteDeAutenticacao:TentativasPorMinuto` | não | Tentativas de login por IP. Padrão: `10` |
 

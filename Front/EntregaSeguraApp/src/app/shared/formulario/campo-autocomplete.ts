@@ -1,6 +1,10 @@
-import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+  MatAutocompleteTrigger
+} from '@angular/material/autocomplete';
 import { MatIconButton } from '@angular/material/button';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,8 +21,9 @@ export interface OpcaoAutocomplete<V> {
 
 @Component({
   selector: 'app-campo-autocomplete',
+  host: { '[class.invalido]': 'invalido()' },
   template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
       <mat-label>{{ rotulo() }}</mat-label>
       <input
         #inputEl
@@ -31,7 +36,7 @@ export interface OpcaoAutocomplete<V> {
         [value]="textoDigitado()"
         [matAutocomplete]="auto"
         (input)="aoDigitar(inputEl.value)"
-        (focus)="aberto.set(true)"
+        (focus)="aoFocar(inputEl)"
         (blur)="aoSair()"
       />
       @if (textoDigitado() && !campo()().disabled()) {
@@ -90,8 +95,15 @@ export class CampoAutocomplete<V extends string | number> {
 
   protected readonly aberto = signal(false);
 
+  private readonly sugestoes = viewChild(MatAutocompleteTrigger);
+  protected aoFocar(campo: HTMLInputElement) {
+    this.aberto.set(true);
+    if (campo.dataset['validacao']) queueMicrotask(() => this.sugestoes()?.closePanel());
+  }
+  private readonly controle = viewChild(MatInput);
+  protected readonly invalido = computed(() => this.campo()().touched() && this.campo()().invalid());
   protected readonly estadoDeErro: ErrorStateMatcher = {
-    isErrorState: () => this.campo()().touched() && this.campo()().invalid()
+    isErrorState: this.invalido
   };
 
   private readonly opcaoSelecionada = computed(() => {
@@ -119,6 +131,11 @@ export class CampoAutocomplete<V extends string | number> {
     typeof opcao === 'string' ? opcao : (opcao?.texto ?? '');
 
   constructor() {
+    // O autocomplete mantém o texto separado do ID, sem NgControl no input.
+    effect(() => {
+      this.invalido();
+      this.controle()?.updateErrorState();
+    });
     effect(() => {
       // Sincroniza quando o formulário é resetado externamente
       if (this.campo()().value() === null && !this.aberto()) this.textoDigitado.set('');

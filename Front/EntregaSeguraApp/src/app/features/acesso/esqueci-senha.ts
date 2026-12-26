@@ -29,7 +29,7 @@ import { MolduraDeAcesso } from './moldura-de-acesso';
         <p>Enviamos uma senha provisória para o seu e-mail cadastrado.</p>
 
         <form [formRoot]="formulario">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
             <mat-label>E-mail cadastrado</mat-label>
             <input matInput type="email" autocomplete="email" [formField]="formulario.email" />
             <mat-error>{{ formulario.email().errors()[0]?.message }}</mat-error>

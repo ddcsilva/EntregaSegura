@@ -2,13 +2,13 @@
   <h1>Entre na sua conta</h1>
 
   <form [formRoot]="formulario">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
       <mat-label>E-mail ou usuário</mat-label>
       <input matInput autocomplete="username" [formField]="formulario.login" />
       <mat-error>{{ formulario.login().errors()[0]?.message }}</mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
       <mat-label>Senha</mat-label>
       <input
         matInput

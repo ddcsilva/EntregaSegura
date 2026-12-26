@@ -4,6 +4,7 @@ import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { formatarCnpj, formatarTelefone } from '@app/shared/formatar';
+import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
 import { OpcaoDaLinha } from '@app/shared/tabela/opcao-da-linha';
 import { Tabela } from '@app/shared/tabela/tabela';
@@ -29,9 +30,18 @@ import { TransportadorasApi } from './transportadoras-api';
       vazioDescricao="Cadastre as transportadoras que entregam encomendas na portaria."
       [rotaDaLinha]="rotaDaLinha"
       [opcoesDaLinha]="opcoes"
-    />
+    >
+      <ng-template [appCelulaDaColuna]="'nome'" let-t>
+        <span class="es-celula-dupla">
+          <span class="es-celula-dupla__principal">{{ t.nome }}</span>
+          @if (t.email) {
+            <span class="es-celula-dupla__secundaria">{{ t.email }}</span>
+          }
+        </span>
+      </ng-template>
+    </app-tabela>
   `,
-  imports: [MatButton, MatIcon, RouterLink, Tabela, Titulo]
+  imports: [CelulaDaColuna, MatButton, MatIcon, RouterLink, Tabela, Titulo]
 })
 export class ListaDeTransportadoras {
   private readonly api = inject(TransportadorasApi);
@@ -42,7 +52,13 @@ export class ListaDeTransportadoras {
   );
 
   protected readonly colunas: readonly Coluna<Transportadora>[] = [
-    { id: 'nome', titulo: 'Nome', valor: ({ nome }) => nome, noCartao: 'titulo' },
+    {
+      id: 'nome',
+      titulo: 'Nome',
+      valor: ({ nome }) => nome,
+      texto: ({ nome, email }) => [nome, email].join(' '),
+      noCartao: 'titulo'
+    },
     {
       id: 'telefone',
       semQuebra: true,
@@ -55,8 +71,7 @@ export class ListaDeTransportadoras {
       titulo: 'CNPJ',
       valor: ({ cnpj }) => cnpj ?? '',
       texto: ({ cnpj }) => (cnpj ? formatarCnpj(cnpj) : '—')
-    },
-    { id: 'email', titulo: 'E-mail', valor: ({ email }) => email ?? '', texto: ({ email }) => email || '—' }
+    }
   ];
 
   private readonly operacoes = criarOperacoesDaLista(this.transportadoras);

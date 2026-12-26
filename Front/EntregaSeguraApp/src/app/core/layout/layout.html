@@ -1,6 +1,6 @@
 <ng-template #marca>
   <div class="marca">
-    <img src="/assets/imagens/entrega-segura-logo.png" alt="" />
+    <img src="/assets/imagens/entrega-segura-logo.svg" alt="" />
     <span class="es-truncate">
       <span class="marca__nome">EntregaSegura</span>
       @if (condominio()) {
@@ -11,9 +11,11 @@
   </div>
 </ng-template>
 
-@if (carregando()) {
-  <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando" />
-}
+<ng-template #progresso>
+  @if (carregando()) {
+    <mat-progress-bar class="carregamento" mode="indeterminate" aria-label="Carregando conteúdo" />
+  }
+</ng-template>
 
 @if (usuario()?.deveTrocarSenha) {
   <div class="foco">
@@ -25,6 +27,7 @@
       <button matButton="outlined" type="button" (click)="sair()">Sair</button>
     </header>
     <main class="foco__conteudo">
+      <ng-container [ngTemplateOutlet]="progresso" />
       <router-outlet />
     </main>
   </div>
@@ -54,7 +57,9 @@
               ariaCurrentWhenActive="page"
               (click)="telaPequena() && menu.close()"
             >
-              <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+              <svg class="menu__icone" aria-hidden="true" focusable="false">
+                <use [attr.href]="'/assets/imagens/icones-do-menu.svg#' + item.icone" />
+              </svg>
               {{ item.texto }}
             </a>
           }
@@ -106,9 +111,10 @@
         </header>
       }
 
-      <main class="conteudo">
+      <main class="conteudo" #conteudo>
+        <ng-container [ngTemplateOutlet]="progresso" />
         <div class="conteudo__inner">
-          <router-outlet />
+          <router-outlet (activate)="ativar(conteudo)" />
         </div>
       </main>
     </mat-sidenav-content>

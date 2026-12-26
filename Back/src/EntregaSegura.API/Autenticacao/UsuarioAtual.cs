@@ -12,6 +12,7 @@ public class UsuarioAtual : IUsuarioAtual
     public PerfilUsuario Perfil => Dados.Perfil;
     public int? FuncionarioId => Dados.FuncionarioId;
     public int? CondominioId => Dados.CondominioId;
+    public int? MoradorId => Dados.MoradorId;
     public int? UnidadeId => Dados.UnidadeId;
     public bool DeveTrocarSenha => Dados.DeveTrocarSenha;
 

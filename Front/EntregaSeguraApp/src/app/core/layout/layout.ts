@@ -1,6 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ElementRef, afterEveryRender } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,7 +9,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { avisarFalhas } from '@app/core/api/recursos';
 import { obterUrlDoArquivo } from '@app/core/api/url-api';
@@ -84,7 +84,37 @@ export class Layout {
   protected readonly textoDoTema = computed(() => (this.tema.escuro() ? 'Ativar modo claro' : 'Ativar modo escuro'));
   protected readonly iconeDoTema = computed(() => (this.tema.escuro() ? 'light_mode' : 'dark_mode'));
 
+  private readonly router = inject(Router);
+  private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef);
+  private restaurar: { destino: string; id: number; topo: number } | null = null;
+  private origem: { destino: string; id: number; topo: number } | null = null;
+  protected ativar(conteudo: HTMLElement) {
+    const nav = this.router.currentNavigation();
+    const destino = nav?.finalUrl?.toString() ?? '';
+    const detalhe = /^\/entregas\/(\d+)(?:\?|$)/.exec(destino);
+    this.restaurar = this.origem?.destino === destino ? this.origem : null;
+    this.origem = detalhe
+      ? {
+          id: Number(detalhe[1]),
+          destino: nav?.previousNavigation?.finalUrl?.toString() ?? '',
+          topo: conteudo.scrollTop
+        }
+      : null;
+    conteudo.scrollTop = 0;
+  }
+
   constructor() {
+    afterEveryRender(() => {
+      if (!this.restaurar) return;
+      const { id, topo } = this.restaurar;
+      const area = this.raiz.nativeElement.querySelector<HTMLElement>('main.conteudo');
+      const link = area?.querySelector<HTMLElement>('a[href="/entregas/' + id + '"]');
+      if (!link || !area) return;
+      this.restaurar = null;
+      area.scrollTop = topo;
+      link.focus({ preventScroll: true });
+      link.scrollIntoView({ block: 'nearest' });
+    });
     avisarFalhas(this.consulta);
   }
 

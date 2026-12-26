@@ -13,7 +13,7 @@ export interface Opcao<V> {
 @Component({
   selector: 'app-campo-de-selecao',
   template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
       <mat-label>{{ rotulo() }}</mat-label>
       <mat-select [formField]="campoDoSelect()" (selectionChange)="escolhida.emit()">
         @for (opcao of opcoes(); track opcao.valor) {

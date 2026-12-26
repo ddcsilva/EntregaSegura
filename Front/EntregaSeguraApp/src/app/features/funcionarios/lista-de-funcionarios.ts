@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Perfil } from '@app/core/sessao/perfil';
 import { Sessao } from '@app/core/sessao/sessao';
-import { COLUNAS_DE_PESSOA, criarReenvioDeAcesso } from '@app/features/pessoas';
+import { COLUNA_NOME, COLUNA_TELEFONE, criarReenvioDeAcesso } from '@app/features/pessoas';
 import { formatarData } from '@app/shared/formatar';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
@@ -45,7 +46,7 @@ type FiltroSituacao = 'ativos' | 'desligados' | 'todos';
             type="button"
             class="es-filtro-pill"
             [attr.aria-pressed]="situacao() === opcao.id"
-            (click)="situacao.set(opcao.id)"
+            (click)="filtrar(opcao.id)"
           >
             {{ opcao.rotulo }}
             <span class="es-filtro-pill__contagem">{{ opcao.quantidade }}</span>
@@ -71,7 +72,16 @@ export class ListaDeFuncionarios {
   private readonly ehAdmin = this.sessao.possuiPerfil(Perfil.Administrador);
 
   protected readonly funcionarios = this.api.obterTodos();
-  protected readonly situacao = signal<FiltroSituacao>('ativos');
+  private readonly rota = inject(ActivatedRoute);
+  private readonly estado = inject(EstadoDaLista);
+  private readonly inicial = this.rota.snapshot.queryParamMap.get('situacao');
+  protected readonly situacao = signal<FiltroSituacao>(
+    this.inicial === 'desligados' || this.inicial === 'todos' ? this.inicial : 'ativos'
+  );
+  protected filtrar(situacao: FiltroSituacao): void {
+    this.situacao.set(situacao);
+    this.estado.guardar(this.rota, { situacao: situacao === 'ativos' ? null : situacao, pagina: null });
+  }
 
   protected readonly opcoesSituacao = computed(() => {
     const lista = this.funcionarios.hasValue() ? this.funcionarios.value() : [];
@@ -99,7 +109,8 @@ export class ListaDeFuncionarios {
   });
 
   protected readonly colunas: readonly Coluna<Funcionario>[] = [
-    ...COLUNAS_DE_PESSOA,
+    COLUNA_NOME,
+    COLUNA_TELEFONE,
     { id: 'cargo', titulo: 'Cargo', valor: ({ cargo }) => NOME_DO_CARGO[cargo] },
     ...(this.ehAdmin
       ? [

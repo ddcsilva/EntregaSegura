@@ -11,18 +11,19 @@ app-layout {
   background: var(--es-bg-canvas);
 }
 
-.carregamento {
-  position: fixed;
+main > .carregamento {
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1200;
-  animation: es-aparecer 150ms step-end;
+  pointer-events: none;
+  animation: es-aparecer 350ms step-end;
 }
 
 @keyframes es-aparecer {
   from {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 
@@ -135,10 +136,15 @@ app-layout {
   font-weight: 500;
   text-decoration: none;
 
-  .mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
+  .menu__icone {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   &:hover {
@@ -224,12 +230,13 @@ app-layout {
 
 .conteudo {
   flex: 1;
-  padding: 32px 36px 48px;
+  min-width: 0;
+  padding: clamp(24px, 2.5vw, 40px) clamp(24px, 3vw, 48px) 48px;
   overflow-y: auto;
 }
 
 .conteudo__inner {
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
 }
 
@@ -254,6 +261,7 @@ app-layout {
 }
 
 .foco__conteudo {
+  position: relative;
   width: min(100% - 32px, 560px);
   margin: 40px auto;
 }
@@ -265,5 +273,24 @@ app-layout {
 
   .foco__topo {
     padding: 8px 16px;
+  }
+}
+
+@media (max-width: 960px) {
+  .principal .carregamento {
+    top: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .conteudo__inner > router-outlet + * {
+    display: block;
+    animation: es-entrada 140ms ease-out;
+  }
+
+  @keyframes es-entrada {
+    from {
+      opacity: 0.85;
+    }
   }
 }

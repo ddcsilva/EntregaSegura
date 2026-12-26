@@ -1,17 +1,15 @@
 :host {
   display: block;
-  max-width: 880px;
-}
-
-:host(.estreita) {
-  max-width: 560px;
+  width: 100%;
 }
 
 .botoes {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 28px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--es-border);
 
   [type='submit'] {
     min-width: 120px;

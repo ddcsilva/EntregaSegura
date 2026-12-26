@@ -39,7 +39,6 @@ const ITENS_DO_MENU: readonly ItemDoMenu[] = [
     grupo: 'cadastros',
     perfis: PERFIS_POR_AREA.condominios
   },
-  { rota: '/unidades', icone: 'home', texto: 'Unidades', grupo: 'cadastros', perfis: PERFIS_POR_AREA.unidades },
   { rota: '/moradores', icone: 'people', texto: 'Moradores', grupo: 'cadastros', perfis: PERFIS_POR_AREA.moradores },
   {
     rota: '/funcionarios',
@@ -53,5 +52,7 @@ const ITENS_DO_MENU: readonly ItemDoMenu[] = [
 /** Quem ainda precisa trocar a senha provisória não acessa nenhuma área. */
 export function itensDoMenuPara(usuario: DadosDaSessao | null): ItemDoMenu[] {
   if (!usuario || usuario.deveTrocarSenha) return [];
-  return ITENS_DO_MENU.filter(item => item.perfis.includes(usuario.perfil));
+  return ITENS_DO_MENU.filter(item => item.perfis.includes(usuario.perfil)).map(item =>
+    usuario.perfil === Sindico && item.rota === '/condominios' ? { ...item, texto: 'Meu condomínio' } : item
+  );
 }

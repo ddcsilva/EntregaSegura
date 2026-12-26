@@ -6,6 +6,11 @@ import { perfilGuard } from '@app/core/sessao/perfil.guard';
 /** Cada área é carregada só quando é aberta. Uma rota mais restrita que a área declara os próprios perfis. */
 export const routes: Routes = [
   {
+    path: 'convite',
+    title: 'Convite de retirada',
+    loadComponent: () => import('@app/features/entregas/convite').then(m => m.ConviteExterno)
+  },
+  {
     path: 'login',
     title: 'Entrar',
     canActivate: [visitanteGuard],

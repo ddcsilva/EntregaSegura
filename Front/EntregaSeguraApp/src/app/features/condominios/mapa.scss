@@ -1,0 +1,142 @@
+:host {
+  display: block;
+  color: var(--es-text);
+  font-size: 0.875rem;
+  --borda: 1px solid var(--es-border);
+  --azul: var(--es-primary);
+  --cinza: var(--es-text-muted);
+}
+.barra,
+.totais,
+.totais a,
+.legenda,
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.barra,
+.totais {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.barra {
+  justify-content: space-between;
+}
+a {
+  color: var(--azul);
+  font-weight: 600;
+  text-decoration: none;
+}
+.totais a:hover,
+.linha:hover {
+  text-decoration: underline;
+}
+.prazo,
+.totais .prazo {
+  color: var(--es-atraso-texto);
+}
+mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.painel-mapa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 33%);
+  gap: 16px;
+  align-items: start;
+}
+.quadro {
+  container: portas/inline-size;
+}
+.quadro,
+aside {
+  padding: 20px;
+  min-width: 0;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 1.125rem;
+}
+h3 {
+  font-size: 0.875rem;
+  margin: 20px 0 8px;
+  padding-top: 15px;
+  border-top: var(--borda);
+}
+p,
+small,
+aside > span,
+.ferramentas {
+  color: var(--cinza);
+  line-height: 1.6;
+  font-size: 0.8125rem;
+}
+.ferramentas {
+  margin: 16px 0;
+}
+label {
+  border: 1px solid var(--es-border-strong);
+  padding: 0 10px;
+  border-radius: 8px;
+  height: 40px;
+}
+label:focus-within {
+  outline: 2px solid var(--azul);
+}
+.legenda mat-icon:first-child {
+  color: var(--azul);
+}
+.pular:not(:focus) {
+  position: absolute;
+  clip-path: inset(100%);
+}
+aside {
+  scroll-margin-top: 84px;
+  overflow-wrap: anywhere;
+}
+.linha,
+small {
+  display: block;
+}
+.linha {
+  padding-block: 8px;
+}
+.rodape {
+  margin-top: 18px;
+}
+@media (max-width: 999px) {
+  :host(.ficha-aberta) > :not(.painel-mapa, app-titulo),
+  :host(.ficha-aberta) .quadro,
+  :host(:not(.ficha-aberta)) aside {
+    display: none;
+  }
+
+  .painel-mapa {
+    grid-template-columns: 1fr;
+  }
+  .quadro,
+  aside {
+    padding: 16px;
+  }
+}
+input,
+select {
+  border: 0;
+  outline: none;
+  color: var(--es-text);
+  background: var(--es-bg-surface);
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+}
+.ferramentas label {
+  flex: 1;
+  min-width: 140px;
+}

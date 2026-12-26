@@ -10,6 +10,18 @@ public class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
     {
         builder.ToTable("TB_ENTREGAS");
 
+        builder.Property(e => e.Versao).IsConcurrencyToken();
+        builder.Property(e => e.PortariaId).IsConcurrencyToken();
+        builder.HasOne(e => e.Portaria).WithMany().HasForeignKey(e => e.PortariaId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(e => new { e.PortariaId, e.UnidadeOrigemId, e.Status });
+        builder.HasMany(e => e.Autorizacoes).WithOne().HasForeignKey(a => a.EntregaId);
+        builder.OwnsMany(e => e.Correcoes, c =>
+        {
+            c.ToTable("TB_CORRECOES_DESTINO");
+            c.Property<int>("Id").ValueGeneratedOnAdd();
+            c.HasKey("Id");
+        });
+
         builder.HasKey(e => e.Id)
             .HasName("PK_ENTREGAS");
 
@@ -63,7 +75,13 @@ public class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
             .IsConcurrencyToken()
             .HasComment("Status da entrega");
 
+        // A reserva é gravada antes do SMTP. Um concorrente com dados antigos não pode sobrescrevê-la.
+        builder.Property(e => e.InicioEnvio).HasColumnName("ETG_INICIO_ENVIO").IsConcurrencyToken();
+        builder.Property(e => e.MoradorId).IsConcurrencyToken();
+        builder.HasIndex(e => new { e.Status, e.DataNotificacao });
+
         builder.Property(e => e.DataNotificacao)
+            .IsConcurrencyToken()
             .HasColumnName("ETG_DATA_NOTIFICACAO")
             .HasColumnOrder(9)
             .HasComment("Data e hora da última notificação da entrega, em UTC");

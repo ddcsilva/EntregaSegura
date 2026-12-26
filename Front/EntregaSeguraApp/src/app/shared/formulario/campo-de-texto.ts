@@ -10,7 +10,7 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
 @Component({
   selector: 'app-campo-de-texto',
   template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
       <mat-label>{{ rotulo() }}</mat-label>
       @if (multiline()) {
         <textarea matInput [rows]="linhas()" [formField]="campo()"></textarea>

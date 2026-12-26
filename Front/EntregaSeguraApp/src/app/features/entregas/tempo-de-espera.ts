@@ -10,7 +10,9 @@ import { estaAtrasada, textoTempoEspera } from './status-da-entrega';
   imports: [BadgeStatus]
 })
 export class TempoDeEspera {
-  readonly entrega = input.required<Entrega>();
+  readonly entrega = input.required<
+    Pick<Entrega, 'dataRecebimento' | 'status' | 'atrasada'> & Partial<Pick<Entrega, 'diasParaAtraso'>>
+  >();
 
   protected readonly texto = computed(() => textoTempoEspera(this.entrega().dataRecebimento));
   protected readonly atrasada = computed(() => estaAtrasada(this.entrega()));

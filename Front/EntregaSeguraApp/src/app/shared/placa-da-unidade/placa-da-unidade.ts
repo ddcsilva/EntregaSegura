@@ -8,15 +8,13 @@ import { lerUnidade } from './ler-unidade';
 @Component({
   selector: 'app-placa-da-unidade',
   template: `
-    <span class="cdk-visually-hidden">{{ (soNumero() && partes()?.numero) || unidade() }}</span>
+    <span class="cdk-visually-hidden">{{ unidade() }}</span>
     @if (partes(); as partes) {
       <span class="placa" aria-hidden="true">{{ partes.numero }}</span>
-      @if (!soNumero()) {
-        <span class="local" aria-hidden="true">
-          <span>{{ partes.bloco }}{{ emPilha() ? ',' : '' }}</span>
-          <span>{{ partes.andar }}</span>
-        </span>
-      }
+      <span class="local" aria-hidden="true">
+        <span>{{ partes.bloco }}{{ emPilha() ? ',' : '' }}</span>
+        <span>{{ partes.andar }}</span>
+      </span>
     } @else {
       <span class="local" aria-hidden="true">{{ unidade() }}</span>
     }
@@ -29,7 +27,7 @@ import { lerUnidade } from './ler-unidade';
       text-align: left;
     }
 
-    /* Esmalte azul com o filete branco perto da borda */
+    /* Placa da porta, com dígitos de largura uniforme. */
     .placa {
       display: grid;
       flex-shrink: 0;
@@ -38,11 +36,11 @@ import { lerUnidade } from './ler-unidade';
       min-width: 44px;
       height: 36px;
       padding: 0 8px;
-      border: 2px solid var(--es-placa-bg);
+      border: 1px solid var(--es-border-strong);
       border-radius: var(--es-raio-placa);
-      background: var(--es-placa-bg);
-      box-shadow: inset 0 0 0 1px var(--es-placa-fg);
-      color: var(--es-placa-fg);
+      background: var(--es-bg-surface-subtle);
+      font-variant-numeric: tabular-nums;
+      color: var(--es-primary);
       font-size: 1.0625rem;
       font-weight: 700;
       line-height: 1;
@@ -61,12 +59,12 @@ import { lerUnidade } from './ler-unidade';
       flex-direction: column;
       gap: 5px;
       flex-shrink: 0;
-      width: 100px;
+      width: 76px;
       text-align: center;
 
       .placa {
         width: 100%;
-        height: 48px;
+        height: 40px;
         font-size: 1.5rem;
       }
 
@@ -84,9 +82,8 @@ import { lerUnidade } from './ler-unidade';
       .placa {
         min-width: 104px;
         height: 76px;
-        border-width: 4px;
+        border-width: 1px;
         border-radius: 10px;
-        box-shadow: inset 0 0 0 2px var(--es-placa-fg);
         font-size: 2.5rem;
       }
 
@@ -114,8 +111,6 @@ export class PlacaDaUnidade {
   readonly formato = input<'linha' | 'pilha' | 'grande'>('linha');
   /** A encomenda já saiu da portaria: a placa fica só no contorno. */
   readonly retirada = input(false);
-  /** Quando o bloco e o andar já estão ao lado, como em colunas de uma lista. */
-  readonly soNumero = input(false);
 
   protected readonly partes = computed(() => lerUnidade(this.unidade()));
   protected readonly emPilha = computed(() => this.formato() === 'pilha');

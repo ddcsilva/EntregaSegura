@@ -9,6 +9,7 @@ public interface IUsuarioAtual
     PerfilUsuario Perfil { get; }
     int? FuncionarioId { get; }
     int? CondominioId { get; }
+    int? MoradorId => null;
     int? UnidadeId { get; }
 }
 

@@ -14,7 +14,7 @@ export const BADGE_STATUS_ENTREGA: Record<StatusDaEntrega, { tom: TomDeBadge; ic
 };
 
 /** Dias na portaria a partir dos quais uma entrega pendente é destacada. */
-const DIAS_PARA_ATRASO = 3;
+const PRAZO_PADRAO = 3;
 
 export function diasAguardando(dataRecebimento: string): number {
   const inicio = deDataIso(dataRecebimento);
@@ -23,8 +23,17 @@ export function diasAguardando(dataRecebimento: string): number {
   return Math.max(0, Math.round((hoje().getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)));
 }
 
-export function estaAtrasada(entrega: { status: StatusDaEntrega; dataRecebimento: string }): boolean {
-  return entrega.status !== StatusDaEntrega.Retirada && diasAguardando(entrega.dataRecebimento) >= DIAS_PARA_ATRASO;
+export function estaAtrasada(entrega: {
+  status: StatusDaEntrega;
+  dataRecebimento: string;
+  diasParaAtraso?: number;
+  atrasada?: boolean;
+}): boolean {
+  if (entrega.atrasada !== undefined) return entrega.atrasada;
+  return (
+    entrega.status !== StatusDaEntrega.Retirada &&
+    diasAguardando(entrega.dataRecebimento) >= (entrega.diasParaAtraso ?? PRAZO_PADRAO)
+  );
 }
 
 export function textoTempoEspera(dataRecebimento: string): string {

@@ -18,9 +18,9 @@ html {
   --es-danger: #b3261e;
   --es-success: #17703a;
 
-  // Só o atraso usa cor de fundo: é o que precisa saltar aos olhos
   --es-atraso-bg: #ffe2a8;
   --es-atraso-fg: #5f3800;
+  --es-atraso-texto: #93500b;
 
   // Placa da porta: esmalte azul com número branco
   --es-placa-bg: #0b4f9c;
@@ -73,6 +73,7 @@ html.tema-escuro {
 
   --es-atraso-bg: #5a3a05;
   --es-atraso-fg: #ffdf9e;
+  --es-atraso-texto: #ffcf84;
 
   --es-placa-bg: #1d62b5;
 

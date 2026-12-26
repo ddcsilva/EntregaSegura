@@ -1,0 +1,56 @@
+label {
+  border: 1px solid var(--es-border-strong);
+  padding: 0 10px;
+  border-radius: 8px;
+  height: 40px;
+}
+label:focus-within {
+  outline: 2px solid var(--azul);
+}
+input {
+  outline: 0;
+  width: 150px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+.pesquisa-pessoa {
+  margin-top: 12px;
+}
+.pesquisa-pessoa label {
+  background: var(--es-bg-surface);
+  max-width: 420px;
+}
+.pesquisa-pessoa input {
+  flex: 1;
+  min-width: 0;
+}
+.sugestoes {
+  padding: 8px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.sugestoes button {
+  height: auto;
+  min-height: 44px;
+  text-align: left;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cinza);
+  font-size: 0.875rem;
+}
+mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+p {
+  color: var(--cinza);
+  margin: 8px;
+}

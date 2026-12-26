@@ -1,0 +1,200 @@
+@if (mapa.error()) {
+  <app-titulo titulo="Mapa indisponível" voltarPara="/condominios" />
+  <p>Confira o condomínio e o bloco selecionados.</p>
+  <button matButton (click)="mapa.reload()">Tentar novamente</button>
+} @else if (mapa.value(); as m) {
+  <app-titulo
+    [titulo]="m.nome"
+    [voltarPara]="deMoradores ? '/moradores' : null"
+    [voltarParams]="voltarMoradores"
+    [subtitulo]="
+      'Atraso após ' +
+      m.diasParaAtraso +
+      ' dias · ' +
+      (m.horasParaLembrete ? 'Lembrete em ' + m.horasParaLembrete + ' h' : 'Lembrete desativado')
+    "
+  >
+    <a acoes matButton="outlined" [routerLink]="['/condominios', id()]" [queryParams]="{ mapa: id() }"
+      ><mat-icon>edit</mat-icon>Editar condomínio</a
+    >
+    <a acoes matButton="filled" routerLink="/moradores" [queryParams]="{ condominio: id() }"
+      ><mat-icon>group</mat-icon>Moradores</a
+    >
+  </app-titulo>
+  <div class="barra">
+    <div class="totais">
+      <a routerLink="/entregas" [queryParams]="{ condominio: id(), status: 'pendentes' }"
+        ><mat-icon>inventory_2</mat-icon>{{ contar(m.pendentes, 'pendente', 'pendentes') }}</a
+      >
+      <a class="prazo" routerLink="/entregas" [queryParams]="{ condominio: id(), status: 'atrasadas' }"
+        ><mat-icon>schedule</mat-icon>{{ contar(m.atrasadas, 'atrasada', 'atrasadas') }}</a
+      >
+    </div>
+    <div class="es-segmentos">
+      <button [attr.aria-pressed]="!lista()" (click)="mudar({ vista: null })"><mat-icon>grid_view</mat-icon>Mapa</button
+      ><button [attr.aria-pressed]="lista()" (click)="mudar({ vista: 'lista' })">
+        <mat-icon>view_list</mat-icon>Lista
+      </button>
+    </div>
+  </div>
+  @if (m.semUnidade) {
+    <p>{{ contar(m.semUnidade, 'pendência', 'pendências') }} sem unidade confirmada no total do condomínio.</p>
+  }
+  @if (vazio()) {
+    <button matButton="filled" [disabled]="ocupada()" (click)="gerar(m)">Gerar unidades em massa</button>
+  }
+  <app-busca-no-mapa [condominio]="id()" (selecionar)="abrirMorador($event.bloco, $event.unidade)" />
+  <app-seletor-de-blocos
+    [mapa]="m"
+    [bloco]="bloco()"
+    [cadastros]="cadastros()"
+    (selecionar)="
+      mudar({ bloco: $event, andar: null, unidade: null, historico: null, busca: null, pesquisa: null, pagina: null })
+    "
+  />
+  <div class="painel-mapa">
+    <section class="es-card quadro">
+      <div class="barra">
+        <h2>Bloco {{ bloco() }}</h2>
+        <div class="es-segmentos">
+          <button [attr.aria-pressed]="!cadastros()" (click)="mudar({ destaque: null })">Encomendas</button
+          ><button [attr.aria-pressed]="cadastros()" (click)="mudar({ destaque: 'cadastros' })">Cadastros</button>
+        </div>
+      </div>
+      <div class="barra ferramentas">
+        <label
+          ><select #piso aria-label="Andar" (change)="filtrar({ andar: piso.value === '0' ? null : piso.value })">
+            <option value="0" [selected]="!andar()">Todos os andares</option>
+            @for (a of opcoesAndar(); track a) {
+              <option [value]="a" [selected]="a === andar()">{{ a }}º andar</option>
+            }
+          </select></label
+        >
+        <label
+          ><mat-icon>search</mat-icon
+          ><input
+            #campo
+            type="search"
+            placeholder="Unidade"
+            aria-label="Unidade"
+            [value]="busca()"
+            (input)="filtrar({ busca: campo.value || null })"
+        /></label>
+        @if (andar() || busca()) {
+          <span role="status">{{ contar(encontrados(), 'posição', 'posições') }}</span>
+          <button matButton (click)="filtrar({ andar: null, busca: null })">Limpar</button>
+        }
+        @if (cadastros()) {
+          <span>Tracejado · Sem morador &nbsp; + Criar unidade</span>
+        } @else {
+          <span class="legenda"
+            ><mat-icon>inventory_2</mat-icon>Pendente <mat-icon class="prazo">schedule</mat-icon>Atrasada</span
+          >
+        }
+      </div>
+      @if (!lista()) {
+        <a class="pular" href="#ficha" (click)="$event.preventDefault(); painel.focus()">Ir para a ficha</a>
+      }
+      @if (lista()) {
+        <div class="barra">
+          <button matButton (click)="mudar({ ordem: crescente() ? null : 'andar', pagina: null })">
+            Andar {{ crescente() ? '↑' : '↓' }}
+          </button>
+          @if (totalPaginas() > 1) {
+            <button matButton [disabled]="paginaLista() === 1" (click)="mudar({ pagina: paginaLista() - 1 })">
+              Anterior
+            </button>
+            {{ paginaLista() }} de {{ totalPaginas() }}
+            <button
+              matButton
+              [disabled]="paginaLista() === totalPaginas()"
+              (click)="mudar({ pagina: paginaLista() + 1 })"
+            >
+              Próxima
+            </button>
+          }
+        </div>
+      }
+      <app-grade-de-unidades
+        [andares]="visiveis()"
+        [colunas]="m.quantidadeUnidades"
+        [unidade]="unidade()"
+        [lista]="lista()"
+        [cadastros]="cadastros()"
+        (selecionar)="escolher($event)"
+      />
+    </section>
+    <aside id="ficha" tabindex="-1" class="es-card" #painel aria-label="Ficha da unidade">
+      @if (!unidade()) {
+        <app-estado-vazio
+          icone="meeting_room"
+          titulo="Selecione uma unidade"
+          descricao="Consulte os moradores, as pendências e as retiradas anteriores."
+        />
+      } @else if (ficha.error()) {
+        <p>Unidade indisponível neste condomínio.</p>
+        <button matButton (click)="ficha.reload()">Tentar novamente</button>
+        <button matButton (click)="voltar()">Voltar ao mapa</button>
+      } @else if (ficha.value(); as f) {
+        <div class="barra">
+          <h2>Unidade {{ f.numero }}</h2>
+          <button matButton (click)="voltar()">Voltar ao mapa</button>
+        </div>
+        <span>Bloco {{ f.bloco }} · {{ f.andar }}º andar</span>
+        <h3>
+          {{ contar(f.pendentes.length, 'pendente', 'pendentes') }} ·
+          <span [class.prazo]="atrasos()">{{ contar(atrasos(), 'atrasada', 'atrasadas') }}</span>
+        </h3>
+        @for (e of f.pendentes; track e.id) {
+          <a class="linha" [routerLink]="['/entregas', e.id]"
+            >{{ e.descricao }} · {{ e.dataRecebimento | date: 'dd/MM'
+            }}<small [class.prazo]="e.atrasada"
+              >{{ e.nome }} · {{ tempo(e.dataRecebimento) }}{{ e.atrasada ? ' · Atrasada' : '' }}</small
+            ></a
+          >
+        } @empty {
+          <p>Sem encomendas na portaria.</p>
+        }
+        <h3>Moradores ({{ f.moradores.length }})</h3>
+        @for (r of f.moradores; track r.id) {
+          <a class="linha" [routerLink]="['/moradores', r.id]" [queryParams]="{ mapa: id() }"
+            >{{ r.nome }}<small>Ramal {{ r.ramal }} · {{ telefone(r.telefone) }}</small></a
+          >
+        }
+        <a matButton routerLink="/moradores/novo" [queryParams]="{ condominio: id(), unidade: unidade(), mapa: id() }"
+          >+ Novo morador</a
+        >
+        <h3>Histórico de retiradas</h3>
+        @for (e of f.historico; track e.id) {
+          <a class="linha es-evento" [routerLink]="['/entregas', e.id]"
+            >{{ e.descricao }} · {{ e.dataRetirada | date: 'dd/MM/yyyy HH:mm'
+            }}<small
+              >{{ e.nome }} · {{ e.condominioOrigem }} · {{ e.enderecoOrigem }}
+              @if (e.retiradoPor) {
+                · Retirada por {{ e.retiradoPor }}
+              }
+            </small></a
+          >
+        } @empty {
+          <p>Nenhuma retirada nesta página.</p>
+        }
+        @if (pagina() > 1) {
+          <button matButton (click)="mudar({ historico: pagina() - 1 })">Anterior</button>
+        }
+        @if (f.proxima) {
+          <button matButton (click)="mudar({ historico: pagina() + 1 })">Próxima</button>
+        }
+        <div class="barra rodape">
+          <a matButton="outlined" [routerLink]="['/unidades', unidade(), 'editar']" [queryParams]="{ mapa: id() }"
+            >Editar unidade</a
+          >
+          <button matButton (click)="excluir()">Excluir</button>
+        </div>
+      } @else {
+        <app-esqueleto-lista />
+      }
+    </aside>
+  </div>
+} @else {
+  <app-esqueleto-lista class="es-card" />
+}

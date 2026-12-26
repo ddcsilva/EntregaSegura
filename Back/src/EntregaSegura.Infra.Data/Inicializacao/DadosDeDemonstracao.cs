@@ -5,7 +5,7 @@ using EntregaSegura.Infra.Data.Contexts;
 namespace EntregaSegura.Infra.Data.Inicializacao;
 
 /// <summary>Pessoas, empresas e documentos fictícios. Dois condomínios permitem conferir o isolamento entre eles.</summary>
-internal static class DadosDeDemonstracao
+internal static partial class DadosDeDemonstracao
 {
     public static async Task InserirAsync(EntregaSeguraContext context, string hashSenha, DateOnly hoje)
     {
@@ -64,6 +64,9 @@ internal static class DadosDeDemonstracao
 
         var deOutroCondominio = new Entrega("Pacote", hoje, transportadora.Id, outroMorador.Id, outroSindico.Id);
 
+        foreach (var entrega in new[] { recebida, notificada, retirada })
+            entrega.FixarOrigem(unidadesBoaVista[0], boaVista.Nome);
+        deOutroCondominio.FixarOrigem(unidadesJardim[0], jardimDasFlores.Nome);
         context.Entregas.AddRange(recebida, notificada, retirada, deOutroCondominio);
         await context.SaveChangesAsync();
     }

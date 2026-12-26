@@ -8,7 +8,7 @@ for (const [indice, perfil] of (Object.keys(LOGINS) as Perfil[]).entries()) {
 
     await test.step('menu', async () => {
       for (const { menu, perfis } of AREAS) {
-        await expect(tela.itemDoMenu(menu), menu).toHaveCount(perfis.includes(perfil) ? 1 : 0);
+        await expect(tela.itemDoMenu(menu==='Condomínios'&&perfil==='sindico'?'Meu condomínio':menu), menu).toHaveCount(menu!=='Unidades'&&perfis.includes(perfil) ? 1 : 0);
       }
 
       await tela.fotografar(`0${indice + 3}-menu-${perfil}`);
@@ -17,7 +17,8 @@ for (const [indice, perfil] of (Object.keys(LOGINS) as Perfil[]).entries()) {
     await test.step('endereço digitado direto no navegador', async () => {
       for (const { caminho, perfis } of AREAS) {
         await tela.ir(caminho);
-        await tela.deveEstarEm(perfis.includes(perfil) ? caminho : '/inicio');
+        const destino = caminho==='/unidades'||caminho==='/condominios'?(perfil==='sindico'?'/condominios/1/mapa':'/condominios'):caminho;
+        await tela.deveEstarEm(perfis.includes(perfil) ? destino : '/inicio');
       }
     });
 

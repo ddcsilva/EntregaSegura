@@ -12,6 +12,7 @@ public class DadosDeAcesso
     public int? FuncionarioId { get; init; }
     public DateOnly? DataDemissao { get; init; }
     public int? CondominioId { get; init; }
+    public int? MoradorId { get; init; }
     public int? UnidadeId { get; init; }
 
     public bool EstaAtivo(DateOnly hoje)

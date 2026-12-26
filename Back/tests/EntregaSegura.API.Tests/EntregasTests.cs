@@ -36,12 +36,11 @@ public class EntregasTests : TesteDeApi
         entregaDoMorador.DataNotificacao.Should().NotBeNull();
 
         await DeveFalharAsync(
-            await cliente.PutAsJsonAsync($"api/entregas/confirmar-retirada/{entrega.Id}", new { codigoRetirada = "000000" }),
+            await cliente.PutAsJsonAsync($"api/entregas/confirmar-retirada/{entrega.Id}", new { codigoRetirada = "99999" }),
             HttpStatusCode.BadRequest);
 
         (await cliente.PutAsJsonAsync($"api/entregas/confirmar-retirada/{entrega.Id}", new
         {
-            retiradoPor = "Familiar Autorizado",
             codigoRetirada = entregaDoMorador.CodigoRetirada
         })).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -49,7 +48,7 @@ public class EntregasTests : TesteDeApi
         retirada.Status.Should().Be(StatusEntrega.Retirada);
         retirada.DataRetirada.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         retirada.DataRetirada.Value.Kind.Should().Be(DateTimeKind.Utc);
-        retirada.RetiradoPor.Should().Be("Familiar Autorizado");
+        retirada.RetiradoPor.Should().Be(entregaDoMorador.NomeMorador);
         retirada.NomeFuncionarioRetirada.Should().Be("Carlos Pereira");
     }
 

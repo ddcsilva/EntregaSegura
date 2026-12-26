@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { criarCadastro, lerId } from '@app/core/cadastro/cadastro';
@@ -40,6 +41,7 @@ interface FormularioDeUnidade {
   imports: [CampoDeSelecao, CampoNumerico, MolduraDeFormulario, PlacaDaUnidade]
 })
 export class CadastroDeUnidade {
+  private readonly origem = inject(ActivatedRoute).snapshot.queryParamMap;
   readonly id = input(null, { transform: lerId });
 
   readonly cadastro = criarCadastro({
@@ -47,7 +49,12 @@ export class CadastroDeUnidade {
     id: this.id,
     rotaDaLista: '/unidades',
     tituloDeCriacao: 'Nova unidade',
-    valoresIniciais: { condominioId: null, bloco: null, andar: null, numero: null } as FormularioDeUnidade,
+    valoresIniciais: {
+      condominioId: Number(this.origem.get('condominio')) || null,
+      bloco: Number(this.origem.get('bloco')) || null,
+      andar: Number(this.origem.get('andar')) || null,
+      numero: Number(this.origem.get('numero')) || null
+    } as FormularioDeUnidade,
     regras: campos => {
       obrigatorio(campos.condominioId);
       inteiroEntre(campos.bloco, 1, LIMITES_DO_CONDOMINIO.blocos);

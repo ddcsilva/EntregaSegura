@@ -22,9 +22,18 @@ import { MatSelectModule } from '@angular/material/select';
     </mat-form-field>
   `,
   styles: `
+    :host {
+      width: min(100%, 240px);
+    }
+
     mat-form-field {
-      width: 240px;
-      max-width: 100%;
+      width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      :host {
+        width: 100%;
+      }
     }
   `,
   imports: [MatFormFieldModule, MatSelectModule]

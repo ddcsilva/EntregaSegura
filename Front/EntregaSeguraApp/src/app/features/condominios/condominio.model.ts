@@ -11,6 +11,8 @@ export interface Condominio {
   cidade: string;
   estado: string;
   quantidadeBlocos: number;
+  diasParaAtraso: number;
+  horasParaLembrete: number;
   /** Andares por bloco. */
   quantidadeAndares: number;
   /** Unidades por andar. */

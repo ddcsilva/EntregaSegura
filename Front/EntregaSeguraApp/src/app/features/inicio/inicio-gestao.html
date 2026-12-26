@@ -1,0 +1,116 @@
+<app-titulo [titulo]="admin ? 'Visão geral' : 'Meu condomínio'">
+  <p subtituloPersonalizado class="es-page-header__subtitulo">
+    @if (resumo.hasValue()) {
+      <a routerLink="/entregas" [queryParams]="{ status: 'pendentes' }">{{
+        contar(totais().pendentes, 'pendente', 'pendentes')
+      }}</a>
+      ·
+      <a class="atraso" routerLink="/entregas" [queryParams]="{ status: 'atrasadas' }">{{
+        contar(totais().atrasadas, 'atrasada', 'atrasadas')
+      }}</a>
+      · {{ contar(resumo.value().retiradasHoje, 'retirada hoje', 'retiradas hoje') }}
+    }
+  </p>
+  @if (!admin) {
+    <a acoes matButton="filled" routerLink="/entregas/novo"><mat-icon>add</mat-icon>Nova entrega</a>
+  }
+</app-titulo>
+@if (resumo.error()) {
+  <section class="es-card" role="alert">
+    <app-estado-vazio icone="cloud_off" titulo="Resumo indisponível" descricao="Não foi possível consultar as entregas."
+      ><button matButton="outlined" (click)="resumo.reload()">Tentar novamente</button></app-estado-vazio
+    >
+  </section>
+} @else {
+  <section class="es-card comparacao">
+    <header>
+      <h2>{{ admin ? 'Atrasos por condomínio' : 'Atrasos por bloco' }}</h2>
+      <div class="es-segmentos" role="group" aria-label="Ordenar atrasos por">
+        <button [attr.aria-pressed]="!percentual()" (click)="ordenar(false)">Quantidade</button>
+        <button [attr.aria-pressed]="percentual()" (click)="ordenar(true)">% das pendentes</button>
+      </div>
+    </header>
+    @if (consulta.error()) {
+      <div class="falha" role="alert">
+        Não foi possível carregar os {{ admin ? 'condomínios' : 'blocos' }}.
+        <button matButton="outlined" (click)="consulta.reload()">Tentar novamente</button>
+      </div>
+    } @else if (!consulta.hasValue() || !resumo.hasValue()) {
+      <app-esqueleto-lista />
+    } @else {
+      @for (c of linhas(); track c.nome + c.id) {
+        <div class="local">
+          <a class="nome" [routerLink]="['/condominios', c.id, 'mapa']" [queryParams]="{ bloco: c.bloco }">
+            <img width="50" height="50" alt="" [src]="'assets/bloco-' + c.cor + '.svg'" />
+            <strong
+              >{{ c.nome }}<small>Ver mapa <mat-icon>arrow_forward</mat-icon></small></strong
+            >
+          </a>
+          <div class="medida" aria-hidden="true"><div [style.width.%]="c.largura"></div></div>
+          <a routerLink="/entregas" [queryParams]="{ condominio: c.id, bloco: c.bloco, status: 'pendentes' }">{{
+            contar(c.pendentes, 'pendente', 'pendentes')
+          }}</a>
+          <a
+            [class.atraso]="c.atrasadas"
+            routerLink="/entregas"
+            [queryParams]="{ condominio: c.id, bloco: c.bloco, status: 'atrasadas' }"
+            >{{ contar(c.atrasadas, 'atrasada', 'atrasadas') }} <b>{{ c.pendentes ? c.porcentagem + '%' : '—' }}</b></a
+          >
+        </div>
+      } @empty {
+        <app-estado-vazio icone="apartment" titulo="Nenhum local cadastrado" />
+      }
+      @if (semUnidade()) {
+        <a class="falha" routerLink="/entregas" [queryParams]="{ status: 'pendentes', bloco: 0 }"
+          >{{ semUnidade() }} sem unidade confirmada</a
+        >
+      }
+    }
+  </section>
+  @if (resumo.hasValue()) {
+    <section class="es-card movimento">
+      <header>
+        <h2>Recebimentos nos últimos 30 dias</h2>
+        <strong>{{ contar(volume(), 'encomenda', 'encomendas') }}</strong>
+      </header>
+      @if (volume()) {
+        <div
+          class="grafico"
+          role="slider"
+          aria-label="Recebimentos por dia"
+          aria-valuemin="1"
+          aria-valuemax="30"
+          [attr.aria-valuenow]="destaque() + 1"
+          [attr.aria-valuetext]="dias()[destaque()].data + ' · ' + dias()[destaque()].total"
+          tabindex="0"
+          (keydown.arrowleft)="$event.preventDefault(); destaque.set(destaque() > 0 ? destaque() - 1 : 0)"
+          (keydown.arrowright)="$event.preventDefault(); destaque.set(destaque() < 29 ? destaque() + 1 : 29)"
+          (keydown.home)="destaque.set(0)"
+          (keydown.end)="destaque.set(29)"
+        >
+          @for (d of dias(); track d.data) {
+            <div
+              (pointerenter)="destaque.set($index)"
+              (pointerdown)="destaque.set($index)"
+              [class.ativa]="destaque() === $index"
+            >
+              <span [style.height.%]="d.altura"></span>
+            </div>
+          }
+        </div>
+        <footer>
+          <span>{{ dias()[0].data }}</span><strong
+            >{{ dias()[destaque()].data }} ·
+            {{ contar(dias()[destaque()].total, 'recebimento', 'recebimentos') }}</strong
+          >Hoje
+        </footer>
+      } @else {
+        <p>Nenhuma encomenda recebida no período.</p>
+      }
+    </section>
+  }
+  <div class="filas">
+    <a routerLink="/entregas" [queryParams]="{ status: 'recebida' }">Avisar moradores</a
+    ><a routerLink="/entregas" [queryParams]="{ status: 'notificada' }">Aguardando retirada</a>
+  </div>
+}

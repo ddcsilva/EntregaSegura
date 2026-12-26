@@ -41,6 +41,13 @@ public class EntregaSeguraContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<AutorizacaoRetirada>(a =>
+        {
+            a.ToTable("TB_AUTORIZACOES_RETIRADA");
+            a.Property(x => x.Token).HasMaxLength(64);
+            a.HasIndex(x => x.Token).IsUnique().HasFilter("[Token] IS NOT NULL");
+            a.HasIndex(x => new { x.MoradorId, x.ExpiraEm });
+        });
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(EntregaSeguraContext).Assembly);
     }

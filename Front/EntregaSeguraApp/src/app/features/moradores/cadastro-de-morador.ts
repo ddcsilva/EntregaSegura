@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { avisarFalhas, itensDe } from '@app/core/api/recursos';
@@ -45,6 +46,14 @@ interface FormularioDeMorador {
 
       <div class="es-secao">
         <h2 class="es-secao-titulo">Moradia</h2>
+        @if (cadastro.registro(); as m) {
+          @if (m.unidadeId !== formulario.unidadeId().value()) {
+            <p role="status" class="es-muted">
+              As encomendas já recebidas continuam na portaria de origem. O novo endereço vale para as próximas
+              entregas.
+            </p>
+          }
+        }
         <div class="es-campos">
           <app-campo-de-selecao
             class="es-col-5"
@@ -68,6 +77,7 @@ interface FormularioDeMorador {
   imports: [CampoAutocomplete, CampoDeSelecao, CampoNumerico, CamposDePessoa, MolduraDeFormulario, MatButton]
 })
 export class CadastroDeMorador {
+  private readonly origem = inject(ActivatedRoute).snapshot.queryParamMap;
   readonly id = input(null, { transform: lerId });
 
   readonly cadastro = criarCadastro({
@@ -75,7 +85,12 @@ export class CadastroDeMorador {
     id: this.id,
     rotaDaLista: '/moradores',
     tituloDeCriacao: 'Novo morador',
-    valoresIniciais: { pessoa: PESSOA_VAZIA, condominioId: null, unidadeId: null, ramal: null } as FormularioDeMorador,
+    valoresIniciais: {
+      pessoa: PESSOA_VAZIA,
+      condominioId: Number(this.origem.get('condominio')) || null,
+      unidadeId: Number(this.origem.get('unidade')) || null,
+      ramal: null
+    } as FormularioDeMorador,
     regras: campos => {
       regrasDePessoa(campos.pessoa);
       obrigatorio(campos.condominioId);

@@ -30,35 +30,43 @@ interface FormularioDeEntrega {
   selector: 'app-cadastro-de-entrega',
   template: `
     <app-moldura-de-formulario [tela]="cadastro">
-      <div class="es-campos">
-        <div>
+      <section class="es-secao">
+        <h2 class="es-secao-titulo">Destino e transportadora</h2>
+        <div class="es-campos">
+          <div>
+            <app-campo-autocomplete
+              rotulo="Morador"
+              placeholder="Buscar por nome ou unidade…"
+              [opcoes]="moradores()"
+              [campo]="formulario.moradorId"
+            />
+            @if (unidade(); as unidade) {
+              <app-placa-da-unidade class="placa" [unidade]="unidade" />
+            }
+          </div>
           <app-campo-autocomplete
-            rotulo="Morador"
-            placeholder="Buscar por nome ou unidade…"
-            [opcoes]="moradores()"
-            [campo]="formulario.moradorId"
+            rotulo="Transportadora"
+            placeholder="Buscar transportadora…"
+            [opcoes]="transportadoras()"
+            [campo]="formulario.transportadoraId"
           />
-          @if (unidade(); as unidade) {
-            <app-placa-da-unidade class="placa" [unidade]="unidade" />
-          }
         </div>
-        <app-campo-autocomplete
-          rotulo="Transportadora"
-          placeholder="Buscar transportadora…"
-          [opcoes]="transportadoras()"
-          [campo]="formulario.transportadoraId"
-        />
-        <app-campo-de-texto class="es-col-8" rotulo="Descrição" [campo]="formulario.descricao" />
-        <app-campo-de-data class="es-col-4" rotulo="Data de recebimento" [campo]="formulario.dataRecebimento" />
-        <app-campo-de-texto
-          class="es-col-12"
-          rotulo="Observações (opcional)"
-          multiline
-          [linhas]="2"
-          dica="Por exemplo: caixa amassada, perecível."
-          [campo]="formulario.observacoes"
-        />
-      </div>
+      </section>
+      <section class="es-secao">
+        <h2 class="es-secao-titulo">Dados da encomenda</h2>
+        <div class="es-campos">
+          <app-campo-de-texto class="es-col-8" rotulo="Descrição" [campo]="formulario.descricao" />
+          <app-campo-de-data class="es-col-4" rotulo="Data de recebimento" [campo]="formulario.dataRecebimento" />
+          <app-campo-de-texto
+            class="es-col-12"
+            rotulo="Observações (opcional)"
+            multiline
+            [linhas]="2"
+            dica="Por exemplo: caixa amassada, perecível."
+            [campo]="formulario.observacoes"
+          />
+        </div>
+      </section>
 
       @if (cadastro.novo()) {
         <mat-checkbox class="avisar" [formField]="formulario.notificarAoCriar">
@@ -67,6 +75,12 @@ interface FormularioDeEntrega {
       }
 
       @if (cadastro.registro(); as entrega) {
+        @if (entrega.moradorId !== formulario.moradorId().value()) {
+          <p role="alert">
+            Corrigir o destinatário cancela as autorizações e gera um novo código. Avise o novo destinatário após
+            salvar.
+          </p>
+        }
         <div class="registro">
           <dl class="es-dados">
             <div appCampoFixo rotulo="Status" [valor]="entrega.status"></div>
@@ -157,13 +171,21 @@ export class CadastroDeEntrega {
   private readonly consultaDeTransportadoras = inject(TransportadorasApi).obterTodos();
 
   protected readonly formulario = this.cadastro.formulario;
-  protected readonly moradores = computed(() =>
-    itensDe(this.consultaDeMoradores).map(({ id, nome, descricaoUnidade }) => ({
+  protected readonly moradores = computed(() => {
+    const atual = this.cadastro.registro();
+    const lista = itensDe(this.consultaDeMoradores);
+    const opcoes = atual
+      ? [
+          { id: atual.moradorId, nome: atual.nomeMorador, descricaoUnidade: atual.descricaoUnidade },
+          ...lista.filter(m => m.id !== atual.moradorId)
+        ]
+      : lista;
+    return opcoes.map(({ id, nome, descricaoUnidade }) => ({
       valor: id,
       texto: nome,
       subtitulo: descricaoUnidade
-    }))
-  );
+    }));
+  });
   /** Confere na hora se a encomenda vai para a porta certa. */
   protected readonly unidade = computed(
     () => this.moradores().find(({ valor }) => valor === this.formulario.moradorId().value())?.subtitulo

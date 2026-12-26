@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ensaiar } from './ensaio-migracao.mjs';
 // Verificação de ponta a ponta: sobe banco, API e front descartáveis, percorre o sistema no Chrome e apaga tudo no final.
 // Uso: node E2E/verificar.mjs [opções do Playwright], por exemplo: node E2E/verificar.mjs sindico --headed
 import { spawn, spawnSync } from 'node:child_process';
@@ -56,6 +57,7 @@ async function verificar() {
   const senhaProvisoria = 'Provisoria@123';
   const senhaDeDemonstracao = 'Demo@1234';
   const enderecoDaApi = await etapa('API no ar', () => subirApi(conexao, senhaProvisoria, senhaDeDemonstracao));
+  if (process.env.E2E_MIGRACAO === '1') await etapa('restauração e migração em duas passagens', () => ensaiar({ executar, motor, container, conexao, raiz:RAIZ, temporaria, pastaDaApi }));
   const { endereco } = await servirFront(join(pastaDoFront, 'browser'), enderecoDaApi);
 
   console.log('\nPercorrendo o sistema no navegador');

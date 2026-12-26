@@ -1,37 +1,29 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 
-/** Uma fachada: cada porta é uma unidade, e as placas acesas têm encomenda esperando. */
-const FACHADA = Array.from({ length: 5 }, (_, andar) =>
-  Array.from({ length: 4 }, (_, porta) => `${5 - andar}${porta + 1}`)
-).flat();
-const COM_ENCOMENDA = new Set(['52', '43', '31', '34', '22', '14']);
-
-/** Página de quem ainda não entrou: a fachada de um lado e o formulário do outro. */
 @Component({
   selector: 'app-moldura-de-acesso',
   template: `
-    <section class="fachada" aria-label="Sobre o EntregaSegura">
-      <div class="marca">
-        <img src="/assets/imagens/entrega-segura-logo.png" alt="" />
-        <span class="marca__nome">EntregaSegura</span>
+    <main class="acesso">
+      <div class="acesso__cena">
+        <picture>
+          <source media="(max-width: 720px)" srcset="/assets/imagens/recepcao-compacta.webp" />
+          <img src="/assets/imagens/recepcao.webp" alt="" fetchpriority="high" />
+        </picture>
+        <p>Da chegada<br /><em>à retirada.</em></p>
       </div>
-      <div class="portas" aria-hidden="true">
-        @for (numero of fachada; track numero) {
-          <span [class.acesa]="comEncomenda.has(numero)">{{ numero }}</span>
-        }
-      </div>
-      <p>A encomenda certa, na porta certa.</p>
-    </section>
-
-    <main>
-      <ng-content />
+      <section class="acesso__painel">
+        <div class="acesso__conteudo">
+          <div class="acesso__marca">
+            <img src="/assets/imagens/entrega-segura-logo.svg" width="42" height="42" alt="" />
+            <span>EntregaSegura</span>
+          </div>
+          <ng-content />
+        </div>
+      </section>
     </main>
   `,
   styleUrl: './moldura-de-acesso.scss',
-  // Também dá forma ao formulário que cada página coloca aqui dentro
+  // Os estilos da moldura também se aplicam ao formulário projetado pela página.
   encapsulation: ViewEncapsulation.None
 })
-export class MolduraDeAcesso {
-  protected readonly fachada = FACHADA;
-  protected readonly comEncomenda = COM_ENCOMENDA;
-}
+export class MolduraDeAcesso {}

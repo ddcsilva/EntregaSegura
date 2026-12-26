@@ -73,10 +73,6 @@ const TAMANHO_MAXIMO_DA_FOTO = 2 * 1024 * 1024;
     }
   `,
   styles: `
-    .es-card {
-      max-width: 760px;
-    }
-
     section {
       padding: 24px;
 

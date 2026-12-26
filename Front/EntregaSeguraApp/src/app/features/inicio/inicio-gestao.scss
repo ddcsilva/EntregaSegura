@@ -1,0 +1,152 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  font-size: 0.875rem;
+}
+section {
+  margin-bottom: 20px;
+}
+header,
+footer,
+.filas,
+.nome,
+small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+}
+.filas {
+  justify-content: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+a {
+  color: var(--es-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.local {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: minmax(240px, 1.7fr) 1fr 110px 160px;
+  text-align: right;
+  border-top: 1px solid var(--es-border);
+  padding: 12px 24px;
+}
+.local b {
+  display: inline-block;
+  width: 44px;
+}
+.nome {
+  text-align: left;
+  color: var(--es-text);
+  overflow-wrap: anywhere;
+}
+small {
+  color: var(--es-primary);
+  font-weight: 600;
+  font-size: 0.78rem;
+  margin-top: 4px;
+  gap: 4px;
+}
+mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+.atraso {
+  color: var(--es-atraso-texto);
+}
+.medida,
+.medida div {
+  height: 8px;
+  border-radius: 5px;
+  background: var(--es-bg-surface-subtle);
+}
+.medida div {
+  background: var(--es-papelao-escuro);
+}
+.falha,
+.movimento p {
+  display: block;
+  padding: 20px 24px;
+}
+.movimento header strong {
+  color: var(--es-primary);
+}
+.grafico {
+  margin: 0 24px;
+  display: flex;
+  height: 96px;
+  border-bottom: 1px solid var(--es-border);
+  background: repeating-linear-gradient(transparent 0 31px, var(--es-border) 31px 32px);
+}
+.grafico div {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  cursor: crosshair;
+}
+.grafico span {
+  width: 70%;
+  margin: auto auto 0;
+  min-height: 2px;
+  background: var(--es-primary);
+  opacity: 0.66;
+  border-radius: 4px 4px 0 0;
+}
+.grafico .ativa span {
+  opacity: 1;
+}
+.grafico .ativa {
+  background: var(--es-primary-soft);
+}
+footer {
+  font-size: 0.8rem;
+  color: var(--es-text-muted);
+  padding-top: 12px;
+}
+@container (max-width:760px) {
+  .local {
+    grid-template-columns: 1fr auto;
+    padding: 14px 16px;
+    gap: 10px;
+    font-size: 0.8125rem;
+  }
+  .nome,
+  .medida {
+    grid-column: 1/-1;
+  }
+  .local a:nth-child(3) {
+    text-align: left;
+  }
+  .local b {
+    width: auto;
+    margin-left: 6px;
+  }
+  header,
+  footer {
+    padding: 16px;
+  }
+  .grafico {
+    margin: 0 16px;
+  }
+  .filas {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  footer {
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+}

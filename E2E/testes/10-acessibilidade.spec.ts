@@ -126,10 +126,42 @@ test('acessibilidade e largura em um celular', async ({ tela }) => {
   await tela.deveEstarEm('/moradores');
   await expect(tela.itemDoMenu('Moradores')).toBeHidden();
 
+  await tela.ir('/condominios/1/mapa');
+  await tela.page.locator('.porta').first().click();
+  await expect(tela.page.locator('aside#ficha')).toBeInViewport();
+  await expect(tela.page.getByText('Histórico de retiradas')).toBeVisible();
+  await conferir(tela,'ficha no celular');
+  await tela.botao('Voltar ao mapa').click();
+  await expect(tela.page.locator('.porta').first()).toBeInViewport();
   await tela.ir('/condominios/novo');
   await conferir(tela, 'formulário');
   await tela.fotografar('22-celular-formulario');
 
   const sobra = await tela.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(sobra, 'a página não rola para o lado').toBe(0);
+});
+
+test('mapa, ficha, lista, convite e conferência nos dois temas',async({tela})=>{
+ await tela.entrarNoSistema(LOGINS.administrador,SENHA_DE_DEMONSTRACAO);
+ for(const tema of ['claro','escuro']){
+  await tela.page.evaluate(valor=>localStorage.setItem('es-tema',valor),tema);
+  await tela.ir('/condominios/1/mapa');
+  const portas=tela.page.locator('.porta');
+  await portas.first().focus();
+  await tela.page.keyboard.press('ArrowRight');
+  await expect(portas.nth(1)).toBeFocused();
+  await tela.page.keyboard.press('Enter');
+  await expect(tela.page.getByText('Histórico de retiradas')).toBeVisible();
+  await conferir(tela,'ficha e mapa '+tema);
+  await tela.botao('Lista').click();
+  await conferir(tela,'lista '+tema);
+  await tela.ir('/entregas');
+  await tela.botao('Confirmar retirada').first().click();
+  await conferir(tela,'retirada '+tema);
+  await tela.page.keyboard.press('Escape');
+  await tela.page.route('**/api/convite',r=>r.fulfill({json:{codigo:'012345',portaria:'Portaria de teste',logradouro:'Rua Um',numero:1,cidade:'São Paulo',expiraEm:new Date(Date.now()+600000).toISOString()}}));
+  await tela.ir('/convite#teste');
+  await expect(tela.page.getByText('Retirada autorizada')).toBeVisible();
+  await conferir(tela,'convite '+tema);
+ }
 });

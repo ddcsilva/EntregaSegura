@@ -29,6 +29,12 @@
   min-width: 0;
 }
 
+.cartao__titulo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
 dl {
   display: flex;
   flex-wrap: wrap;

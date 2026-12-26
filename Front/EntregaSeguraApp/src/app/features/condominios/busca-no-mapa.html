@@ -1,0 +1,34 @@
+<div class="pesquisa-pessoa">
+  <label
+    ><mat-icon>person_search</mat-icon
+    ><input
+      type="search"
+      aria-label="Buscar morador no condomínio"
+      placeholder="Buscar morador no condomínio"
+      maxlength="100"
+      #pessoa
+      [value]="nome()"
+      (input)="nome.set(pessoa.value)"
+  /></label>
+  @if (nome().trim().length === 1) {
+    <p role="status">Digite pelo menos duas letras.</p>
+  }
+  @if (resultados.error()) {
+    <p role="alert">Busca indisponível. <button matButton (click)="resultados.reload()">Tentar novamente</button></p>
+  } @else if (resultados.isLoading()) {
+    <p role="status">Buscando moradores…</p>
+  } @else if (resultados.hasValue()) {
+    <div class="es-card sugestoes">
+      @for (r of resultados.value(); track r.id) {
+        <button matButton (click)="selecionar.emit(r); nome.set('')">
+          {{ r.nome }} · Bloco {{ r.bloco }} · {{ r.andar }}º andar · Unidade {{ r.numero }}
+        </button>
+      } @empty {
+        <p role="status">Nenhum morador encontrado.</p>
+      }
+      @if (resultados.value().length === 10) {
+        <p>Exibindo os primeiros 10. Digite mais letras para refinar.</p>
+      }
+    </div>
+  }
+</div>

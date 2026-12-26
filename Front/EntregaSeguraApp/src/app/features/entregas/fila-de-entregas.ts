@@ -1,7 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
+import { EnderecoDaUnidade } from '@app/shared/placa-da-unidade/endereco-da-unidade';
 import { Entrega } from './entrega.model';
 import { TempoDeEspera } from './tempo-de-espera';
 
@@ -12,46 +13,80 @@ const LIMITE = 5;
   selector: 'app-fila-de-entregas',
   template: `
     <header>
+      <mat-icon class="simbolo" [class.retirada]="status() === 'notificada'" aria-hidden="true">
+        {{ status() === 'recebida' ? 'notifications_active' : 'move_to_inbox' }}
+      </mat-icon>
       <h2>{{ titulo() }}</h2>
-      <span class="total">{{ entregas().length }}</span>
+      <span class="total">{{ total() }}</span>
     </header>
 
     <ul>
       @for (entrega of primeiras(); track entrega.id) {
         <li>
-          <app-placa-da-unidade formato="pilha" [unidade]="entrega.descricaoUnidade" />
           <div class="corpo">
+            <strong>{{ entrega.nomeMorador }}</strong>
+            <app-endereco-da-unidade [unidade]="entrega.descricaoUnidade" [emLinha]="true" />
             <a [routerLink]="['/entregas', entrega.id]">{{ entrega.descricao }}</a>
-            <span>{{ entrega.nomeMorador }}</span>
+
             @if (mostrarCondominio()) {
               <span>{{ entrega.nomeCondominio }}</span>
             }
             <app-tempo-de-espera [entrega]="entrega" />
           </div>
-          <button matButton="outlined" type="button" (click)="agir.emit(entrega)">{{ acao() }}</button>
+          @if (entrega.condominioId) {
+            <div class="acoes">
+              <button matButton="outlined" type="button" (click)="agir.emit(entrega)">{{ acao() }}</button>
+              @if (pesquisa() && status() === 'recebida') {
+                <button matButton type="button" (click)="retirar.emit(entrega)">Confirmar retirada</button>
+              }
+            </div>
+          } @else {
+            <span>Conferência pendente</span>
+          }
         </li>
       } @empty {
         <li class="es-muted">{{ textoVazio() }}</li>
       }
     </ul>
 
-    @if (entregas().length > primeiras().length) {
-      <a class="es-link todas" routerLink="/entregas" [queryParams]="{ status: status() }">
-        Ver todas as {{ entregas().length }}
+    @if (total() > primeiras().length) {
+      <a
+        class="es-link todas"
+        routerLink="/entregas"
+        [queryParams]="{ status: status(), pesquisa: pesquisa() || null }"
+      >
+        Ver todas as {{ total() }}
       </a>
     }
   `,
   styles: `
+    :host {
+      display: block;
+      container-type: inline-size;
+    }
+
     header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
-      padding: 20px 20px 4px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--es-border);
+    }
+
+    .simbolo {
+      flex-shrink: 0;
+      color: var(--es-primary);
+
+      &.retirada {
+        color: var(--es-atraso-texto);
+      }
     }
 
     .total {
-      color: var(--es-text-muted);
-      font-size: var(--es-texto-lg);
+      margin-left: auto;
+      font-size: var(--es-texto-md);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     ul {
@@ -61,27 +96,32 @@ const LIMITE = 5;
     }
 
     li {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 12px 16px;
-      padding: 16px 20px;
+      gap: 10px 12px;
+      padding: 14px 18px;
 
       & + li {
         border-top: 1px solid var(--es-border);
       }
 
       &.es-muted {
-        padding: 12px 20px 24px;
+        display: block;
+        padding: 12px 18px 24px;
         font-size: var(--es-texto-md);
       }
     }
 
+    .acoes {
+      display: grid;
+      gap: 4px;
+      justify-items: start;
+    }
     .corpo {
       display: flex;
-      flex: 1 1 150px;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
       color: var(--es-text-muted);
       font-size: var(--es-texto-sm);
@@ -89,7 +129,7 @@ const LIMITE = 5;
 
       a {
         color: var(--es-text);
-        font-size: var(--es-texto-lg);
+        font-size: var(--es-texto-md);
         font-weight: 600;
         text-decoration: none;
 
@@ -103,24 +143,32 @@ const LIMITE = 5;
         }
       }
 
-      app-tempo-de-espera {
-        margin-top: 4px;
+      strong {
+        font-size: 1rem;
+        color: var(--es-text);
+      }
+      app-endereco-da-unidade {
+        color: var(--es-primary);
       }
     }
 
     .todas {
       display: inline-block;
-      margin: 4px 20px 20px;
+      margin: 4px 18px 18px;
       font-size: var(--es-texto-md);
     }
 
-    @media (max-width: 480px) {
+    @container (max-width: 410px) {
+      li {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
       li button {
-        margin-left: 116px;
+        justify-self: start;
       }
     }
   `,
-  imports: [MatButton, PlacaDaUnidade, RouterLink, TempoDeEspera]
+  imports: [MatButton, MatIcon, EnderecoDaUnidade, RouterLink, TempoDeEspera]
 })
 export class FilaDeEntregas {
   readonly titulo = input.required<string>();
@@ -129,7 +177,10 @@ export class FilaDeEntregas {
   /** Filtro da lista de entregas aberto por "Ver todas". */
   readonly status = input.required<string>();
   readonly entregas = input.required<readonly Entrega[]>();
+  readonly total = input.required<number>();
+  readonly pesquisa = input('');
   readonly mostrarCondominio = input(false);
+  readonly retirar = output<Entrega>();
   readonly agir = output<Entrega>();
 
   protected readonly primeiras = computed(() =>

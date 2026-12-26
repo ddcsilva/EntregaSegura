@@ -1,9 +1,12 @@
+using EntregaSegura.Domain.Models;
 using EntregaSegura.Application.DTOs;
 
 namespace EntregaSegura.Application.Interfaces;
 
 public interface IEntregaService
 {
+    Task<ResumoEntregas> ResumirAsync(CancellationToken token);
+    Task<PaginaEntregas<EntregaDTO>> PaginarAsync(ConsultaEntregas filtro, CancellationToken token);
     Task<IEnumerable<EntregaDTO>> ObterTodasAsync();
     Task<EntregaDTO> ObterPorIdAsync(int id);
 

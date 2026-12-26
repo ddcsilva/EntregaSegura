@@ -22,10 +22,19 @@ import { LIMITES_DO_CONDOMINIO } from './limites-do-condominio';
 
 type FormularioDeCondominio = Omit<
   Condominio,
-  'id' | 'estado' | 'numero' | 'quantidadeBlocos' | 'quantidadeAndares' | 'quantidadeUnidades'
+  | 'id'
+  | 'diasParaAtraso'
+  | 'horasParaLembrete'
+  | 'estado'
+  | 'numero'
+  | 'quantidadeBlocos'
+  | 'quantidadeAndares'
+  | 'quantidadeUnidades'
 > & {
   estado: string | null;
   numero: number | null;
+  diasParaAtraso: number | null;
+  horasParaLembrete: number | null;
   quantidadeBlocos: number | null;
   quantidadeAndares: number | null;
   quantidadeUnidades: number | null;
@@ -42,6 +51,8 @@ const CONDOMINIO_VAZIO: FormularioDeCondominio = {
   bairro: '',
   cidade: '',
   estado: null,
+  diasParaAtraso: 3,
+  horasParaLembrete: 72,
   quantidadeBlocos: null,
   quantidadeAndares: null,
   quantidadeUnidades: null
@@ -98,6 +109,8 @@ export class CadastroDeCondominio {
       textoObrigatorio(campos.bairro, 50);
       textoObrigatorio(campos.cidade, 50);
       obrigatorio(campos.estado);
+      inteiroEntre(campos.diasParaAtraso, 1, 30);
+      inteiroEntre(campos.horasParaLembrete, 0, 720);
       inteiroEntre(campos.quantidadeBlocos, 1, LIMITES_DO_CONDOMINIO.blocos);
       inteiroEntre(campos.quantidadeAndares, 1, LIMITES_DO_CONDOMINIO.andares);
       inteiroEntre(campos.quantidadeUnidades, 1, LIMITES_DO_CONDOMINIO.unidadesPorAndar);

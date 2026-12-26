@@ -32,6 +32,17 @@ public sealed class Condominio : Empresa
             logradouro, numero, cep, bairro, cidade, estado);
     }
 
+    public int DiasParaAtraso { get; private set; } = 3;
+    public DateOnly LimiteParaAtraso(DateOnly hoje) => hoje.AddDays(-DiasParaAtraso);
+
+    public int HorasParaLembrete { get; private set; } = 72;
+
+    public void ConfigurarPrazos(int diasParaAtraso, int horasParaLembrete)
+    {
+        DiasParaAtraso = diasParaAtraso;
+        HorasParaLembrete = horasParaLembrete;
+    }
+
     public int QuantidadeBlocos { get; private set; }
 
     /// <summary>Quantidade de unidades em cada andar de um bloco.</summary>

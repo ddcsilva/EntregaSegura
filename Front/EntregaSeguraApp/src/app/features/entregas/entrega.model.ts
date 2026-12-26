@@ -1,6 +1,26 @@
 import { StatusDaEntrega } from './status-da-entrega';
 
+export interface AvisoEntrega {
+  tipo: 'Inicial' | 'Reenvio' | 'Lembrete';
+  instante: string;
+  enviado: boolean | null;
+}
+
 export interface Entrega {
+  atrasada?: boolean;
+  autorizada?: boolean;
+  validade?: string;
+  autorizacoes?: { id: number; nome: string; externa: boolean; enviada: boolean; expiraEm: string }[];
+  unidadeOrigemId?: number;
+  blocoOrigem?: number;
+  condominioOrigem?: string;
+  documentoConferido?: boolean;
+  motivoSemCodigo?: string;
+  correcoes?: string[];
+  diasParaAtraso: number;
+  previsaoLembrete: string | null;
+  ultimoAviso: AvisoEntrega | null;
+  historicoAvisos: AvisoEntrega[] | null;
   id: number;
   descricao: string;
   /** Data sem horário, no formato aaaa-mm-dd. */
@@ -33,6 +53,44 @@ export interface Entrega {
 }
 
 export interface ConfirmarRetiradaDados {
-  retiradoPor?: string;
+  destinatarioId?: number;
+  autorizacaoId?: number;
+  documentoConferido?: boolean;
+  motivoSemCodigo?: string;
   codigoRetirada?: string;
 }
+
+export interface PaginaEntregas {
+  itens: Entrega[];
+  total: number;
+  totais: Record<string, number>;
+}
+export interface ResumoEntregas {
+  locais: {
+    condominio: number | null;
+    bloco: number | null;
+    recebidas: number;
+    notificadas: number;
+    atrasadas: number;
+  }[];
+  retiradasHoje: number;
+  recebimentos: { data: string; total: number }[];
+}
+
+export type Tiquete = Pick<
+  Entrega,
+  | 'id'
+  | 'descricao'
+  | 'nomeCondominio'
+  | 'condominioId'
+  | 'nomeTransportadora'
+  | 'observacoes'
+  | 'status'
+  | 'dataRecebimento'
+  | 'dataRetirada'
+  | 'atrasada'
+  | 'autorizada'
+  | 'validade'
+  | 'autorizacoes'
+  | 'codigoRetirada'
+>;

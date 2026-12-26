@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using EntregaSegura.API.Services;
 using EntregaSegura.Application.DTOs;
 using EntregaSegura.Application.Interfaces;
 using EntregaSegura.Domain.Common;
@@ -97,6 +98,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.ConfigureTestServices(services =>
         {
+            // A rotina é acionada explicitamente nos testes, após a criação do SQLite em memória.
+            services.Remove(services.Single(d => d.ImplementationType == typeof(AgendadorDeLembretes)));
             services.RemoveAll<IDbContextOptionsConfiguration<EntregaSeguraContext>>();
             services.AddSingleton<DbConnection>(_ =>
             {

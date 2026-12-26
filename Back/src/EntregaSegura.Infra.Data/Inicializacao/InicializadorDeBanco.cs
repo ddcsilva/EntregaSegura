@@ -49,6 +49,20 @@ public class InicializadorDeBanco
         _logger.LogInformation("Dados de demonstração criados.");
     }
 
+    public async Task AmpliarDemonstracaoAsync(string senha, DateOnly hoje, DateTime agoraUtc)
+    {
+        await using var transacao = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+        if (await _context.Condominios.AnyAsync(c => c.Cnpj == DadosDeDemonstracao.CnpjMirante))
+        {
+            _logger.LogInformation("A demonstração ampliada já está instalada.");
+            return;
+        }
+
+        await DadosDeDemonstracao.AmpliarAsync(_context, _hashDeSenha.Gerar(senha), hoje, agoraUtc);
+        await transacao.CommitAsync();
+        _logger.LogInformation("Demonstração ampliada com sucesso.");
+    }
+
     internal static Usuario CriarAdministrador(string login, string email, string hashSenha)
     {
         // O administrador não é morador nem funcionário; os documentos são apenas preenchimento obrigatório

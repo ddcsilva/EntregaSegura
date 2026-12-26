@@ -6,6 +6,7 @@
     <input
       #campo
       type="search"
+      maxlength="160"
       placeholder="Pesquisar"
       aria-label="Pesquisar"
       [value]="pesquisa()"
@@ -75,6 +76,9 @@
   </ng-template>
 </mat-menu>
 
+@if (pesquisa() && !carregando() && !dados().error()) {
+  <p class="resultado" role="status">{{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}</p>
+}
 <div class="es-card moldura">
   @if (dados().error()) {
     <div role="alert">
@@ -102,11 +106,16 @@
     <ul class="cartoes" aria-label="Registros">
       @for (item of visiveis(); track item.id) {
         <li class="cartao" [class.inativa]="linhaInativa()?.(item)">
-          @if (colunaDoInicio(); as coluna) {
-            <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna, item }" />
-          }
           <div class="cartao__corpo">
-            <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna: colunaDoTitulo(), item }" />
+            <div class="cartao__titulo">
+              @if (colunaDoInicio(); as coluna) {
+                <ng-container [ngTemplateOutlet]="celula" [ngTemplateOutletContext]="{ coluna, item }" />
+              }
+              <ng-container
+                [ngTemplateOutlet]="celula"
+                [ngTemplateOutletContext]="{ coluna: colunaDoTitulo(), item }"
+              />
+            </div>
             <dl>
               @for (coluna of colunasDoCorpo(); track coluna.id) {
                 <div>
@@ -167,9 +176,9 @@
     </div>
   }
 
-  @if (encontrados().length > tamanhos[0]) {
+  @if (total() > tamanhos[0]) {
     <mat-paginator
-      [length]="encontrados().length"
+      [length]="total()"
       [pageIndex]="pagina()"
       [pageSize]="tamanho()"
       [pageSizeOptions]="tamanhos"

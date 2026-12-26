@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { filter, switchMap } from 'rxjs';
+import { filter, switchMap, tap } from 'rxjs';
 import { Avisos } from '@app/core/avisos/avisos';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { DialogoRetirada } from './dialogo-retirada';
@@ -31,7 +31,7 @@ export function criarOperacoesDaEntrega(tela: { reload(): boolean }): OperacoesD
           mensagem: `O aviso vai para ${entrega.emailMorador}, com o código de retirada.`,
           acao: 'Enviar aviso'
         },
-        () => api.notificar(entrega.id),
+        () => api.notificar(entrega.id).pipe(tap({ error: () => tela.reload() })),
         'Notificação enviada para o morador com sucesso!'
       ),
 

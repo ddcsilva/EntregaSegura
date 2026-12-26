@@ -15,7 +15,7 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
 @Component({
   selector: 'app-alterar-senha',
   template: `
-    <app-moldura-de-formulario class="estreita" [tela]="tela" [mostrarVoltar]="!senhaProvisoria">
+    <app-moldura-de-formulario [tela]="tela" [mostrarVoltar]="!senhaProvisoria">
       @if (senhaProvisoria) {
         <p class="aviso">Sua senha é provisória. Crie uma nova para começar a usar o sistema.</p>
       }
@@ -34,15 +34,6 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
           [campo]="formulario.novaSenha"
         />
 
-        <ul class="regras" aria-label="Requisitos da senha">
-          @for (regra of requisitos(); track regra.rotulo) {
-            <li [class.ok]="regra.ok">
-              <mat-icon aria-hidden="true">{{ regra.ok ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span>{{ regra.rotulo }}</span>
-            </li>
-          }
-        </ul>
-
         <app-campo-de-texto
           rotulo="Confirme a nova senha"
           tipo="password"
@@ -50,6 +41,15 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
           [campo]="formulario.confirmacao"
         />
       </div>
+
+      <ul class="regras" aria-label="Requisitos da senha">
+        @for (regra of requisitos(); track regra.rotulo) {
+          <li [class.ok]="regra.ok">
+            <mat-icon aria-hidden="true">{{ regra.ok ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            <span>{{ regra.rotulo }}</span>
+          </li>
+        }
+      </ul>
     </app-moldura-de-formulario>
   `,
   styles: `
@@ -59,17 +59,27 @@ const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' };
       line-height: 1.5;
     }
 
+    :host {
+      display: block;
+      container-type: inline-size;
+    }
+
     .pilha {
-      display: flex;
-      flex-direction: column;
+      display: grid;
       gap: 16px;
+    }
+
+    @container (min-width: 760px) {
+      .pilha {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     .regras {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 6px 12px;
-      margin: 0 0 8px;
+      margin: 16px 0 0;
       padding: 0;
       color: var(--es-text-muted);
       font-size: var(--es-texto-sm);

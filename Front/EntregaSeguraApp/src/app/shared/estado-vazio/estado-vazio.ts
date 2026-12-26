@@ -5,7 +5,13 @@ import { MatIcon } from '@angular/material/icon';
   selector: 'app-estado-vazio',
   template: `
     <div class="es-empty-state">
-      <mat-icon aria-hidden="true">{{ icone() }}</mat-icon>
+      @if (icone() === 'inventory_2' || icone() === 'task_alt' || icone() === 'search_off') {
+        <img [src]="icone() === 'search_off' ? 'assets/busca-vazia.svg' : 'assets/fila-vazia.svg'" alt="" />
+      } @else if (icone() === 'apartment') {
+        <img src="assets/bloco-azul.svg" alt="" />
+      } @else {
+        <mat-icon aria-hidden="true">{{ icone() }}</mat-icon>
+      }
       <h2 class="es-empty-state__titulo">{{ titulo() }}</h2>
       @if (descricao()) {
         <p class="es-empty-state__descricao">{{ descricao() }}</p>

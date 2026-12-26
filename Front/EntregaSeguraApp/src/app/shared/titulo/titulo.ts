@@ -25,6 +25,7 @@ import { Params, RouterLink } from '@angular/router';
               <span class="es-page-header__contagem">{{ contagem() }}</span>
             }
           </h1>
+          <ng-content select="[subtituloPersonalizado]" />
           @if (subtitulo()) {
             <p class="es-page-header__subtitulo">{{ subtitulo() }}</p>
           }

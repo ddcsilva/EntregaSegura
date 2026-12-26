@@ -8,7 +8,7 @@ import { obterMensagemDeErro } from './mensagem-de-erro';
 @Component({
   selector: 'app-campo-numerico',
   template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
       <mat-label>{{ rotulo() }}</mat-label>
       <input matInput type="number" [formField]="campo()" />
       @if (icone()) {

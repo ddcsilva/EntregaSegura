@@ -4,10 +4,11 @@
   background: var(--es-bg-surface);
   border: 1px solid var(--es-border);
   border-radius: var(--es-raio-painel);
+  box-shadow: 0 2px 6px rgb(15 30 54 / 4%);
 }
 
 .es-painel {
-  padding: 24px;
+  padding: clamp(20px, 2.2vw, 32px);
 }
 
 .es-muted {
@@ -40,11 +41,14 @@
   }
 }
 
-// Situação de um registro: ícone e texto, sem moldura. Só o atraso ganha fundo.
+// Ícone, texto e cor distinguem a situação de cada entrega.
 .es-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--es-bg-surface-hover);
   color: var(--es-text);
   font-size: var(--es-texto-sm);
   font-weight: 500;
@@ -60,10 +64,20 @@
   }
 }
 
+.es-badge--notificada {
+  background: var(--es-primary-soft);
+}
+
+.es-badge--notificada,
 .es-badge--notificada .mat-icon {
   color: var(--es-primary);
 }
 
+.es-badge--retirada {
+  background: color-mix(in srgb, var(--es-success) 10%, var(--es-bg-surface));
+}
+
+.es-badge--retirada,
 .es-badge--retirada .mat-icon {
   color: var(--es-success);
 }
@@ -76,6 +90,22 @@
   font-weight: 600;
 }
 
+// Nas listas, só os controles têm contorno ou fundo.
+:is(app-lista-de-entregas, app-inicio-da-portaria, app-inicio-do-morador) {
+  .es-badge {
+    background: transparent;
+    padding: 0;
+  }
+
+  .es-badge--atraso {
+    color: var(--es-atraso-texto);
+  }
+
+  app-tempo-de-espera .es-badge--neutro {
+    color: var(--es-text-muted);
+  }
+}
+
 // Campos em 12 colunas: a largura acompanha o tamanho do que se escreve
 .es-campos {
   display: grid;
@@ -83,6 +113,7 @@
   gap: 16px;
 
   > * {
+    min-width: 0;
     grid-column: span 6;
   }
 
@@ -93,19 +124,22 @@
   }
 }
 
+app-moldura-de-formulario form {
+  container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+  .es-campos {
+    grid-template-columns: minmax(0, 1fr);
+
+    > *,
+    > [class*='es-col-'] {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 @media (max-width: 720px) {
-  .es-campos > * {
-    grid-column: span 12;
-  }
-
-  .es-campos > :is(.es-col-2, .es-col-3) {
-    grid-column: span 6;
-  }
-
-  .es-campos > :is(.es-col-4, .es-col-5, .es-col-8) {
-    grid-column: span 12;
-  }
-
   .es-painel {
     padding: 20px 16px;
   }
@@ -219,11 +253,6 @@ form .mat-mdc-form-field {
     > * {
       flex: 1 1 auto;
     }
-
-    // O botão fixo sai do cabeçalho e não deve deixar uma linha vazia
-    &:has(> .es-acao-fixa:only-child) {
-      display: contents;
-    }
   }
 }
 
@@ -249,13 +278,12 @@ form .mat-mdc-form-field {
   overflow-wrap: anywhere;
 }
 
-// Filtros em uma linha só: no celular, ela rola para o lado
+// Os filtros podem ocupar outra linha quando a pesquisa reduz o espaço disponível.
 .es-filtros-grupo {
   display: flex;
   gap: 4px;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
 }
 
 .es-filtro-pill {
@@ -280,9 +308,9 @@ form .mat-mdc-form-field {
   }
 
   &[aria-pressed='true'] {
-    border-color: var(--es-border-strong);
-    background: var(--es-bg-surface);
-    color: var(--es-text);
+    border-color: var(--es-primary);
+    background: var(--es-primary-soft);
+    color: var(--es-primary);
     font-weight: 600;
   }
 
@@ -345,22 +373,16 @@ form .mat-mdc-form-field {
   }
 }
 
-// A ação mais comum da portaria fica ao alcance do polegar
 @media (max-width: 720px) {
-  .es-acao-fixa.mat-mdc-unelevated-button {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 5;
-    height: 52px;
-    padding: 0 22px 0 18px;
-    border-radius: 26px;
-    box-shadow: 0 4px 14px rgb(15 30 54 / 35%);
+  .es-filtros-grupo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
+    width: 100%;
   }
 
-  // Espaço para o botão fixo não cobrir o fim da página
-  .conteudo:has(.es-acao-fixa) {
-    padding-bottom: 88px;
+  .es-filtro-pill {
+    justify-content: center;
+    padding-inline: 6px;
   }
 }
 
@@ -372,5 +394,106 @@ form .mat-mdc-form-field {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+// Alternância de visualizações sem sair da página.
+.es-segmentos,
+.es-segmentos button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.es-segmentos button {
+  background: var(--es-bg-surface);
+  font: inherit;
+  cursor: pointer;
+}
+.es-segmentos button:hover {
+  background: var(--es-bg-surface-hover);
+}
+.es-segmentos button:focus-visible {
+  outline: 2px solid var(--es-primary);
+  outline-offset: 2px;
+}
+.es-segmentos {
+  border: 1px solid var(--es-border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--es-bg-surface);
+}
+.es-segmentos button {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 12px;
+  color: var(--es-text-muted);
+}
+.es-segmentos button[aria-pressed='true'] {
+  color: var(--es-primary);
+  background: var(--es-primary-soft);
+}
+@media (max-width: 620px) {
+  .es-segmentos button {
+    padding: 8px;
+  }
+}
+
+.es-card,
+.es-page-header,
+.es-filtros-grupo {
+  font-variant-numeric: tabular-nums;
+}
+.es-campos .mat-mdc-form-field {
+  min-width: 0;
+}
+.es-campos .mat-mdc-form-field-infix {
+  min-width: 0;
+  width: auto;
+}
+.es-campos .mat-mdc-form-field-icon-suffix {
+  align-self: center;
+}
+.es-empty-state img {
+  width: 92px;
+  margin: 0 auto 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  app-inicio-gestao .medida div {
+    transition: width 0.2s ease-out;
+  }
+  .es-segmentos button,
+  .es-filtro-pill,
+  button.porta {
+    transition:
+      background-color 0.14s ease-out,
+      border-color 0.14s ease-out;
+  }
+  app-tiquete-de-retirada .codigo,
+  app-autorizacoes form {
+    animation: es-entrada 0.16s ease-out;
+  }
+}
+.linha.es-evento {
+  border-left: 2px solid var(--es-border);
+  padding-inline-start: 16px;
+  position: relative;
+}
+.es-evento:before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 13px;
+  width: 8px;
+  height: 8px;
+  background: var(--es-primary);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  app-mapa aside h2,
+  app-mapa aside .linha {
+    animation: es-entrada 160ms ease-out;
   }
 }

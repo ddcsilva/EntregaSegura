@@ -1,8 +1,11 @@
+import { EntregasApi } from './entregas-api';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MatInput } from '@angular/material/input';
 import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
 import { ConfirmarRetiradaDados, Entrega } from './entrega.model';
@@ -22,32 +25,58 @@ import { ConfirmarRetiradaDados, Entrega } from './entrega.model';
         </div>
       </div>
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
         <mat-label>Retirado por</mat-label>
-        <input matInput type="text" maxlength="100" [(ngModel)]="retiradoPor" />
-        <mat-hint>Troque o nome se outra pessoa estiver retirando.</mat-hint>
+        <mat-select [value]="autorizacao()" (selectionChange)="trocar($event.value)">
+          <mat-option [value]="0">{{ entrega.nomeMorador }} · Destinatário</mat-option>
+          @for (a of atual.hasValue() ? atual.value().autorizacoes : []; track a.id) {
+            <mat-option [value]="a.id">{{ a.nome }} · Autorizado</mat-option>
+          }
+        </mat-select>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Código de retirada (opcional)</mat-label>
-        <input
-          matInput
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          maxlength="6"
-          class="codigo"
-          [(ngModel)]="codigoRetirada"
-        />
-        <mat-hint>Os 6 números que o morador recebeu. Se não conferirem, a retirada não é registrada.</mat-hint>
-      </mat-form-field>
-
+      @if (!autorizacao()) {
+        <mat-checkbox [(ngModel)]="semCodigo" (change)="documento.set(false); codigoRetirada.set('')"
+          >Destinatário sem código</mat-checkbox
+        >
+      }
+      @if (!semCodigo()) {
+        <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+          <mat-label>Código de retirada</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="6"
+            class="codigo"
+            [(ngModel)]="codigoRetirada"
+          />
+          <mat-hint>Informe os seis números do código individual.</mat-hint>
+        </mat-form-field>
+      } @else {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"
+          ><mat-label>Motivo da retirada sem código</mat-label>
+          <input matInput [(ngModel)]="motivo" maxlength="150" /><mat-hint
+            >Não registre dados do documento.</mat-hint
+          ></mat-form-field
+        >
+      }
+      @if (semCodigo() || autorizacao()) {
+        <mat-checkbox [(ngModel)]="documento">Conferi o documento com foto</mat-checkbox>
+      }
+      @if (
+        atual.error() ||
+        (atual.hasValue() && (atual.value().dataRetirada || atual.value().moradorId !== entrega.moradorId))
+      ) {
+        <p role="alert">Não foi possível validar esta entrega. Reabra a ficha atualizada.</p>
+      }
       <p class="es-muted">Depois de confirmada, a retirada não pode ser desfeita.</p>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
       <button matButton type="button" mat-dialog-close>Cancelar</button>
-      <button matButton="filled" type="button" (click)="confirmar()">Confirmar retirada</button>
+      <button matButton="filled" type="button" [disabled]="!valido()" (click)="confirmar()">Confirmar retirada</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -75,18 +104,51 @@ import { ConfirmarRetiradaDados, Entrega } from './entrega.model';
       font-size: var(--es-texto-sm);
     }
   `,
-  imports: [FormsModule, MatButton, MatDialogModule, MatFormFieldModule, MatInput, PlacaDaUnidade]
+  imports: [
+    MatSelectModule,
+    MatCheckbox,
+    FormsModule,
+    MatButton,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInput,
+    PlacaDaUnidade
+  ]
 })
 export class DialogoRetirada {
   protected readonly entrega = inject<Entrega>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<DialogoRetirada, ConfirmarRetiradaDados>);
 
-  protected readonly retiradoPor = signal(this.entrega.nomeMorador);
+  protected readonly atual = inject(EntregasApi).obterPorId(() => this.entrega.id);
+  protected readonly autorizacao = signal(0);
+  protected readonly documento = signal(false);
+  protected readonly semCodigo = signal(false);
+  protected readonly motivo = signal('');
+  protected trocar(id: number): void {
+    this.autorizacao.set(id);
+    this.semCodigo.set(false);
+    this.codigoRetirada.set('');
+    this.documento.set(false);
+  }
+  protected valido(): boolean {
+    if (
+      !this.atual.hasValue() ||
+      this.atual.value().moradorId !== this.entrega.moradorId ||
+      this.atual.value().dataRetirada
+    )
+      return false;
+    return this.semCodigo()
+      ? this.documento() && !!this.motivo().trim()
+      : /^[0-9]{6}$/.test(this.codigoRetirada()) && (!this.autorizacao() || this.documento());
+  }
   protected readonly codigoRetirada = signal('');
 
   protected confirmar(): void {
     this.dialogRef.close({
-      retiradoPor: this.retiradoPor().trim() || undefined,
+      destinatarioId: this.entrega.moradorId,
+      autorizacaoId: this.autorizacao() || undefined,
+      motivoSemCodigo: this.semCodigo() ? this.motivo().trim() : undefined,
+      documentoConferido: this.documento(),
       codigoRetirada: this.codigoRetirada().trim() || undefined
     });
   }

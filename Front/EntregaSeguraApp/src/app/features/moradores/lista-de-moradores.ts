@@ -1,12 +1,16 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { CondominiosApi } from '@app/features/condominios';
+import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
+import { FiltroDeCondominio } from '@app/shared/tabela/filtro-de-condominio';
+import { itensDe } from '@app/core/api/recursos';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Perfil } from '@app/core/sessao/perfil';
 import { Sessao } from '@app/core/sessao/sessao';
-import { COLUNAS_DE_PESSOA, criarReenvioDeAcesso } from '@app/features/pessoas';
-import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
+import { COLUNA_NOME, COLUNA_TELEFONE, criarReenvioDeAcesso } from '@app/features/pessoas';
+import { EnderecoDaUnidade } from '@app/shared/placa-da-unidade/endereco-da-unidade';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
 import { OpcaoDaLinha } from '@app/shared/tabela/opcao-da-linha';
@@ -19,7 +23,7 @@ import { MoradoresApi } from './moradores-api';
   selector: 'app-lista-de-moradores',
   template: `
     <app-titulo titulo="Moradores" [contagem]="total()">
-      <a acoes matButton="filled" routerLink="/moradores/novo">
+      <a acoes matButton="filled" routerLink="/moradores/novo" [queryParams]="{ condominio: condominio() }">
         <mat-icon>add</mat-icon>
         Novo morador
       </a>
@@ -27,6 +31,7 @@ import { MoradoresApi } from './moradores-api';
 
     <app-tabela
       [colunas]="colunas"
+      [filtro]="filtro()"
       [dados]="moradores"
       vazioIcone="people"
       vazioTitulo="Nenhum morador cadastrado"
@@ -34,6 +39,14 @@ import { MoradoresApi } from './moradores-api';
       [rotaDaLinha]="rotaDaLinha"
       [opcoesDaLinha]="opcoes"
     >
+      @if (consulta; as locais) {
+        <app-filtro-de-condominio
+          filtros
+          [condominios]="itensDe(locais)"
+          [escolhido]="condominio()"
+          (escolhidoChange)="filtrar($event)"
+        />
+      }
       <ng-template [appCelulaDaColuna]="'nome'" let-morador>
         <span class="es-celula-dupla">
           <span class="es-celula-dupla__principal">{{ morador.pessoa.nome }}</span>
@@ -42,28 +55,59 @@ import { MoradoresApi } from './moradores-api';
       </ng-template>
 
       <ng-template [appCelulaDaColuna]="'descricaoUnidade'" let-morador let-cartao="cartao">
-        <app-placa-da-unidade [unidade]="morador.descricaoUnidade" [formato]="cartao ? 'pilha' : 'linha'" />
+        <a class="unidade-link" [routerLink]="['/unidades', morador.unidadeId]"
+          ><app-endereco-da-unidade [unidade]="morador.descricaoUnidade" [emLinha]="cartao"
+        /></a>
       </ng-template>
     </app-tabela>
   `,
-  imports: [CelulaDaColuna, MatButton, MatIcon, PlacaDaUnidade, RouterLink, Tabela, Titulo]
+  styles: `
+    .unidade-link {
+      position: relative;
+      z-index: 1;
+      color: var(--es-primary);
+      text-decoration: none;
+    }
+    .unidade-link:hover {
+      text-decoration: underline;
+    }
+  `,
+  imports: [FiltroDeCondominio, CelulaDaColuna, MatButton, MatIcon, EnderecoDaUnidade, RouterLink, Tabela, Titulo]
 })
 export class ListaDeMoradores {
   private readonly api = inject(MoradoresApi);
   private readonly reenviarAcesso = criarReenvioDeAcesso('moradores');
   private readonly ehAdmin = inject(Sessao).possuiPerfil(Perfil.Administrador);
 
+  protected readonly itensDe = itensDe;
+  private readonly rota = inject(ActivatedRoute);
+  private readonly estado = inject(EstadoDaLista);
+  protected readonly consulta = this.ehAdmin ? inject(CondominiosApi).obterTodos() : null;
+  protected readonly condominio = signal(
+    this.ehAdmin ? Number(this.rota.snapshot.queryParamMap.get('condominio')) || null : null
+  );
+  protected readonly filtro = computed(() => {
+    const id = this.condominio();
+    return id ? (m: Morador) => m.condominioId === id : null;
+  });
+  protected filtrar(id: number | null): void {
+    this.condominio.set(id);
+    this.estado.guardar(this.rota, { condominio: id, pagina: null });
+  }
   protected readonly moradores = this.api.obterTodos();
-  protected readonly total = computed(() => (this.moradores.hasValue() ? this.moradores.value().length : null));
+  protected readonly total = computed(() =>
+    this.moradores.hasValue() ? this.moradores.value().filter(this.filtro() ?? (() => true)).length : null
+  );
 
   protected readonly colunas: readonly Coluna<Morador>[] = [
+    COLUNA_NOME,
     {
       id: 'descricaoUnidade',
       titulo: 'Unidade',
       valor: ({ descricaoUnidade }) => descricaoUnidade,
       noCartao: 'inicio'
     },
-    ...COLUNAS_DE_PESSOA,
+    COLUNA_TELEFONE,
     { id: 'ramal', titulo: 'Ramal', valor: ({ ramal }) => ramal },
     ...(this.ehAdmin
       ? [

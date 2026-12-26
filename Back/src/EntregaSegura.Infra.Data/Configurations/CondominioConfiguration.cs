@@ -110,6 +110,9 @@ public class CondominioConfiguration : IEntityTypeConfiguration<Condominio>
             .HasColumnType("int")
             .HasComment("Quantidade de andares por bloco");
 
+        builder.Property(c => c.DiasParaAtraso).HasColumnName("CND_DIAS_ATRASO");
+        builder.Property(c => c.HorasParaLembrete).HasColumnName("CND_HORAS_LEMBRETE");
+
         builder.ConfigurarDatasDeAuditoria("CND");
 
         builder.HasIndex(c => c.Cnpj)

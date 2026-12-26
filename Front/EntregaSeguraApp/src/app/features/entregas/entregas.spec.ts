@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Perfil } from '@app/core/sessao/perfil';
+import { paraDataIso } from '@app/shared/datas/datas';
 import { abrirTela, TelaDeTeste } from '@testes/abrir-tela';
 import rotas from './entregas.routes';
 
@@ -31,7 +32,12 @@ const ENTREGA = {
 describe('Entregas', () => {
   async function abrirLista(perfil: Perfil, entregas: object[]): Promise<TelaDeTeste> {
     const tela = await abrirTela('/entregas', [{ path: 'entregas', children: rotas }], perfil);
-    await tela.responder('entregas', entregas);
+    const filtro = perfil === Perfil.Morador ? 'pendentes' : 'todas';
+    await tela.responder('entregas/pagina?status=' + filtro + '&pagina=1&itens=10', {
+      itens: entregas,
+      total: entregas.length,
+      totais: { [filtro]: entregas.length }
+    });
     return tela;
   }
 
@@ -42,6 +48,36 @@ describe('Entregas', () => {
     await tela.responder('transportadoras', [{ id: 1, nome: 'Correios' }]);
     return tela;
   }
+
+  it('solicita a fila de atrasadas e preserva a ordem da API', async () => {
+    const data = new Date();
+    data.setDate(data.getDate() - 4);
+    const recente = { ...ENTREGA, diasParaAtraso: 3, dataRecebimento: paraDataIso(data) };
+    const tela = await abrirTela(
+      '/entregas?status=atrasadas',
+      [{ path: 'entregas', children: rotas }],
+      Perfil.Funcionario
+    );
+    await tela.responder('entregas/pagina?status=atrasadas&pagina=1&itens=10', {
+      total: 2,
+      totais: { atrasadas: 2 },
+      itens: [
+        {
+          ...recente,
+          id: 10,
+          descricao: 'Envelope antigo',
+          dataRecebimento: '2020-01-01',
+          status: 'Notificada',
+          ultimoAviso: { tipo: 'Lembrete', enviado: false, instante: '2020-01-05T13:00:00Z' }
+        },
+        recente
+      ]
+    });
+    expect(tela.linhas()).toHaveLength(2);
+    expect(tela.linhas()[0]).toContain('Envelope antigo');
+    expect(tela.linhas()[0]).toContain('Falha no envio');
+    expect(tela.linhas()[1]).toContain('Caixa');
+  });
 
   it('o morador vê apenas a ação de ver detalhes, sem editar, excluir ou criar', async () => {
     const tela = await abrirLista(Perfil.Morador, [ENTREGA]);
@@ -70,7 +106,11 @@ describe('Entregas', () => {
 
     await tela.clicar('Excluir', tela.sobreposicao.querySelector<HTMLElement>('[role=dialog]')!);
     await tela.responder('entregas/7', {}, 200, 'DELETE');
-    await tela.responder('entregas', []);
+    await tela.responder('entregas/pagina?status=todas&pagina=1&itens=10', {
+      itens: [],
+      total: 0,
+      totais: { todas: 0 }
+    });
     expect(tela.texto).toContain('Nenhuma entrega por aqui');
   });
 
@@ -108,7 +148,11 @@ describe('Entregas', () => {
     });
 
     expect(tela.texto).toContain('Linha do tempo');
+    expect(tela.texto).not.toContain('482910');
+    await tela.clicar('Mostrar código');
     expect(tela.texto).toContain('482910');
+    await tela.clicar('Ocultar código');
+    expect(tela.texto).not.toContain('482910');
     expect(tela.texto).toContain('Morador notificado');
   });
 

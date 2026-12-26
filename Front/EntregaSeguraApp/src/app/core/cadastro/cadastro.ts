@@ -1,6 +1,16 @@
-import { computed, DestroyRef, effect, inject, linkedSignal, Signal } from '@angular/core';
+import {
+  afterNextRender,
+  Injector,
+  computed,
+  ElementRef,
+  DestroyRef,
+  effect,
+  inject,
+  linkedSignal,
+  Signal
+} from '@angular/core';
 import { disabled, FieldState, FieldTree, form, SchemaPath, SchemaPathTree } from '@angular/forms/signals';
-import { CanDeactivateFn, Router } from '@angular/router';
+import { ActivatedRoute, CanDeactivateFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiDeCadastro } from '@app/core/api/api-de-cadastro';
 import { Avisos } from '@app/core/avisos/avisos';
@@ -38,11 +48,15 @@ export interface Cadastro<T, M> extends TelaDeFormulario<M> {
 export function criarCadastro<T extends { id: number }, M extends object>(
   opcoes: OpcoesDoCadastro<T, M>
 ): Cadastro<T, M> {
-  const { api, id, rotaDaLista } = opcoes;
+  const { api, id } = opcoes;
+  const mapa = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('mapa'));
+  const rotaDaLista = Number.isSafeInteger(mapa) && mapa > 0 ? '/condominios/' + mapa + '/mapa' : opcoes.rotaDaLista;
   const avisos = inject(Avisos);
   const router = inject(Router);
   const estadoDaLista = inject(EstadoDaLista);
   const tela = inject(DestroyRef);
+  const injector = inject(Injector);
+  const raiz = inject<ElementRef<HTMLElement>>(ElementRef);
 
   const consulta = api.obterPorId(id);
   const registro = computed(() => (consulta.hasValue() ? (consulta.value() as T) : null));
@@ -64,7 +78,29 @@ export function criarCadastro<T extends { id: number }, M extends object>(
       disabled(campos as SchemaPath<M>, { when: () => somenteLeitura() || (!novo() && registro() === null) });
       opcoes.regras(campos);
     },
-    { submission: { action: salvar, onInvalid: () => formulario().errorSummary()[0]?.fieldTree().focusBoundControl() } }
+    {
+      submission: {
+        action: salvar,
+        onInvalid: () => {
+          for (const erro of formulario().errorSummary()) (erro.fieldTree() as FieldState<unknown>).markAsTouched();
+          afterNextRender(
+            () => {
+              if (tela.destroyed) return;
+              const primeiro = raiz.nativeElement.querySelector<HTMLElement>(
+                'input[aria-invalid="true"],textarea[aria-invalid="true"],mat-select[aria-invalid="true"],app-campo-autocomplete.invalido input'
+              );
+              if (primeiro) {
+                // Evita que a lista de sugestões cubra as outras mensagens de validação.
+                if (formulario().errorSummary().length > 1) primeiro.dataset['validacao'] = 'true';
+                primeiro.focus();
+                delete primeiro.dataset['validacao'];
+              } else formulario().errorSummary()[0]?.fieldTree().focusBoundControl();
+            },
+            { injector }
+          );
+        }
+      }
+    }
   ) as FieldTree<M>;
 
   effect(() => {

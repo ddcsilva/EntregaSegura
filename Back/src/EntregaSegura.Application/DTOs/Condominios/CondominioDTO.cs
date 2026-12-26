@@ -20,5 +20,7 @@ public class CondominioDTO
     /// <summary>Andares por bloco.</summary>
     public int QuantidadeAndares { get; set; }
 
+    public int DiasParaAtraso { get; set; } = 3;
+    public int HorasParaLembrete { get; set; } = 72;
     public int QuantidadeBlocos { get; set; }
 }

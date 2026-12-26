@@ -43,6 +43,7 @@ public class UsuarioRepository : RepositoryBase<Usuario>, IUsuarioRepository
                 CondominioId = funcionario != null
                     ? funcionario.CondominioId
                     : morador != null ? morador.Unidade.CondominioId : null,
+                MoradorId = morador == null ? null : morador.Id,
                 UnidadeId = morador == null ? null : morador.UnidadeId
             };
 

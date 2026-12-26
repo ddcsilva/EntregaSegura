@@ -121,3 +121,16 @@ mat-paginator {
     width: 100%;
   }
 }
+
+.resultado {
+  margin: 0 0 12px;
+  color: var(--es-text-muted);
+  font-size: var(--es-texto-md);
+}
+td,
+.acoes {
+  font-variant-numeric: tabular-nums;
+}
+.busca {
+  max-width: 100%;
+}

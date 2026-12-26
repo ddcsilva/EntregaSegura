@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddSingleton<IGeradorDeSenha, GeradorDeSenha>();
         services.AddScoped<IContaDeAcessoService, ContaDeAcessoService>();
         services.AddScoped<ICondominioService, CondominioService>();
+        services.AddScoped<EnvioDeAvisos>();
         services.AddScoped<IEntregaService, EntregaService>();
         services.AddScoped<IFuncionarioService, FuncionarioService>();
         services.AddScoped<IMoradorService, MoradorService>();

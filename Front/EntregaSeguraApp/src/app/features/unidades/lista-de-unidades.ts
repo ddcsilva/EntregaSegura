@@ -8,7 +8,7 @@ import { avisarFalhas, itensDe } from '@app/core/api/recursos';
 import { Avisos } from '@app/core/avisos/avisos';
 import { criarOperacoesDaLista } from '@app/core/cadastro/operacoes-da-lista';
 import { Condominio, CondominiosApi } from '@app/features/condominios';
-import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
+import { EnderecoDaUnidade } from '@app/shared/placa-da-unidade/endereco-da-unidade';
 import { CelulaDaColuna } from '@app/shared/tabela/celula-da-coluna';
 import { Coluna } from '@app/shared/tabela/coluna';
 import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
@@ -54,11 +54,21 @@ import { UnidadesApi } from './unidades-api';
       }
 
       <ng-template [appCelulaDaColuna]="'numero'" let-unidade let-cartao="cartao">
-        <app-placa-da-unidade [unidade]="unidade.descricaoUnidade" [soNumero]="!cartao" />
+        @if (cartao) {
+          <app-endereco-da-unidade [unidade]="unidade.descricaoUnidade" [emLinha]="true" />
+        } @else {
+          <span class="numero">{{ unidade.numero }}</span>
+        }
       </ng-template>
     </app-tabela>
   `,
-  imports: [CelulaDaColuna, FiltroDeCondominio, MatButton, MatIcon, PlacaDaUnidade, RouterLink, Tabela, Titulo]
+  styles: `
+    .numero {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  `,
+  imports: [CelulaDaColuna, FiltroDeCondominio, MatButton, MatIcon, EnderecoDaUnidade, RouterLink, Tabela, Titulo]
 })
 export class ListaDeUnidades {
   private readonly api = inject(UnidadesApi);
@@ -74,7 +84,7 @@ export class ListaDeUnidades {
   protected readonly condominioId = signal(Number(this.rota.snapshot.queryParamMap.get('condominio')) || null);
 
   protected readonly colunas = computed<readonly Coluna<Unidade>[]>(() => [
-    // No cartão, a placa já traz o bloco e o andar
+    // No cartão, o endereço já traz o bloco e o andar
     { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero, pesquisaExata: true, noCartao: 'titulo' },
     { id: 'bloco', titulo: 'Bloco', valor: ({ bloco }) => bloco, pesquisaExata: true, noCartao: 'oculto' },
     { id: 'andar', titulo: 'Andar', valor: ({ andar }) => andar, pesquisaExata: true, noCartao: 'oculto' },

@@ -105,8 +105,8 @@ public class EntregaTests
     {
         var entrega = Criar();
 
-        entrega.CodigoConferido(null).Should().BeTrue();
-        entrega.CodigoConferido("   ").Should().BeTrue();
+        entrega.CodigoConferido(null).Should().BeFalse();
+        entrega.CodigoConferido("   ").Should().BeFalse();
         entrega.CodigoConferido(entrega.CodigoRetirada).Should().BeTrue();
         entrega.CodigoConferido("xxxxxx").Should().BeFalse();
     }

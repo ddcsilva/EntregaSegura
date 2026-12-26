@@ -1,3 +1,4 @@
+import { Autorizacoes } from './autorizacoes';
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
@@ -11,9 +12,9 @@ import { EsqueletoLista } from '@app/shared/esqueleto/esqueleto-lista';
 import { formatarData } from '@app/shared/formatar';
 import { CampoFixo } from '@app/shared/formulario/campo-fixo';
 import { PlacaDaUnidade } from '@app/shared/placa-da-unidade/placa-da-unidade';
-import { EstadoDaLista } from '@app/shared/tabela/estado-da-lista';
+
 import { Titulo } from '@app/shared/titulo/titulo';
-import { Entrega } from './entrega.model';
+import { AvisoEntrega, Entrega } from './entrega.model';
 import { EntregasApi } from './entregas-api';
 import { criarOperacoesDaEntrega } from './operacoes-da-entrega';
 import { BADGE_STATUS_ENTREGA, StatusDaEntrega } from './status-da-entrega';
@@ -25,20 +26,20 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
   template: `
     <app-titulo
       [titulo]="entrega()?.descricao ?? 'Detalhes da entrega'"
-      voltarPara="/entregas"
+      [voltarPara]="destino"
       [voltarParams]="parametrosDeVolta"
     >
       @if (entrega(); as item) {
         <app-placa-da-unidade
           antes
           formato="grande"
-          [unidade]="item.descricaoUnidade"
+          [unidade]="item.descricaoUnidade || 'Autorização'"
           [retirada]="item.status === Status.Retirada"
         />
       }
       <ng-container ngProjectAs="[acoes]">
         @if (entrega(); as item) {
-          @if (!ehMorador && item.status !== Status.Retirada) {
+          @if (!ehMorador && item.condominioId && item.status !== Status.Retirada) {
             <a matButton [routerLink]="['/entregas', item.id, 'editar']">Editar</a>
             @if (item.status === Status.Recebida) {
               <button matButton="outlined" type="button" (click)="operacoes.confirmarRetirada(item)">
@@ -57,62 +58,115 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
     </app-titulo>
 
     @if (entrega(); as item) {
-      <div class="es-card grade">
-        <section>
-          <div class="situacao">
-            <app-badge-status [texto]="item.status" [tom]="badge[item.status].tom" [icone]="badge[item.status].icone" />
-            @if (item.status !== Status.Retirada) {
-              <app-tempo-de-espera [entrega]="item" />
-            }
-          </div>
-
-          @if (ehMorador && item.status !== Status.Retirada) {
-            <app-tiquete-de-retirada [codigo]="item.codigoRetirada" />
-          }
-
-          <dl class="es-dados">
-            <div appCampoFixo rotulo="Morador" [valor]="item.nomeMorador"></div>
-            <div appCampoFixo rotulo="Condomínio" [valor]="item.nomeCondominio"></div>
-            <div appCampoFixo rotulo="Transportadora" [valor]="item.nomeTransportadora"></div>
-            <div appCampoFixo rotulo="Recebimento" [valor]="formatar(item.dataRecebimento)"></div>
-            @if (item.observacoes) {
-              <div appCampoFixo class="observacoes" rotulo="Observações" [valor]="item.observacoes"></div>
-            }
-          </dl>
+      @if (item.autorizada) {
+        <section class="es-card es-painel">
+          <h2>Portaria · {{ item.nomeCondominio }}</h2>
+          <p>Apresente documento com foto até {{ item.validade | date: formatoDaHora }}.</p>
+          <app-tiquete-de-retirada [codigo]="item.codigoRetirada" />
         </section>
-
-        <section>
-          <h2 class="es-secao-titulo">Linha do tempo</h2>
-          <ol>
-            <li class="feita">
-              <strong>Recebida na portaria</strong>
-              <span>{{ item.dataHoraRegistro | date: formatoDaHora }}</span>
-              <span>Registrada por {{ item.nomeFuncionario }}</span>
-            </li>
-            <li [class.feita]="item.dataNotificacao">
-              @if (item.dataNotificacao) {
-                <strong>Morador notificado</strong>
-                <span>{{ item.dataNotificacao | date: formatoDaHora }}</span>
-                <span>Aviso enviado para {{ item.emailMorador }}</span>
-              } @else {
-                <strong>{{ item.dataRetirada ? 'Sem aviso por e-mail' : 'Aviso ainda não enviado' }}</strong>
+      } @else {
+        <div class="es-card grade">
+          <section>
+            <div class="situacao">
+              <app-badge-status
+                [texto]="item.status"
+                [tom]="badge[item.status].tom"
+                [icone]="badge[item.status].icone"
+              />
+              @if (item.status !== Status.Retirada) {
+                <app-tempo-de-espera [entrega]="item" />
               }
-            </li>
-            <li [class.feita]="item.dataRetirada">
-              @if (item.dataRetirada) {
-                <strong>Entrega retirada</strong>
-                <span>{{ item.dataRetirada | date: formatoDaHora }}</span>
-                <span>Retirada por {{ item.retiradoPor || item.nomeMorador }}</span>
-                @if (item.nomeFuncionarioRetirada) {
-                  <span>Entregue por {{ item.nomeFuncionarioRetirada }}</span>
+            </div>
+
+            @if (ehMorador && item.status !== Status.Retirada) {
+              <app-tiquete-de-retirada [codigo]="item.codigoRetirada" />
+              @if (item.condominioId) {
+                <app-autorizacoes [entrega]="item" (mudou)="consulta.reload()" />
+              }
+            }
+
+            <dl class="es-dados">
+              <div appCampoFixo rotulo="Morador" [valor]="item.nomeMorador"></div>
+              <div appCampoFixo rotulo="Portaria" [valor]="item.nomeCondominio"></div>
+              @if (!item.unidadeOrigemId || item.condominioOrigem !== item.nomeCondominio) {
+                <div
+                  appCampoFixo
+                  rotulo="No recebimento"
+                  [valor]="item.condominioOrigem || 'Endereço no recebimento não registrado'"
+                ></div>
+              }
+              <div appCampoFixo rotulo="Transportadora" [valor]="item.nomeTransportadora"></div>
+              <div appCampoFixo rotulo="Recebimento" [valor]="formatar(item.dataRecebimento)"></div>
+              @if (item.observacoes) {
+                <div appCampoFixo class="observacoes" rotulo="Observações" [valor]="item.observacoes"></div>
+              }
+            </dl>
+          </section>
+
+          <section>
+            <h2 class="es-secao-titulo">Linha do tempo</h2>
+            <ol>
+              <li class="feita">
+                <strong>Recebida na portaria</strong>
+                <span>{{ formatar(item.dataRecebimento) }}</span>
+                <span
+                  >Registrada por {{ item.nomeFuncionario }} em {{ item.dataHoraRegistro | date: formatoDaHora }}</span
+                >
+              </li>
+              @for (data of item.correcoes; track $index) {
+                <li class="feita">
+                  <strong>Destinatário corrigido</strong><span>{{ data | date: formatoDaHora }}</span>
+                </li>
+              }
+              @for (aviso of item.historicoAvisos; track $index) {
+                <li [class.feita]="aviso.enviado" [class.falha]="aviso.enviado === false">
+                  <strong>{{ tituloDoAviso(aviso) }}</strong>
+                  <span>{{ aviso.instante | date: formatoDaHora }}</span>
+                  @if (aviso.enviado) {
+                    <span>Aviso enviado para {{ item.emailMorador }}</span>
+                  } @else if (!ehMorador && item.status !== Status.Retirada && $last) {
+                    <span>Confira o e-mail do morador antes de tentar novamente.</span>
+                  }
+                </li>
+              } @empty {
+                <li [class.feita]="item.dataNotificacao">
+                  @if (item.dataNotificacao) {
+                    <strong>Morador notificado</strong>
+                    <span>{{ item.dataNotificacao | date: formatoDaHora }}</span>
+                  } @else {
+                    <strong>{{ item.dataRetirada ? 'Sem aviso por e-mail' : 'Aviso ainda não enviado' }}</strong>
+                  }
+                </li>
+              }
+              @if (!ehMorador && item.previsaoLembrete) {
+                <li>
+                  <strong>Lembrete automático previsto</strong>
+                  <span>{{ item.previsaoLembrete | date: formatoDaHora }}</span>
+                  <span>O envio é cancelado se a encomenda for retirada.</span>
+                </li>
+              }
+              <li [class.feita]="item.dataRetirada">
+                @if (item.dataRetirada) {
+                  <strong>Entrega retirada</strong>
+                  <span>{{ item.dataRetirada | date: formatoDaHora }}</span>
+                  <span>Retirada por {{ item.retiradoPor || item.nomeMorador }}</span>
+                  @if (item.documentoConferido) {
+                    <span>Documento com foto conferido</span>
+                  }
+                  @if (item.motivoSemCodigo) {
+                    <span>Sem código · {{ item.motivoSemCodigo }}</span>
+                  }
+                  @if (item.nomeFuncionarioRetirada) {
+                    <span>Entregue por {{ item.nomeFuncionarioRetirada }}</span>
+                  }
+                } @else {
+                  <strong>Aguardando retirada</strong>
                 }
-              } @else {
-                <strong>Aguardando retirada</strong>
-              }
-            </li>
-          </ol>
-        </section>
-      </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+      }
     } @else {
       <section class="es-card">
         <app-esqueleto-lista />
@@ -198,6 +252,14 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
       }
     }
 
+    .falha {
+      color: var(--es-danger);
+
+      &::before {
+        border-color: currentColor;
+      }
+    }
+
     .feita {
       &::before {
         border-color: var(--es-placa-bg);
@@ -225,6 +287,7 @@ import { TiqueteDeRetirada } from './tiquete-de-retirada';
     }
   `,
   imports: [
+    Autorizacoes,
     BadgeStatus,
     CampoFixo,
     DatePipe,
@@ -243,14 +306,27 @@ export class DetalhesDaEntrega {
   private readonly avisos = inject(Avisos);
   private readonly router = inject(Router);
 
+  protected tituloDoAviso(aviso: AvisoEntrega): string {
+    const lembrete = aviso.tipo === 'Lembrete';
+    if (aviso.enviado === null) return lembrete ? 'Lembrete sem confirmação' : 'Aviso sem confirmação';
+    if (!aviso.enviado) return lembrete ? 'Falha no lembrete automático' : 'Falha no envio do aviso';
+    if (lembrete) return 'Lembrete automático enviado';
+    return aviso.tipo === 'Reenvio' ? 'Aviso reenviado' : 'Morador notificado';
+  }
+
   protected readonly Status = StatusDaEntrega;
   protected readonly badge = BADGE_STATUS_ENTREGA;
   protected readonly formatar = formatarData;
   protected readonly formatoDaHora = "dd/MM/yyyy 'às' HH:mm";
-  protected readonly parametrosDeVolta = inject(EstadoDaLista).ultimo('/entregas');
+  private readonly origem = this.router.currentNavigation()?.previousNavigation?.finalUrl;
+  private readonly caminho = this.origem?.toString().split('?')[0] ?? '';
+  protected readonly destino = /^\/(inicio|condominios\/\d+\/mapa|entregas)$/.test(this.caminho)
+    ? this.caminho
+    : '/entregas';
+  protected readonly parametrosDeVolta = this.destino === this.caminho ? (this.origem?.queryParams ?? null) : null;
   protected readonly ehMorador = inject(Sessao).possuiPerfil(Perfil.Morador);
 
-  private readonly consulta = inject(EntregasApi).obterPorId(this.id);
+  protected readonly consulta = inject(EntregasApi).obterPorId(this.id);
   protected readonly operacoes = criarOperacoesDaEntrega(this.consulta);
   protected readonly entrega = computed(() => (this.consulta.hasValue() ? (this.consulta.value() as Entrega) : null));
 
@@ -259,7 +335,7 @@ export class DetalhesDaEntrega {
       const erro = this.consulta.error();
       if (!erro) return;
       this.avisos.erro(erro);
-      this.router.navigateByUrl('/entregas');
+      this.router.navigate([this.destino], { queryParams: this.parametrosDeVolta });
     });
   }
 }

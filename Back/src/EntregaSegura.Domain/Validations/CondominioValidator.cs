@@ -50,6 +50,11 @@ public class CondominioValidator : AbstractValidator<Condominio>
             .NotEmpty().WithMessage("O campo {PropertyName} deve ser fornecido")
             .Must(EstadoValidation.ValidarEstado).WithMessage("O campo {PropertyName} fornecido não é um estado válido");
 
+        RuleFor(c => c.DiasParaAtraso).InclusiveBetween(1, 30)
+            .WithMessage("O prazo de atraso deve ser de 1 a 30 dias.");
+        RuleFor(c => c.HorasParaLembrete).InclusiveBetween(0, 720)
+            .WithMessage("O prazo do lembrete deve ser de 0 a 720 horas.");
+
         RuleFor(c => c.QuantidadeBlocos)
             .InclusiveBetween(1, Condominio.MaximoDeBlocos)
             .WithMessage("O campo {PropertyName} deve estar entre {From} e {To}");

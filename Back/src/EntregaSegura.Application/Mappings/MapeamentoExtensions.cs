@@ -21,6 +21,8 @@ public static class MapeamentoExtensions
         Estado = condominio.Estado,
         QuantidadeUnidades = condominio.QuantidadeUnidades,
         QuantidadeAndares = condominio.QuantidadeAndares,
+        DiasParaAtraso = condominio.DiasParaAtraso,
+        HorasParaLembrete = condominio.HorasParaLembrete,
         QuantidadeBlocos = condominio.QuantidadeBlocos
     };
 
@@ -82,31 +84,49 @@ public static class MapeamentoExtensions
         NomeCondominio = funcionario.Condominio?.Nome
     };
 
-    public static EntregaDTO ParaDTO(this Entrega entrega, bool incluirCodigoRetirada = false) => new()
+    public static EntregaDTO ParaDTO(this Entrega entrega, bool incluirCodigoRetirada = false,
+        bool incluirHistorico = false)
     {
-        Id = entrega.Id,
-        Descricao = entrega.Descricao,
-        DataRecebimento = entrega.DataRecebimento,
-        Observacoes = entrega.Observacoes,
-        TransportadoraId = entrega.TransportadoraId,
-        MoradorId = entrega.MoradorId,
-        DataHoraRegistro = entrega.DataCriacao,
-        DataNotificacao = entrega.DataNotificacao,
-        DataRetirada = entrega.DataRetirada,
-        Status = entrega.Status,
-        CondominioId = entrega.Morador.Unidade.CondominioId,
-        NomeCondominio = entrega.Morador.Unidade.Condominio?.Nome,
-        NomeTransportadora = entrega.Transportadora.Nome,
-        NomeMorador = entrega.Morador.Pessoa.Nome,
-        EmailMorador = entrega.Morador.Pessoa.Email,
-        DescricaoUnidade = entrega.Morador.Unidade.Descricao,
-        FuncionarioId = entrega.FuncionarioId,
-        NomeFuncionario = entrega.Funcionario.Pessoa.Nome,
-        CodigoRetirada = incluirCodigoRetirada ? entrega.CodigoRetirada : null,
-        RetiradoPor = entrega.RetiradoPor,
-        FuncionarioRetiradaId = entrega.FuncionarioRetiradaId,
-        NomeFuncionarioRetirada = entrega.FuncionarioRetirada?.Pessoa?.Nome
-    };
+        var condominio = entrega.Portaria;
+        var avisos = entrega.Avisos.Where(a => a.MoradorId == entrega.MoradorId)
+            .OrderBy(a => a.Id).Select(a => new AvisoEntregaDTO(a.Tipo, a.Instante, a.Enviado)).ToArray();
+
+        return new EntregaDTO
+        {
+            DiasParaAtraso = condominio?.DiasParaAtraso ?? 3,
+            UltimoAviso = avisos.LastOrDefault(),
+            HistoricoAvisos = incluirHistorico ? avisos : null,
+            PrevisaoLembrete = incluirHistorico ? entrega.PrevisaoLembrete(condominio?.HorasParaLembrete ?? 0) : null,
+            Id = entrega.Id,
+            Descricao = entrega.Descricao,
+            DataRecebimento = entrega.DataRecebimento,
+            Observacoes = entrega.Observacoes,
+            TransportadoraId = entrega.TransportadoraId,
+            MoradorId = entrega.MoradorId,
+            DataHoraRegistro = entrega.DataCriacao,
+            DataNotificacao = entrega.DataNotificacao,
+            DataRetirada = entrega.DataRetirada,
+            Status = entrega.Status,
+            CondominioId = entrega.PortariaId ?? 0,
+            NomeCondominio = condominio?.Nome ?? "Portaria não confirmada",
+            CondominioOrigem = entrega.CondominioOrigem,
+            UnidadeOrigemId = entrega.UnidadeOrigemId,
+            BlocoOrigem = entrega.BlocoOrigem,
+            DocumentoConferido = entrega.DocumentoConferido,
+            MotivoSemCodigo = incluirCodigoRetirada ? null : entrega.MotivoSemCodigo,
+            Correcoes = incluirHistorico ? entrega.Correcoes.Select(c => c.Instante).ToArray() : null,
+            NomeTransportadora = entrega.Transportadora.Nome,
+            NomeMorador = entrega.Morador.Pessoa.Nome,
+            EmailMorador = entrega.Morador.Pessoa.Email,
+            DescricaoUnidade = entrega.EnderecoOrigem ?? "Endereço no recebimento não registrado",
+            FuncionarioId = entrega.FuncionarioId,
+            NomeFuncionario = entrega.Funcionario.Pessoa.Nome,
+            CodigoRetirada = incluirCodigoRetirada && !entrega.FoiRetirada && entrega.PortariaId != null ? entrega.CodigoRetirada : null,
+            RetiradoPor = entrega.RetiradoPor,
+            FuncionarioRetiradaId = entrega.FuncionarioRetiradaId,
+            NomeFuncionarioRetirada = entrega.FuncionarioRetirada?.Pessoa?.Nome
+        };
+    }
 
     public static UsuarioLogadoDTO ParaDTO(this ContextoDoUsuario contexto) => new()
     {

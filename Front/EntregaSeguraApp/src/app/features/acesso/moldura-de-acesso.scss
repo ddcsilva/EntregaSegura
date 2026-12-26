@@ -1,111 +1,134 @@
-app-moldura-de-acesso {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
+.acesso {
   background: var(--es-bg-surface);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: clamp(16px, 1.6vw, 28px);
 
-  .fachada {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-    padding: 40px 48px;
-    background: var(--es-menu-bg);
-    color: #ffffff;
-
-    > p {
-      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
-      text-wrap: balance;
-    }
-  }
-
-  .marca {
-    padding: 0;
-  }
-
-  .portas {
+  &__cena {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(10px, 1.4vw, 20px);
-    max-width: 520px;
+    align-items: end;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #18252a;
 
-    span {
-      display: grid;
-      place-items: center;
-      box-sizing: border-box;
-      aspect-ratio: 4 / 3;
-      border: 1px solid rgb(255 255 255 / 20%);
-      border-radius: 10px;
-      color: rgb(255 255 255 / 45%);
-      font-size: clamp(1.25rem, 2.2vw, 2rem);
-      font-weight: 700;
+    img,
+    &::after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
 
-    .acesa {
-      border: 4px solid #0b4f9c;
-      background: #0b4f9c;
-      box-shadow: inset 0 0 0 2px #ffffff;
-      color: #ffffff;
+    img {
+      object-fit: cover;
+      object-position: 58% 52%;
+    }
+
+    &::after {
+      content: '';
+      background: linear-gradient(0deg, rgb(9 20 25 / 66%), transparent 54%);
+    }
+
+    p {
+      position: relative;
+      z-index: 1;
+      margin: clamp(28px, 4vw, 72px);
+      color: #fff9eb;
+      font-family: Georgia, serif;
+      font-size: clamp(3rem, 5vw, 6rem);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
     }
   }
 
-  main {
-    align-self: center;
-    box-sizing: border-box;
-    width: min(100%, 440px);
-    margin: 0 auto;
-    padding: 32px 24px;
+  &__painel {
+    display: grid;
+    place-items: center;
+    padding: clamp(24px, 4vw, 76px);
+  }
+
+  &__conteudo {
+    width: min(100%, 392px);
 
     > p {
-      margin-top: 8px;
+      margin-top: 10px;
       color: var(--es-text-muted);
       font-size: var(--es-texto-md);
-      line-height: 1.5;
+      line-height: 1.6;
     }
+  }
+
+  &__marca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: clamp(32px, 5vh, 54px);
+    color: var(--es-text);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
   }
 
   h1 {
-    font-size: var(--es-texto-2xl);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.04em;
   }
 
   form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    gap: 20px;
     margin-top: 28px;
   }
 
   .entrar {
     width: 100%;
-    height: 48px;
+    min-height: 48px;
+  }
+
+  form > a {
+    justify-self: center;
   }
 
   .voltar {
-    margin-top: 28px;
+    margin-top: 24px;
   }
 
-  @media (max-width: 899px) {
-    grid-template-rows: auto 1fr;
+  @media (max-width: 720px) {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    padding: 12px;
 
-    .fachada {
-      padding: 20px 24px;
+    &__cena {
+      height: clamp(132px, 23svh, 210px);
+      border-radius: 12px;
 
-      > p,
-      .portas {
-        display: none;
+      img {
+        object-position: 50% 49%;
+      }
+
+      &::after {
+        background: linear-gradient(90deg, rgb(9 20 25 / 83%), transparent 75%);
+      }
+
+      p {
+        margin: 18px 24px;
+        font-size: 2.1rem;
       }
     }
 
-    main {
-      align-self: start;
-      padding-top: 40px;
+    &__painel {
+      align-items: start;
+      padding: 30px 12px;
+    }
+
+    &__marca {
+      margin-bottom: 24px;
     }
   }
 }

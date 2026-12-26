@@ -13,14 +13,17 @@ public class UnidadeService : BaseService, IUnidadeService
     private readonly IUnidadeRepository _unidadeRepository;
     private readonly ICondominioRepository _condominioRepository;
     private readonly IMoradorRepository _moradorRepository;
+    private readonly IEntregaRepository _entregas;
     private readonly IUsuarioAtual _usuarioAtual;
 
-    public UnidadeService(IUnidadeRepository unidadeRepository,
+    public UnidadeService(IEntregaRepository entregas,
+                          IUnidadeRepository unidadeRepository,
                           ICondominioRepository condominioRepository,
                           IMoradorRepository moradorRepository,
                           IUsuarioAtual usuarioAtual,
                           INotificadorErros notificador) : base(notificador)
     {
+        _entregas = entregas;
         _unidadeRepository = unidadeRepository;
         _condominioRepository = condominioRepository;
         _moradorRepository = moradorRepository;
@@ -102,6 +105,12 @@ public class UnidadeService : BaseService, IUnidadeService
             return null;
         }
 
+        if ((unidade.CondominioId != dto.CondominioId || unidade.Bloco != dto.Bloco) && await TemPendencias(id))
+        {
+            Notificar("Conclua as retiradas antes de mudar a unidade de bloco ou condomínio.", TipoErro.Conflito);
+            return null;
+        }
+
         unidade.Atualizar(dto.Numero, dto.Andar, dto.Bloco, dto.CondominioId);
 
         if (!await ValidarAsync(unidade)) return null;
@@ -123,11 +132,19 @@ public class UnidadeService : BaseService, IUnidadeService
             return false;
         }
 
+        if (await TemPendencias(id))
+        {
+            Notificar("Ainda há encomendas pendentes nesta unidade.", TipoErro.Conflito);
+            return false;
+        }
         _unidadeRepository.Remover(unidade);
         await _unidadeRepository.SalvarAlteracoesAsync();
 
         return true;
     }
+
+    private Task<bool> TemPendencias(int id) =>
+        _entregas.ExisteAsync(e => e.UnidadeOrigemId == id && e.Status != StatusEntrega.Retirada);
 
     private async Task<Unidade> BuscarPermitidaAsync(int id, bool rastrearAlteracoes = false)
     {

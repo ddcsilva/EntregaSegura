@@ -9,7 +9,7 @@ import {
   input,
   linkedSignal,
   OnInit,
-  ResourceRef,
+  Resource,
   signal,
   TemplateRef
 } from '@angular/core';
@@ -59,9 +59,12 @@ const TELA_MEDIA = '(max-width: 1240px)';
 })
 export class Tabela<T extends { id: number }> implements OnInit {
   readonly colunas = input.required<readonly Coluna<T>[]>();
-  readonly dados = input.required<ResourceRef<T[] | undefined>>();
+  readonly dados = input.required<Resource<T[] | { itens: T[]; total: number } | undefined> & { reload(): boolean }>();
   /** Restrição que se soma à pesquisa, como a escolha de um condomínio ou status. */
   readonly filtro = input<((item: T) => boolean) | null>(null);
+  readonly escopo = input('');
+  readonly escopoVazio = input(false);
+  readonly ordemPadrao = input<((a: T, b: T) => number) | null>(null);
   readonly linhaInativa = input<((item: T) => boolean) | null>(null);
   /** Página do registro. O nome vira um link, e clicar em qualquer ponto da linha também a abre. */
   readonly rotaDaLinha = input<((item: T) => string | null) | null>(null);
@@ -95,7 +98,7 @@ export class Tabela<T extends { id: number }> implements OnInit {
   protected readonly tamanhos = TAMANHOS_DE_PAGINA;
   protected readonly tamanho = signal(lerTamanho(this.parametros.get('itens')));
   private readonly paginaEscolhida = linkedSignal<unknown, number>({
-    source: this.filtro,
+    source: () => [this.filtro(), this.escopo()],
     computation: (_, anterior) => (anterior ? 0 : lerPagina(this.parametros.get('pagina')))
   });
 
@@ -120,34 +123,48 @@ export class Tabela<T extends { id: number }> implements OnInit {
 
   protected readonly carregando = computed(() => !this.dados().hasValue() && !this.dados().error());
 
+  protected readonly remoto = computed(() => {
+    const dados = this.dados();
+    const valor = dados.hasValue() ? dados.value() : undefined;
+    return Array.isArray(valor) ? undefined : valor;
+  });
+  protected readonly total = computed(() => this.remoto()?.total ?? this.encontrados().length);
+
   protected readonly encontrados = computed(() => {
     const dados = this.dados();
     const filtro = this.filtro();
     const itens = dados.hasValue() ? dados.value() : [];
 
+    if (!Array.isArray(itens)) return itens?.itens ?? [];
     return itens.filter(item => (!filtro || filtro(item)) && corresponde(item, this.colunas(), this.pesquisa()));
   });
 
   private readonly ordenados = computed(() => {
     const { active, direction } = this.ordem();
     const coluna = this.colunas().find(({ id }) => id === active);
-    if (!coluna || !direction) return this.encontrados();
+    if (!coluna || !direction) {
+      const compararPadrao = this.ordemPadrao();
+      return compararPadrao ? [...this.encontrados()].sort(compararPadrao) : this.encontrados();
+    }
 
     const sentido = direction === 'asc' ? 1 : -1;
     return [...this.encontrados()].sort((a, b) => sentido * comparar(coluna.valor(a), coluna.valor(b)));
   });
 
   protected readonly pagina = computed(() => {
-    const ultima = Math.max(0, Math.ceil(this.encontrados().length / this.tamanho()) - 1);
+    const ultima = Math.max(0, Math.ceil(this.total() / this.tamanho()) - 1);
     return Math.min(this.paginaEscolhida(), ultima);
   });
 
   protected readonly visiveis = computed(() => {
+    if (this.remoto()) return this.encontrados();
     const inicio = this.pagina() * this.tamanho();
     return this.ordenados().slice(inicio, inicio + this.tamanho());
   });
 
-  protected readonly filtrando = computed(() => Boolean(this.pesquisa().trim() || this.filtro()));
+  protected readonly filtrando = computed(() =>
+    Boolean(this.pesquisa().trim() || this.filtro() || (this.escopo() && !this.escopoVazio()))
+  );
 
   protected readonly texto = textoDaColuna;
   protected readonly identificar = (_: number, item: T) => item.id;
@@ -168,8 +185,9 @@ export class Tabela<T extends { id: number }> implements OnInit {
 
   protected ordenar(ordem: Sort): void {
     this.ordem.set(ordem);
+    this.paginaEscolhida.set(0);
     const sinal = ordem.direction === 'desc' ? '-' : '';
-    this.estado.guardar(this.rota, { ordem: ordem.direction ? sinal + ordem.active : null });
+    this.estado.guardar(this.rota, { pagina: null, ordem: ordem.direction ? sinal + ordem.active : null });
   }
 
   protected paginar({ pageIndex, pageSize }: PageEvent): void {
@@ -196,12 +214,12 @@ export class Tabela<T extends { id: number }> implements OnInit {
   }
 }
 
-function lerPagina(texto: string | null): number {
+export function lerPagina(texto: string | null): number {
   const pagina = Number(texto);
   return Number.isInteger(pagina) && pagina > 0 ? pagina - 1 : 0;
 }
 
-function lerTamanho(texto: string | null): number {
+export function lerTamanho(texto: string | null): number {
   return TAMANHOS_DE_PAGINA.find(tamanho => tamanho === Number(texto)) ?? TAMANHOS_DE_PAGINA[0];
 }
 

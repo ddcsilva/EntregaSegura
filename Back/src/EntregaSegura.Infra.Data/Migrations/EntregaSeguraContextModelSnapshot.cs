@@ -22,6 +22,119 @@ namespace EntregaSegura.Infra.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("EntregaSegura.Domain.Entities.AutorizacaoRetirada", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DataAtualizacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EncerradaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EntregaId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Enviada")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ExpiraEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("MoradorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nome")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TitularId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Token")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("Utilizada")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntregaId");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasFilter("[Token] IS NOT NULL");
+
+                    b.HasIndex("MoradorId", "ExpiraEm");
+
+                    b.ToTable("TB_AUTORIZACOES_RETIRADA", (string)null);
+                });
+
+            modelBuilder.Entity("EntregaSegura.Domain.Entities.AvisoEntrega", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("AVI_ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataAtualizacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("AVI_DATA_ATUALIZACAO")
+                        .HasColumnOrder(101)
+                        .HasComment("Data da última atualização do registro, em UTC");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("AVI_DATA_CRIACAO")
+                        .HasColumnOrder(100)
+                        .HasComment("Data de criação do registro, em UTC");
+
+                    b.Property<int>("EntregaId")
+                        .HasColumnType("int")
+                        .HasColumnName("ETG_ID");
+
+                    b.Property<bool?>("Enviado")
+                        .HasColumnType("bit")
+                        .HasColumnName("AVI_ENVIADO");
+
+                    b.Property<DateTime>("Instante")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("AVI_INSTANTE");
+
+                    b.Property<int>("MoradorId")
+                        .HasColumnType("int")
+                        .HasColumnName("MOR_ID");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int")
+                        .HasColumnName("AVI_TIPO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntregaId", "Instante");
+
+                    b.HasIndex("EntregaId", "MoradorId")
+                        .IsUnique()
+                        .HasFilter("[AVI_TIPO] = 3");
+
+                    b.ToTable("TB_AVISOS_ENTREGA", (string)null);
+                });
+
             modelBuilder.Entity("EntregaSegura.Domain.Entities.Condominio", b =>
                 {
                     b.Property<int>("Id")
@@ -73,6 +186,10 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnOrder(100)
                         .HasComment("Data de criação do registro, em UTC");
 
+                    b.Property<int>("DiasParaAtraso")
+                        .HasColumnType("int")
+                        .HasColumnName("CND_DIAS_ATRASO");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("varchar(100)")
@@ -86,6 +203,10 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnName("CND_ESTADO")
                         .HasColumnOrder(11)
                         .HasComment("Estado do endereço do condomínio");
+
+                    b.Property<int>("HorasParaLembrete")
+                        .HasColumnType("int")
+                        .HasColumnName("CND_HORAS_LEMBRETE");
 
                     b.Property<string>("Logradouro")
                         .IsRequired()
@@ -161,12 +282,24 @@ namespace EntregaSegura.Infra.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("BlocoOrigem")
+                        .HasColumnType("int");
+
                     b.Property<string>("CodigoRetirada")
                         .IsRequired()
                         .HasColumnType("varchar(6)")
                         .HasColumnName("ETG_CODIGO_RETIRADA")
                         .HasColumnOrder(11)
                         .HasComment("Código numérico de 6 dígitos para retirada da entrega");
+
+                    b.Property<string>("CondominioOrigem")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ConferidoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ConferidoPor")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("DataAtualizacao")
                         .HasColumnType("datetime2")
@@ -181,6 +314,7 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasComment("Data de criação do registro, em UTC");
 
                     b.Property<DateTime?>("DataNotificacao")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2")
                         .HasColumnName("ETG_DATA_NOTIFICACAO")
                         .HasColumnOrder(9)
@@ -205,6 +339,12 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnOrder(7)
                         .HasComment("Descrição da entrega");
 
+                    b.Property<bool?>("DocumentoConferido")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EnderecoOrigem")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("FuncionarioId")
                         .HasColumnType("int")
                         .HasColumnName("FUN_ID")
@@ -217,17 +357,33 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnOrder(13)
                         .HasComment("Chave estrangeira do funcionário que efetuou a entrega na retirada");
 
+                    b.Property<DateTime?>("InicioEnvio")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ETG_INICIO_ENVIO");
+
                     b.Property<int>("MoradorId")
+                        .IsConcurrencyToken()
                         .HasColumnType("int")
                         .HasColumnName("MOR_ID")
                         .HasColumnOrder(4)
                         .HasComment("Chave estrangeira do morador");
+
+                    b.Property<string>("MotivoSemCodigo")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Observacoes")
                         .HasColumnType("varchar(300)")
                         .HasColumnName("ETG_OBSERVACOES")
                         .HasColumnOrder(10)
                         .HasComment("Observações adicionais sobre a entrega");
+
+                    b.Property<int?>("OperadorId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PortariaId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.Property<string>("RetiradoPor")
                         .HasColumnType("varchar(100)")
@@ -248,6 +404,13 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .HasColumnOrder(2)
                         .HasComment("Chave estrangeira da transportadora");
 
+                    b.Property<int?>("UnidadeOrigemId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("Versao")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id")
                         .HasName("PK_ENTREGAS");
 
@@ -258,6 +421,10 @@ namespace EntregaSegura.Infra.Data.Migrations
                     b.HasIndex("MoradorId");
 
                     b.HasIndex("TransportadoraId");
+
+                    b.HasIndex("Status", "DataNotificacao");
+
+                    b.HasIndex("PortariaId", "UnidadeOrigemId", "Status");
 
                     b.ToTable("TB_ENTREGAS", (string)null);
                 });
@@ -658,6 +825,24 @@ namespace EntregaSegura.Infra.Data.Migrations
                     b.ToTable("TB_USUARIOS", (string)null);
                 });
 
+            modelBuilder.Entity("EntregaSegura.Domain.Entities.AutorizacaoRetirada", b =>
+                {
+                    b.HasOne("EntregaSegura.Domain.Entities.Entrega", null)
+                        .WithMany("Autorizacoes")
+                        .HasForeignKey("EntregaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EntregaSegura.Domain.Entities.AvisoEntrega", b =>
+                {
+                    b.HasOne("EntregaSegura.Domain.Entities.Entrega", null)
+                        .WithMany("Avisos")
+                        .HasForeignKey("EntregaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EntregaSegura.Domain.Entities.Entrega", b =>
                 {
                     b.HasOne("EntregaSegura.Domain.Entities.Funcionario", "Funcionario")
@@ -680,6 +865,11 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_ENTREGA_MORADOR");
 
+                    b.HasOne("EntregaSegura.Domain.Entities.Condominio", "Portaria")
+                        .WithMany()
+                        .HasForeignKey("PortariaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("EntregaSegura.Domain.Entities.Transportadora", "Transportadora")
                         .WithMany("Entregas")
                         .HasForeignKey("TransportadoraId")
@@ -687,11 +877,48 @@ namespace EntregaSegura.Infra.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_ENTREGA_TRANSPORTADORA");
 
+                    b.OwnsMany("EntregaSegura.Domain.Entities.CorrecaoDestino", "Correcoes", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("EntregaId")
+                                .HasColumnType("int");
+
+                            b1.Property<DateTime>("Instante")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<int>("MoradorAnteriorId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("NovoMoradorId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("UsuarioId")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("EntregaId");
+
+                            b1.ToTable("TB_CORRECOES_DESTINO", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntregaId");
+                        });
+
+                    b.Navigation("Correcoes");
+
                     b.Navigation("Funcionario");
 
                     b.Navigation("FuncionarioRetirada");
 
                     b.Navigation("Morador");
+
+                    b.Navigation("Portaria");
 
                     b.Navigation("Transportadora");
                 });
@@ -767,6 +994,13 @@ namespace EntregaSegura.Infra.Data.Migrations
                     b.Navigation("Funcionarios");
 
                     b.Navigation("Unidades");
+                });
+
+            modelBuilder.Entity("EntregaSegura.Domain.Entities.Entrega", b =>
+                {
+                    b.Navigation("Autorizacoes");
+
+                    b.Navigation("Avisos");
                 });
 
             modelBuilder.Entity("EntregaSegura.Domain.Entities.Funcionario", b =>

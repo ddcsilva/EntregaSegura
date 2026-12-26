@@ -61,4 +61,25 @@
       <p class="estrutura">{{ estrutura() }}</p>
     }
   </div>
+
+  <div class="es-secao">
+    <h2 class="es-secao-titulo">Prazos de retirada</h2>
+    <div class="es-campos">
+      <app-campo-numerico
+        class="es-col-6"
+        rotulo="Atraso em dias"
+        [campo]="formulario.diasParaAtraso"
+        dica="De 1 a 30 dias a partir do recebimento."
+      />
+      <app-campo-numerico
+        class="es-col-6"
+        rotulo="Lembrete em horas"
+        [campo]="formulario.horasParaLembrete"
+        dica="De 1 a 720 horas após o último aviso. Use 0 para desativar."
+      />
+    </div>
+    <p class="estrutura">
+      Cada morador recebe um único lembrete automático por encomenda. O prazo também vale para as entregas pendentes.
+    </p>
+  </div>
 </app-moldura-de-formulario>
