@@ -252,4 +252,4 @@ dotnet ef database update --project src/EntregaSegura.Infra.Data --startup-proje
 
 O EntregaSegura nasceu em 2023 como TCC da pós-graduação em Engenharia de Software da PUC Minas. O [acervo acadêmico](Docs/Acervo/README.md) preserva o relatório e os créditos originais. Na revisão para o portfólio, Danilo Silva acrescentou o mapa interativo, lembretes automáticos, autorizações individuais e testes de ponta a ponta. O projeto acadêmico não tem vínculo com produtos comerciais de mesmo nome.
 
-[Danilo Silva](https://github.com/ddcsilva) · [E-mail](mailto:danilo.silva@msn.com) · [Contribuidores](https://github.com/ddcsilva/EntregaSegura/graphs/contributors) · [Documentação](Docs/README.md) · [Licença MIT](LICENSE)
+[Danilo Silva](https://github.com/ddcsilva) · [E-mail](mailto:danilo.silva@msn.com) · [Contribuidores](https://github.com/ddcsilva/entrega-segura/graphs/contributors) · [Documentação](Docs/README.md) · [Licença MIT](LICENSE)

@@ -252,4 +252,4 @@ dotnet ef database update --project src/EntregaSegura.Infra.Data --startup-proje
 
 EntregaSegura began as a 2023 Software Engineering postgraduate capstone at PUC Minas. The [academic archive](Docs/Acervo/README.md) preserves the original report and credits. Danilo Silva’s portfolio revision adds the interactive map, automatic reminders, individual pickup authorizations and end-to-end tests. This academic project is unaffiliated with commercial products of the same name.
 
-[Danilo Silva](https://github.com/ddcsilva) · [Email](mailto:danilo.silva@msn.com) · [Contributors](https://github.com/ddcsilva/EntregaSegura/graphs/contributors) · [Documentation](Docs/README.md) · [MIT License](LICENSE)
+[Danilo Silva](https://github.com/ddcsilva) · [Email](mailto:danilo.silva@msn.com) · [Contributors](https://github.com/ddcsilva/entrega-segura/graphs/contributors) · [Documentation](Docs/README.md) · [MIT License](LICENSE)
